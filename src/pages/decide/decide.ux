@@ -112,11 +112,25 @@
         <text class="main-btn-text" style="color: {{ busy ? theme.textSecondary : theme.bg }}">{{ btnText }}</text>
       </div>
 
-      <div class="sub-row" onclick="openDecks" style="display: {{ compassOn || pickRowOn ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
-        <text class="sub-text" style="color: {{ theme.text }}">换卡组</text>
+      <!-- 主屏底部：两行两列，四个高频入口全部明面可见（2026-11-16 重构）
+           原先是两条满宽 sub-row 只放「换卡组/我的卡组」，历史与简化动画藏在
+           「卡组列表 → 更多」二级浮层里，Tom 反馈"不知道从哪冒出来"。现在改成
+           2×2 网格：卡组类操作一行、记录与设置一行，一屏就能看到全部入口。 -->
+      <div class="sub-grid">
+        <div class="sub-cell" onclick="openDecks" style="background-color: {{ theme.card }}">
+          <text class="sub-text" style="color: {{ theme.text }}">换卡组</text>
+        </div>
+        <div class="sub-cell" onclick="openCustom" style="background-color: {{ theme.card }}">
+          <text class="sub-text" style="color: {{ theme.text }}">我的组</text>
+        </div>
       </div>
-      <div class="sub-row" onclick="openCustom" style="display: {{ compassOn ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
-        <text class="sub-text" style="color: {{ theme.text }}">我的卡组</text>
+      <div class="sub-grid">
+        <div class="sub-cell" onclick="openHistoryFromMain" style="background-color: {{ theme.card }}">
+          <text class="sub-text" style="color: {{ theme.text }}">历史</text>
+        </div>
+        <div class="sub-cell" onclick="toggleSimple" style="background-color: {{ theme.card }}">
+          <text class="sub-text" style="color: {{ theme.text }}">{{ simpleShortText }}</text>
+        </div>
       </div>
     </div>
 
@@ -405,24 +419,15 @@
 
     <!-- 更多（C11/C12/C13 入口）：常驻浮层，零主屏改动，不占抽取页高度 -->
     <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'more' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
-      <text class="grp-title" style="color: {{ theme.text }}">更多</text>
+      <text class="grp-title" style="color: {{ theme.text }}">工具</text>
       <div class="list-row" onclick="toggleSimple" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
         <text class="list-text" style="color: {{ theme.text }}">{{ simpleText }}</text>
-      </div>
-      <div class="list-row" onclick="openHistory" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
-        <text class="list-text" style="color: {{ theme.text }}">历史记录</text>
       </div>
       <div class="list-row" onclick="exportDeck" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
         <text class="list-text" style="color: {{ theme.text }}">导出卡组</text>
       </div>
       <div class="list-row" onclick="importDeck" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
         <text class="list-text" style="color: {{ theme.text }}">导入卡组</text>
-      </div>
-      <div class="list-row" onclick="toggleFav" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
-        <text class="list-text" style="color: {{ theme.text }}">{{ favText }}</text>
-      </div>
-      <div class="list-row" onclick="openSearch" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
-        <text class="list-text" style="color: {{ theme.text }}">搜索卡组</text>
       </div>
       <div class="sub-row" onclick="closeMore" style="background-color: {{ theme.card }}">
         <text class="sub-text" style="color: {{ theme.text }}">返回</text>
@@ -1172,6 +1177,11 @@ export default {
     h7: "",
     simpleAnim: false,
     simpleText: "简化动画 关",
+    // 主屏底部窄格短文案：88px 宽格子里「简化动画 关」会换行溢出，窄格只显示「动画 关」
+    simpleShortText: "动画 关",
+    // 历史浮层来源：main=主屏直连 / more=工具浮层。决定「返回」回哪里，
+    // 根治上一版无论从哪进都退回「更多」造成返回乱跳。
+    historyFrom: "main",
     favText: "收藏本组",
     favIds: [],
     recentIds: [],
@@ -1357,7 +1367,7 @@ export default {
       out.push({ idx: -2, name: "我的" })
     }
     out.push({ idx: -9, name: "搜索" })
-    out.push({ idx: -11, name: "更多" })
+    out.push({ idx: -11, name: "工具" })
     // 固定行槽：for 数组在真机不重绘（§7.8），逐个写进 cat0..cat16
     CAT_ROWS = out
     this.cat0 = (out[0] && out[0].name) || ""
@@ -2679,9 +2689,22 @@ export default {
     this.statusText = "已清空"
   },
 
+  // 主屏底部「历史」直连：标记来源，返回时回主屏而不是「工具」浮层
+  openHistoryFromMain() {
+    this.historyFrom = "main"
+    this.openHistory()
+  },
+
   closeHistory() {
-    this.view = "more"
-    this.pageTitle = "更多"
+    // 按来源返回：从主屏进来就回主屏，从工具浮层进来才回工具浮层。
+    // 上一版一律 view="more"，主屏直属入口会莫名跳到工具页。
+    if (this.historyFrom === "more") {
+      this.view = "more"
+      this.pageTitle = "工具"
+      return
+    }
+    this.view = "main"
+    this.pageTitle = "抉择"
   },
 
   // ===== C11 简化动画开关 =====
@@ -2691,6 +2714,7 @@ export default {
     storage.set({ key: SIMPLE_KEY, value: next ? "1" : "0", fail: function () {} })
     this.simpleAnim = next
     this.simpleText = "简化动画 " + (next ? "开" : "关")
+    this.simpleShortText = "动画 " + (next ? "开" : "关")
     this.statusText = next ? "已开简化" : "已关简化"
   },
 
@@ -2702,6 +2726,7 @@ export default {
       success: function (data) {
         self.simpleAnim = data === "1"
         self.simpleText = "简化动画 " + (self.simpleAnim ? "开" : "关")
+        self.simpleShortText = "动画 " + (self.simpleAnim ? "开" : "关")
       },
       fail: function () {}
     })
@@ -2821,7 +2846,7 @@ export default {
     this.simpleText = "简化动画 " + (this.simpleAnim ? "开" : "关")
     this.favText = (id && (this.favIds || []).indexOf(id) >= 0) ? "取消收藏" : "收藏本组"
     this.view = "more"
-    this.pageTitle = "更多"
+    this.pageTitle = "工具"
   },
 
   closeMore() {
@@ -3501,6 +3526,26 @@ export default {
   align-items: center;
   margin-bottom: 8px;
   flex-shrink: 0;
+}
+
+/* 主屏底部 2×2 入口网格（2026-11-16 重构）
+   行高 40 + 行距 8，两行共 96px，和原先两条满宽 sub-row 等高，
+   不挤占抽取舞台；每格 48% 宽留 4% 中缝，手环 192 屏下每格约 88px，点按够大。 */
+.sub-grid {
+  flex-direction: row;
+  width: 100%;
+  height: 40px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.sub-cell {
+  width: 47%;
+  height: 40px;
+  border-radius: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 6%;
 }
 
 .sub-text {
