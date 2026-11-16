@@ -59,7 +59,11 @@
           <div class="spin-row" style="display: {{ flipOn ? 'none' : 'flex' }}">
             <text class="spin-text" style="color: {{ theme.textSecondary }}">{{ prevText }}</text>
           </div>
-          <div class="spin-row" style="background-color: {{ theme.cardLight }}">
+          <!-- 中间行底色随揭晓态透明：真机 JSC 对 spin-box 的 display:hasResult 三元切显隐
+               不可靠，揭晓后若 spin-box 残留，恒定的 cardLight 蓝底 + 上下行边界
+               就表现为「已出结果上方多一条蓝色空行 + 黑分割线」（2026-11-16 Tom 反馈）。
+               这里让底色和文字同随 hasResult 归零，即便 display 失效也无任何视觉残留。 -->
+          <div class="spin-row" style="background-color: {{ hasResult ? 'transparent' : theme.cardLight }}">
             <text class="spin-text" style="color: {{ theme.text }}">{{ midText }}</text>
           </div>
           <div class="spin-row" style="display: {{ flipOn ? 'none' : 'flex' }}">
@@ -667,6 +671,10 @@ var BTN_BUSY = "抽取中"
 
 // ===== 入口与外围 P2/P3（2026-11-15 · C 组）=====
 var HISTORY_KEY = "decide_history"
+// 历史内存镜像：真机 storage.get 异步回调偶发不派发，若只在 get 回调里 set，
+// 表现为「抽了很多次但最近抽取永远是空的、清空也没反应」（2026-11-16 Tom 反馈）。
+// 抽取当刻同步写内存，openHistory/clearHistory 优先读内存，storage 仅作持久化兜底。
+var HISTORY_MEM = []
 var SIMPLE_KEY = "decide_simple_anim"
 var RECENT_KEY = "decide_recent"
 var FAV_KEY = "decide_favorites"
@@ -1788,6 +1796,13 @@ export default {
     this.grp5B = gm[5][1]
     this.grp5C = gm[5][2]
     this.grp5D = gm[5][3]
+    // 揭晓帧必须显式清空 spin 三行文字：spin-box 靠 display:hasResult 三元隐藏，
+    // 而真机 JSC 对 display 三元切显隐不可靠（本文件多处旧坑），残留的中间行
+    // 自带 theme.cardLight 蓝底 + 下方分割线 → 表现为「已出结果上方多一条蓝色空行」。
+    // 文字清空后即使 display 未生效，空行也无底色、透出结果大字（2026-11-16 Tom 真机反馈）。
+    this.prevText = ""
+    this.midText = ""
+    this.nextText = ""
     this.hasResult = true
     this.busy = false
     this.phase = "done"
@@ -2598,22 +2613,41 @@ export default {
     }
     if (!results.length) { return }
     var rec = { results: results, deck: this.deckTitle, mode: mode, time: Date.now() }
-    storage.get({
-      key: HISTORY_KEY,
-      success: function (data) {
-        var arr = []
-        try { arr = data ? JSON.parse(data) : [] } catch (e) { arr = [] }
-        if (!arr || !arr.length) { arr = [] }
-        arr.unshift(rec)
-        if (arr.length > HISTORY_MAX) { arr = arr.slice(0, HISTORY_MAX) }
-        storage.set({ key: HISTORY_KEY, value: JSON.stringify(arr), fail: function () {} })
-      },
-      fail: function () {}
-    })
+    // 第一步：同步写内存镜像，保证本次抽取「立刻可见」，不依赖任何异步回调。
+    HISTORY_MEM.unshift(rec)
+    if (HISTORY_MEM.length > HISTORY_MAX) { HISTORY_MEM = HISTORY_MEM.slice(0, HISTORY_MAX) }
+    // 第二步：以内存镜像为准持久化，不再用 get→set 的异步回读链（该链在真机上会丢）。
+    storage.set({ key: HISTORY_KEY, value: JSON.stringify(HISTORY_MEM), fail: function () {} })
+  },
+
+  // 先把内存镜像刷成行槽，再进 history 视图——同步完成，不套异步回调，
+  // 避免真机上「浮层出来了但行是空的」（2026-11-16 Tom 反馈）。
+  renderHistoryRows(arr) {
+    var t = ["", "", "", "", "", "", "", ""]
+    for (var i = 0; i < t.length && i < arr.length; i++) {
+      t[i] = historyLine(arr[i])
+    }
+    this.h0 = t[0]
+    this.h1 = t[1]
+    this.h2 = t[2]
+    this.h3 = t[3]
+    this.h4 = t[4]
+    this.h5 = t[5]
+    this.h6 = t[6]
+    this.h7 = t[7]
+    this.view = "history"
+    this.pageTitle = "历史"
+    this.statusText = arr.length ? ("最近" + Math.min(arr.length, HISTORY_VIEW) + "次") : "暂无记录"
   },
 
   openHistory() {
     var self = this
+    // 内存镜像非空：直接同步渲染（本次会话已抽过，最快且必可见）。
+    if (HISTORY_MEM.length) {
+      this.renderHistoryRows(HISTORY_MEM)
+      return
+    }
+    // 内存为空：异步读一次老记录回填内存，兼容历史版本已落盘的数据。
     var storage = require("@system.storage")
     storage.get({
       key: HISTORY_KEY,
@@ -2621,28 +2655,18 @@ export default {
         var arr = []
         try { arr = data ? JSON.parse(data) : [] } catch (e) { arr = [] }
         if (!arr || !arr.length) { arr = [] }
-        var t = ["", "", "", "", "", "", "", ""]
-        for (var i = 0; i < t.length && i < arr.length; i++) {
-          t[i] = historyLine(arr[i])
-        }
-        self.h0 = t[0]
-        self.h1 = t[1]
-        self.h2 = t[2]
-        self.h3 = t[3]
-        self.h4 = t[4]
-        self.h5 = t[5]
-        self.h6 = t[6]
-        self.h7 = t[7]
-        self.view = "history"
-        self.pageTitle = "历史"
-        self.statusText = arr.length ? ("最近" + Math.min(arr.length, HISTORY_VIEW) + "次") : "暂无记录"
+        HISTORY_MEM = arr.slice(0, HISTORY_MAX)
+        self.renderHistoryRows(HISTORY_MEM)
       },
-      fail: function () {}
+      fail: function () {
+        self.renderHistoryRows([])
+      }
     })
   },
 
   clearHistory() {
     var storage = require("@system.storage")
+    HISTORY_MEM = []
     storage.delete({ key: HISTORY_KEY, fail: function () {} })
     this.h0 = ""
     this.h1 = ""
