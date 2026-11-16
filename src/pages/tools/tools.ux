@@ -9,16 +9,23 @@
     </div>
 
     <scroll class="tool-scroll" scroll-y="true">
-      <!-- 单一列表：一行一工具，28px 名称 + 24px 实时摘要（取不到就整行不显示，不留空行） -->
+      <!-- 关键：必须单 for。两个并列 for 会各自遍历全集 → 组标题全堆上面、工具行全在下面。
+           这里一个 tool-item 包住「组标题」和「工具卡」两块，用 display 互斥，顺序即数组顺序。 -->
       <div class="tool-list">
-        <div class="tool-row" for="{{ tools }}" onclick="openTool($item.uri)" style="background-color: {{ theme.card }}">
-          <text class="tool-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
-          <text class="tool-sum" style="display: {{ $item.summary ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ $item.summary }}</text>
+        <div class="tool-item" for="{{ tools }}" onclick="openTool($item.uri)">
+          <text class="grp-text" style="display: {{ $item.grp ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ $item.grp }}</text>
+          <div class="tool-card" style="display: {{ $item.grp ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
+            <text class="tool-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
+            <text class="tool-sum" style="display: {{ $item.summary ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ $item.summary }}</text>
+          </div>
         </div>
       </div>
 
-      <!-- 诊断单独一段：靠底色与间距分组，不写「调试」「API测试」这类文字徽标，不画分隔线 -->
+      <!-- 诊断单独一段：靠组标题与间距分组，不写「调试」「API测试」这类文字徽标，不画分隔线 -->
       <div class="tool-list debug-list">
+        <div class="grp-head" style="height: 34px; margin-bottom: 6px">
+          <text class="grp-text" style="color: {{ theme.textSecondary }}">诊断</text>
+        </div>
         <div class="tool-row debug-row" onclick="openDeviceInfo" style="background-color: {{ theme.cardLight }}">
           <text class="tool-name" style="color: {{ theme.text }}">设备信息</text>
         </div>
@@ -40,18 +47,25 @@ var toolSummaries = require("../index/modules/tool-summaries.js")
 var textFit = require("../../common/text-fit.js")
 
 // 工具全集：名称 ≤2 字（返回键 + 标题共存时 30px 只容得下 2 字，超出会被裁）
+// 2026-11-16 分组重构：原先是 11 项长度相同、无分组的平铺长列表，Tom 反馈
+// “上下布局一用就乱套”——最常用的抉择 4 个入口被排到第 8–11 位，进页面看不见。
+// 改为「抽选 → 时间 → 实用」三组，抽选置首；每组前插一条 {grp} 标记行，
+// 模板用 height/display 过滤（本文件原有的 display 三元写法，已验证可用）。
 var TOOLS = [
+  { grp: "抽选" },
+  { id: "decide", name: "抉择", uri: "/pages/decide" },
+  { id: "decide-food", name: "吃什么", uri: "/pages/decide?deck=food" },
+  { id: "decide-combo", name: "搭配抽", uri: "/pages/decide?mode=combo" },
+  { id: "pin-decide", name: "钉抉择", uri: "pin:decide" },
+  { grp: "时间" },
   { id: "countdown", name: "倒数日", uri: "/pages/countdown-manage" },
   { id: "lunar", name: "农历", uri: "/pages/lunar-calendar" },
+  { grp: "实用" },
   { id: "calculator", name: "计算器", uri: "/pages/calculator" },
   { id: "quote", name: "一言", uri: "/pages/daily-quote" },
   { id: "answer", name: "答案", uri: "/pages/answer-book" },
   { id: "qrcode", name: "二维码", uri: "/pages/qrcode-generator" },
-  { id: "vibrate", name: "震动", uri: "/pages/vibration-lab" },
-  { id: "decide", name: "抉择", uri: "/pages/decide" },
-  { id: "decide-food", name: "吃什么", uri: "/pages/decide?deck=food" },
-  { id: "decide-combo", name: "搭配抽", uri: "/pages/decide?mode=combo" },
-  { id: "pin-decide", name: "钉抉择", uri: "pin:decide" }
+  { id: "vibrate", name: "震动", uri: "/pages/vibration-lab" }
 ]
 
 // 静态定位兜底：实时摘要取不到（系统接口未就绪、无数据）时用它，
@@ -129,6 +143,11 @@ export default {
     var out = []
     for (var i = 0; i < TOOLS.length; i++) {
       var t = TOOLS[i]
+      // 分组标记行：只带 grp 文案，模板把它渲染成组标题，行体隐藏
+      if (t.grp) {
+        out.push({ grp: t.grp, id: "", name: "", uri: "", summary: "" })
+        continue
+      }
       var live = ""
       if (map && map[t.id]) live = map[t.id]
       var summary = ""
@@ -137,7 +156,7 @@ export default {
       } catch (e) {
         summary = ""
       }
-      out.push({ id: t.id, name: t.name, uri: t.uri, summary: summary })
+      out.push({ grp: "", id: t.id, name: t.name, uri: t.uri, summary: summary })
     }
     return out
   },
@@ -277,6 +296,40 @@ export default {
   border-radius: 12px;
   padding: 8px 8px;
   margin-bottom: 8px;
+}
+
+/* 单 for 的容器：一组「组标题 + 工具卡」纵向排列，不占额外间距 */
+.tool-item {
+  flex-direction: column;
+  width: 100%;
+}
+
+/* 工具卡：样式与 .tool-row 一致，只是换了容器名以便和组标题共存于同一循环 */
+.tool-card {
+  flex-direction: column;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 8px 8px;
+  margin-bottom: 8px;
+}
+
+/* 分组标题：只在标记行显示，高度 40 与小标题视觉层级匹配（24px 字号 + 上下留白） */
+.grp-text {
+  font-size: 24px;
+  line-height: 40px;
+  lines: 1;
+  width: 100%;
+  padding-left: 4px;
+}
+
+.grp-head {
+  flex-direction: column;
+  width: 100%;
+  height: 40px;
+  justify-content: center;
+  margin-bottom: 2px;
 }
 
 .tool-name {
