@@ -160,6 +160,23 @@ function stripExamplePrefix(s) {
   return String(s || "").replace(/^示例[:：]\s*/, "")
 }
 
+/**
+ * 静态兜底摘要（2026-11-16）：tool-summaries.js 只覆盖带「实时数据」的工具
+ * （倒数日/农历/计算器/一言/二维码…），抉择系与部分实用工具没有取数源，
+ * 于是首页那几张卡只有名称、下半截空着——真机截图里「抉择」卡就是一块空壳，
+ * Tom 反馈「像没做完」。这里给这些 id 补一句 6P 内的固定短句，保证每张卡都有一行可读。
+ */
+var STATIC_SUMMARY = {
+  decide: "随机抽签",
+  "decide-food": "抽一道菜",
+  "decide-combo": "配一顿饭",
+  calculator: "四则与换算",
+  qrcode: "生成与分享",
+  vibrate: "震动试试",
+  quote: "每日一句",
+  answer: "想问就问"
+}
+
 /** 把数据层槽位 + 摘要表 + 倒数日 hero 数据合并成模板直接可渲染的视图模型 */
 function buildViewSlots(list, summaryMap, heroOn, hero) {
   var out = []
@@ -174,6 +191,7 @@ function buildViewSlots(list, summaryMap, heroOn, hero) {
     }
     // ev-six 一行一意：所有槽位统一 6P 完整语义短句，装不下整段留空
     var summary = fitSummary(raw)
+    if (!summary) summary = STATIC_SUMMARY[s.id] || ""
     out.push({
       id: s.id,
       name: s.name,

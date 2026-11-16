@@ -16,24 +16,27 @@
           <text class="grp-text" style="display: {{ $item.grp ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ $item.grp }}</text>
           <div class="tool-card" style="display: {{ $item.grp ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
             <text class="tool-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
-            <text class="tool-sum" style="display: {{ $item.summary ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ $item.summary }}</text>
+            <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
           </div>
         </div>
       </div>
 
       <!-- 诊断单独一段：靠组标题与间距分组，不写「调试」「API测试」这类文字徽标，不画分隔线 -->
       <div class="tool-list debug-list">
-        <div class="grp-head" style="height: 34px; margin-bottom: 6px">
+        <div class="grp-head" style="height: 32px; margin-bottom: 4px">
           <text class="grp-text" style="color: {{ theme.textSecondary }}">诊断</text>
         </div>
         <div class="tool-row debug-row" onclick="openDeviceInfo" style="background-color: {{ theme.cardLight }}">
           <text class="tool-name" style="color: {{ theme.text }}">设备信息</text>
+          <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
         <div class="tool-row debug-row" onclick="openDeviceIdDiagnosis" style="background-color: {{ theme.cardLight }}">
           <text class="tool-name" style="color: {{ theme.text }}">设备ID诊断</text>
+          <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
         <div class="tool-row debug-row" onclick="openBlackScreenCheck" style="background-color: {{ theme.cardLight }}">
           <text class="tool-name" style="color: {{ theme.text }}">黑屏检测</text>
+          <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </scroll>
@@ -237,14 +240,14 @@ export default {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 44px 12px 16px 12px;
+  padding: 38px 12px 14px 12px;
 }
 
 .back-header {
   flex-direction: row;
   width: 100%;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }
 
@@ -287,15 +290,20 @@ export default {
   width: 100%;
 }
 
-/* 行内容纵向排列：名称在上、摘要在下，192px 宽屏才不会把摘要挤成两三个字 */
+/* 单行紧凑列表（2026-11-16 二次优化）：原先「名称 + 摘要」两行卡每项 94px，
+   192×490 屏一屏只看得到 3 项多，末尾还被胶囊屏下弧裁掉半行。
+   手环上列表的通行做法是「一行一项、右侧箭头示意可进」，52px 行高一屏能看 5–6 项，
+   也更符合 Tom 提的「页面特别乱」——摘要文本在小屏上纯属噪声。 */
 .tool-row {
-  flex-direction: column;
+  flex-direction: row;
   width: 100%;
-  align-items: flex-start;
-  justify-content: center;
+  height: 52px;
+  align-items: center;
+  justify-content: space-between;
   border-radius: 12px;
-  padding: 8px 8px;
-  margin-bottom: 8px;
+  padding: 0 12px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
 /* 单 for 的容器：一组「组标题 + 工具卡」纵向排列，不占额外间距 */
@@ -306,19 +314,22 @@ export default {
 
 /* 工具卡：样式与 .tool-row 一致，只是换了容器名以便和组标题共存于同一循环 */
 .tool-card {
-  flex-direction: column;
+  flex-direction: row;
   width: 100%;
-  align-items: flex-start;
-  justify-content: center;
+  height: 52px;
+  align-items: center;
+  justify-content: space-between;
   border-radius: 12px;
-  padding: 8px 8px;
-  margin-bottom: 8px;
+  padding: 0 12px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
-/* 分组标题：只在标记行显示，高度 40 与小标题视觉层级匹配（24px 字号 + 上下留白） */
+/* 分组标题：32px 细条，字号比工具名小一档（22 vs 28），只靠字号+灰度分层，
+   不画分隔线也不加底色——手环屏幕上多一条线就多一分噪。 */
 .grp-text {
-  font-size: 24px;
-  line-height: 40px;
+  font-size: 22px;
+  line-height: 32px;
   lines: 1;
   width: 100%;
   padding-left: 4px;
@@ -327,18 +338,29 @@ export default {
 .grp-head {
   flex-direction: column;
   width: 100%;
-  height: 40px;
+  height: 32px;
   justify-content: center;
   margin-bottom: 2px;
+  flex-shrink: 0;
 }
 
 .tool-name {
   font-size: 28px;
   line-height: 36px;
   lines: 1;
-  width: 100%;
+  flex: 1;
 }
 
+/* 右侧箭头：52px 高的行里居右，22px 灰度三档的中间档，只作「可进入」暗示 */
+.tool-chevron {
+  font-size: 26px;
+  line-height: 36px;
+  lines: 1;
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+
+/* 摘要样式保留但已不在模板里渲染：留作多语言/大屏复用，删了以后要重算行高 */
 .tool-sum {
   font-size: 24px;
   line-height: 32px;
@@ -349,10 +371,10 @@ export default {
 
 /* 诊断段：只靠留白与底色区分，不加标题文字、不画分隔线 */
 .debug-list {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .debug-row {
-  min-height: 52px;
+  height: 52px;
 }
 </style>
