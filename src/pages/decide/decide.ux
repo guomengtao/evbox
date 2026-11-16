@@ -141,10 +141,10 @@
          这里改用本文件已验证的「绝对定位覆盖」：永远在布局里，靠 top 移出屏幕。 -->
     <!-- 浮层从 74px 起：避开头部的返回胶囊，否则真机上「卡组」标题被整块盖掉
          （2026-11-15 Tom 反馈：从「二元」开始丢了标题）。 -->
-    <div class="view" style="position: absolute; left: 0; top: {{ view === 'decks' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="view" style="position: absolute; left: 0; top: {{ view === 'decks' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <!-- 固定行槽：真机 JSC 对 for 数组的后续赋值不重绘（§7.8），
            数组列表在真机上会整片空白。改为 13 个常驻行，空槽高 0 自然收起。 -->
-      <scroll id="catList" class="list-scroll" scroll-y="true" style="position: absolute; left: 0; width: 100%; height: 408px; top: {{ catIndex < 0 ? '0' : '490px' }}">
+      <scroll id="catList" class="list-scroll" scroll-y="true" style="position: absolute; left: 0; width: 100%; height: 336px; top: {{ catIndex < 0 ? '0' : '490px' }}">
         <div class="list-row" onclick="pickCatRow(0)"
              style="background-color: {{ theme.card }}; height: {{ cat0 ? '52px' : '0' }}; margin-bottom: {{ cat0 ? '8px' : '0' }}">
           <text class="list-text" style="color: {{ theme.text }}">{{ cat0 }}</text>
@@ -214,7 +214,7 @@
           <text class="list-text" style="color: {{ theme.text }}">{{ cat16 }}</text>
         </div>
       </scroll>
-      <scroll id="deckList" class="list-scroll" scroll-y="true" style="position: absolute; left: 0; width: 100%; height: 408px; top: {{ catIndex < 0 ? '490px' : '0' }}">
+      <scroll id="deckList" class="list-scroll" scroll-y="true" style="position: absolute; left: 0; width: 100%; height: 336px; top: {{ catIndex < 0 ? '490px' : '0' }}">
         <div class="list-row" onclick="selectDeckRow(0)"
              style="background-color: {{ theme.card }}; height: {{ deck0 ? '52px' : '0' }}; margin-bottom: {{ deck0 ? '8px' : '0' }}">
           <text class="list-text" style="color: {{ theme.text }}">{{ deck0 }}</text>
@@ -301,7 +301,7 @@
     <!-- 分组结果（P2 A1）：常驻浮层，绝对定位靠 top 移出屏幕，不用 display 三元建子树。
          6 组 × (组名 24px + 4 行成员 28px) 全常驻，空槽高度归零自然收起；
          组名与成员靠纵向排版 + 底色卡片区分，不用冒号／斜杠／分隔点（ev-six §9.4）。 -->
-    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'groups' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'groups' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <text class="grp-title" style="color: {{ theme.text }}">{{ grpTitle }}</text>
       <scroll class="grp-scroll" scroll-y="true">
         <div class="grp-card" style="background-color: {{ theme.card }}; height: {{ grp0Name ? grpCardH : '0' }}">
@@ -359,7 +359,7 @@
     <!-- 抽前筛选（P2 B5）：四行常驻，点行切换取值；「完成并抽」把筛选并入各槽候选集。
          筛选与「自定义槽位」入口都挂在餐饮类卡组列表（deckIndex -5 / -6），
          不往 combo 结果页塞按钮，守住 ev-six 一屏文字预算。 -->
-    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'filters' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'filters' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <text class="grp-title" style="color: {{ theme.text }}">抽前筛选</text>
         <div class="list-row" onclick="cycleFilter(0)" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
           <text class="list-text" style="color: {{ theme.text }}">{{ f0Text }}</text>
@@ -384,7 +384,7 @@
 
     <!-- 自定义槽位（P2 B6）：点行删除，加一槽从餐饮 12 类与常用预设里选，
          绑定 deck:food/<类名> 或 deck:preset/<id>，即时写 storage 持久化。 -->
-    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'slots' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'slots' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <text class="grp-title" style="color: {{ theme.text }}">自定义槽</text>
       <scroll class="grp-scroll" scroll-y="true">
         <div class="list-row" onclick="delSlot(0)" style="background-color: {{ theme.card }}; height: {{ sl0 ? '44px' : '0' }}; margin-bottom: {{ sl0 ? '4px' : '0' }}">
@@ -418,11 +418,8 @@
     </div>
 
     <!-- 更多（C11/C12/C13 入口）：常驻浮层，零主屏改动，不占抽取页高度 -->
-    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'more' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'more' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <text class="grp-title" style="color: {{ theme.text }}">工具</text>
-      <div class="list-row" onclick="toggleSimple" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
-        <text class="list-text" style="color: {{ theme.text }}">{{ simpleText }}</text>
-      </div>
       <div class="list-row" onclick="exportDeck" style="background-color: {{ theme.card }}; height: 44px; margin-bottom: 4px">
         <text class="list-text" style="color: {{ theme.text }}">导出卡组</text>
       </div>
@@ -435,7 +432,7 @@
     </div>
 
     <!-- 历史记录（C10）：最近 8 条常驻行槽，空行高度归零，兼容旧单值记录 -->
-    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'history' ? '74px' : '540px' }}; width: 100%; height: 408px; flex-direction: column; background-color: {{ theme.bg }}">
+    <div class="overlay" style="position: absolute; left: 0; top: {{ view === 'history' ? '68px' : '540px' }}; width: 100%; height: 336px; flex-direction: column; background-color: {{ theme.bg }}">
       <text class="grp-title" style="color: {{ theme.text }}">最近抽取</text>
       <scroll class="grp-scroll" scroll-y="true">
         <div class="list-row" style="background-color: {{ theme.card }}; height: {{ h0 ? '44px' : '0' }}; margin-bottom: {{ h0 ? '4px' : '0' }}">
@@ -3132,8 +3129,9 @@ export default {
 
   goBack() {
     if (this.view === "history") {
-      this.view = "more"
-      this.pageTitle = "更多"
+      // 历史页的上一级是主屏（历史已提到主屏入口），不是「工具」浮层。
+      // 原来这里跳 more，真机上表现为「一返回就跑到别的页面」。
+      this.closeHistory()
       return
     }
     if (this.view === "more") {
@@ -3201,7 +3199,7 @@ export default {
   height: 100%;
   /* 卡组浮层用绝对定位挂在本层，必须有定位上下文 */
   position: relative;
-  padding: 32px 12px 16px 12px;
+  padding: 24px 12px 12px 12px;
 }
 
 /* 一体返回胶囊：与易微课程表设置页 common/header.css 的 .hdr 段同源。
@@ -3244,17 +3242,19 @@ export default {
   flex-direction: column;
   width: 100%;
   flex: 1;
-  /* 同上：首帧 display:none 的子树，切 flex 时 flex:1 拿不到父高度 → 给死高度兜底 */
-  height: 408px;
+  /* 同上：首帧 display:none 的子树，切 flex 时 flex:1 拿不到父高度 → 给死高度兜底。
+     注意：子元素总高必须 ≤ 本高度，超出父盒的部分虽能绘制但收不到点击（真机同样）。
+     本机可用高度实测 ≈408px（点 y>408 全部无响应），68+340=408 贴底。 */
+  height: 340px;
 }
 
 .deck-head {
   width: 100%;
-  height: 40px;
+  height: 36px;
   border-radius: 12px;
   justify-content: center;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   flex-shrink: 0;
 }
 
@@ -3420,11 +3420,11 @@ export default {
   position: relative;
   flex-direction: column;
   width: 100%;
-  height: 138px;
+  height: 120px;
   border-radius: 14px;
   justify-content: center;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   flex-shrink: 0;
 }
 
@@ -3502,11 +3502,11 @@ export default {
 
 .main-btn {
   width: 100%;
-  height: 56px;
+  height: 48px;
   border-radius: 14px;
   justify-content: center;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   flex-shrink: 0;
 }
 
@@ -3534,14 +3534,14 @@ export default {
 .sub-grid {
   flex-direction: row;
   width: 100%;
-  height: 40px;
-  margin-bottom: 8px;
+  height: 36px;
+  margin-bottom: 6px;
   flex-shrink: 0;
 }
 
 .sub-cell {
   width: 47%;
-  height: 40px;
+  height: 36px;
   border-radius: 12px;
   justify-content: center;
   align-items: center;
@@ -3557,9 +3557,9 @@ export default {
 
 .status-line {
   width: 100%;
-  height: 34px;
-  font-size: 24px;
-  line-height: 34px;
+  height: 28px;
+  font-size: 22px;
+  line-height: 28px;
   text-align: center;
   lines: 1;
 }
@@ -3571,7 +3571,7 @@ export default {
 .list-scroll {
   flex-direction: column;
   width: 100%;
-  height: 408px;
+  height: 336px;
 }
 
 .list-row {
@@ -3665,7 +3665,7 @@ export default {
 .overlay {
   flex-direction: column;
   width: 100%;
-  height: 408px;
+  height: 336px;
 }
 
 .grp-title {
