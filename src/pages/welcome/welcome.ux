@@ -2,7 +2,7 @@
   <div class="home-page" style="background-color: {{ theme.bg }}">
     <div class="logo-area">
       <text class="app-name" style="color: {{ theme.accent }}">Ev工具箱</text>
-      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">你的随身工具箱</text>
+      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">随身工具箱</text>
     </div>
 
     <div class="action-area">
@@ -101,7 +101,7 @@ export default {
   align-items: center;
   width: 100%;
   height: 100%;
-  padding: 20px;
+  padding: 20px 12px;
 }
 
 .logo-area {
@@ -111,10 +111,10 @@ export default {
 }
 
 .app-name {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: bold;
   margin-bottom: 8px;
-  line-height: 44px;
+  line-height: 40px;
   /* 2026-10-02 按用户反馈「标题禁止换行」 */
   lines: 1;
   text-overflow: ellipsis;
@@ -123,8 +123,8 @@ export default {
 }
 
 .app-subtitle {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 34px;
 }
 
 .action-area {
@@ -137,32 +137,32 @@ export default {
   width: 220px;
   height: 52px;
   border-radius: 26px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: bold;
   text-align: center;
   border-width: 0;
   margin-bottom: 16px;
-  line-height: 28px;
+  line-height: 34px;
 }
 
 .settings-btn {
   width: 180px;
   height: 48px;
   border-radius: 24px;
-  font-size: 20px;
+  font-size: 24px;
   text-align: center;
   border-width: 0;
-  line-height: 28px;
+  line-height: 34px;
 }
 
 .exit-btn {
   width: 180px;
   height: 48px;
   border-radius: 24px;
-  font-size: 20px;
+  font-size: 24px;
   text-align: center;
   border-width: 0;
-  line-height: 28px;
+  line-height: 34px;
   margin-top: 12px;
 }
 
@@ -175,13 +175,13 @@ export default {
     margin-bottom: 4px;
   }
   .app-subtitle {
-    font-size: 20px;
+    font-size: 24px;
   }
   .enter-btn {
     width: 180px;
     height: 48px;
     border-radius: 24px;
-    font-size: 20px;
+    font-size: 24px;
     margin-bottom: 12px;
   }
   /* 原为 44px（低于 48px 规范），提到 48px */
@@ -189,13 +189,13 @@ export default {
     width: 160px;
     height: 48px;
     border-radius: 24px;
-    font-size: 20px;
+    font-size: 24px;
   }
   .exit-btn {
     width: 160px;
     height: 48px;
     border-radius: 24px;
-    font-size: 20px;
+    font-size: 24px;
     margin-top: 12px;
   }
 }
@@ -208,14 +208,14 @@ export default {
     /* 胶囊屏内容宽约 160px：「Ev工具箱」= 5 拉丁字符 + 3 汉字，
        30px 下溢出换行，24px 可稳定单行（配合 lines:1 强制不换行） */
     font-size: 24px;
-    line-height: 32px;
+    line-height: 34px;
   }
   .enter-btn {
     width: 160px;
     max-width: 100%;
     height: 48px;
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 24px;
+    line-height: 34px;
   }
   /* 原为 40px（低于 48px 规范），提到 48px */
   .settings-btn {
@@ -223,16 +223,16 @@ export default {
     max-width: 100%;
     height: 48px;
     border-radius: 24px;
-    font-size: 20px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .exit-btn {
     width: 140px;
     max-width: 100%;
     height: 48px;
     border-radius: 24px;
-    font-size: 20px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 34px;
     margin-top: 12px;
   }
 }

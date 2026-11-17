@@ -11,7 +11,7 @@
       <div class="status-card" style="background-color: {{ theme.card }}">
         <text class="status-main" style="color: {{ statusColor }}">{{ statusText }}</text>
         <text class="status-expiry" show="{{ expireTimeText }}" style="color: {{ theme.textSecondary }}">有效期 {{ expireTimeText }}</text>
-        <text class="status-version" style="color: {{ theme.textSecondary }}">版本 v{{ versionText }}</text>
+        <text class="status-version" style="color: {{ theme.textSecondary }}">v{{ versionText }}</text>
         <div class="status-details" if="{{ statusDetail }}">
           <text class="status-detail-line" style="color: {{ theme.textMuted }}">{{ statusDetail }}</text>
         </div>
@@ -21,10 +21,7 @@
 
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <div class="step-badge" style="background-color: {{ theme.accent }}">
-            <text class="step-badge-text" style="color: {{ theme.bg }}">1</text>
-          </div>
-          <text class="step-title" style="color: {{ theme.text }}">购买兑换码</text>
+          <text class="step-title" style="color: {{ theme.text }}">购买</text>
         </div>
         <text class="step-desc" style="color: {{ theme.textSecondary }}">爱发电购买</text>
       </div>
@@ -34,13 +31,8 @@
         <text class="qr-label" style="color: {{ theme.textSecondary }}">扫码购买</text>
       </div>
 
-      <div class="step-arrow" style="color: {{ theme.textMuted }}"><text>▼</text></div>
-
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <div class="step-badge" style="background-color: {{ theme.accent }}">
-            <text class="step-badge-text" style="color: {{ theme.bg }}">2</text>
-          </div>
           <text class="step-title" style="color: {{ theme.text }}">获取激活码</text>
         </div>
         <text class="step-desc" style="color: {{ theme.textSecondary }}">扫码获取</text>
@@ -59,13 +51,8 @@
         <text class="qr-loading" style="color: {{ theme.textMuted }}">正在生成二维码</text>
       </div>
 
-      <div class="step-arrow" style="color: {{ theme.textMuted }}"><text>▼</text></div>
-
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <div class="step-badge" style="background-color: {{ theme.accent }}">
-            <text class="step-badge-text" style="color: {{ theme.bg }}">3</text>
-          </div>
           <text class="step-title" style="color: {{ theme.text }}">输入激活码</text>
         </div>
         <text class="step-desc" style="color: {{ theme.textSecondary }}">输入激活码</text>

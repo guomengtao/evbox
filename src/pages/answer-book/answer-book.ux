@@ -9,12 +9,12 @@
     </div>
 
     <div class="ask-card" style="background-color: {{ theme.card }}">
-      <text class="ask-tip" style="color: {{ theme.textSecondary }}">心里想一个问题</text>
+      <text class="ask-tip" style="color: {{ theme.textSecondary }}">想一个问题</text>
       <div class="answer-box">
         <!-- 答案 ≤8 字；胶囊屏 40px/3 行容量 9 字 → 完整显示不省略 -->
         <text class="answer-text" style="color: {{ opened ? theme.accent : theme.textMuted }}">{{ answerText }}</text>
       </div>
-      <text class="ask-hint" style="color: {{ theme.textMuted }}">{{ opened ? '再点一次，换个答案' : '翻开书页，给你答案' }}</text>
+      <text class="ask-hint" style="color: {{ theme.textMuted }}">{{ opened ? '再点一次' : '翻开书页' }}</text>
     </div>
 
     <div class="main-btn" onclick="draw" style="background-color: {{ theme.accent }}">
@@ -197,7 +197,7 @@ export default {
 
 .ask-tip {
   font-size: 24px;
-  line-height: 32px;
+  line-height: 34px;
   text-align: center;
 }
 
@@ -209,7 +209,7 @@ export default {
 }
 
 .answer-text {
-  font-size: 48px;
+  font-size: 44px;
   font-weight: bold;
   line-height: 60px;
   lines: 2;
@@ -217,8 +217,8 @@ export default {
 }
 
 .ask-hint {
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 24px;
+  line-height: 34px;
   text-align: center;
 }
 
@@ -231,14 +231,14 @@ export default {
 }
 
 .main-btn-text {
-  font-size: 26px;
-  line-height: 34px;
+  font-size: 28px;
+  line-height: 38px;
   text-align: center;
 }
 
 .history-title {
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 24px;
+  line-height: 34px;
   margin-bottom: 4px;
 }
 
@@ -247,8 +247,8 @@ export default {
 }
 
 .history-text {
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 24px;
+  line-height: 34px;
   lines: 2;
 }
 
@@ -257,16 +257,16 @@ export default {
     padding: 30px 16px 30px 16px;
   }
   .header-title {
-    font-size: 20px;
-    line-height: 44px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .ask-card {
     padding: 12px 10px;
     margin-bottom: 10px;
   }
   .ask-tip {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 34px;
   }
   /* 40px × 3 字/行 × 3 行 = 9 字容量，答案池每条 ≤8 字 → 完整显示 */
   .answer-box {
@@ -274,13 +274,13 @@ export default {
     padding: 8px 0;
   }
   .answer-text {
-    font-size: 40px;
-    line-height: 48px;
+    font-size: 44px;
+    line-height: 60px;
     lines: 3;
   }
   .ask-hint {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .main-btn {
     height: 52px;
@@ -288,11 +288,11 @@ export default {
   }
   .main-btn-text {
     font-size: 24px;
-    line-height: 32px;
+    line-height: 34px;
   }
   .history-text {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
 }
 </style>

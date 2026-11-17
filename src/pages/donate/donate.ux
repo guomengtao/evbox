@@ -143,9 +143,9 @@ export default {
 @import '../../common/header.css';
 
 .header-title {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
-  line-height: 42px;
+  line-height: 40px;
   lines: 1;
   min-width: 0;
   text-overflow: ellipsis;
@@ -173,9 +173,9 @@ export default {
 }
 
 .platform-name {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: bold;
-  line-height: 34px;
+  line-height: 38px;
   lines: 1;
   min-width: 0;
   margin-bottom: 10px;
@@ -189,8 +189,8 @@ export default {
 }
 
 .scan-hint {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 34px;
   text-align: center;
   lines: 1;
   min-width: 0;
@@ -207,23 +207,23 @@ export default {
 }
 
 .thanks-icon {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 34px;
   margin-right: 6px;
 }
 
 .thanks-text {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 34px;
   lines: 1;
   min-width: 0;
 }
 
 @media (shape: capsule), (shape: pill-shaped) {
   .header-title {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: bold;
-    line-height: 32px;
+    line-height: 34px;
     lines: 1;
     min-width: 0;
     text-overflow: ellipsis;
@@ -244,8 +244,8 @@ export default {
     align-items: center;
   }
   .platform-name {
-    font-size: 26px;
-    line-height: 34px;
+    font-size: 28px;
+    line-height: 38px;
   }
   .qr-wrapper {
     padding: 0;
@@ -255,28 +255,28 @@ export default {
     justify-content: center;
   }
   .scan-hint {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-section {
     height: 28px;
     margin-top: 6px;
   }
   .thanks-icon {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-text {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
 }
 
 @media (shape: rect) {
   .header-title {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: bold;
-    line-height: 42px;
+    line-height: 40px;
     lines: 1;
     min-width: 0;
     text-overflow: ellipsis;
@@ -299,28 +299,28 @@ export default {
     border-radius: 14px;
   }
   .scan-hint {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-section {
     height: 32px;
     margin-top: 8px;
   }
   .thanks-icon {
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-text {
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 24px;
+    line-height: 34px;
   }
 }
 
 @media (shape: circle) {
   .header-title {
-    font-size: 34px;
+    font-size: 30px;
     font-weight: bold;
-    line-height: 44px;
+    line-height: 40px;
     lines: 1;
     min-width: 0;
     text-overflow: ellipsis;
@@ -336,27 +336,27 @@ export default {
   }
   .platform-name {
     font-size: 24px;
-    line-height: 32px;
+    line-height: 34px;
   }
   .qr-wrapper {
     padding: 5px;
     border-radius: 10px;
   }
   .scan-hint {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-section {
     height: 28px;
     margin-top: 4px;
   }
   .thanks-icon {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
   .thanks-text {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 34px;
   }
 }
 </style>
