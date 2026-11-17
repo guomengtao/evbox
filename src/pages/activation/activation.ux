@@ -24,7 +24,7 @@
           <div class="step-badge" style="background-color: {{ theme.accent }}">
             <text class="step-badge-text" style="color: {{ theme.bg }}">1</text>
           </div>
-          <text class="step-title" style="color: {{ theme.text }}">购买高级版兑换码</text>
+          <text class="step-title" style="color: {{ theme.text }}">购买兑换码</text>
         </div>
         <text class="step-desc" style="color: {{ theme.textSecondary }}">爱发电购买</text>
       </div>
@@ -56,7 +56,7 @@
       </div>
 
       <div class="qr-section" if="{{ !qrText }}">
-        <text class="qr-loading" style="color: {{ theme.textMuted }}">正在生成二维码...</text>
+        <text class="qr-loading" style="color: {{ theme.textMuted }}">正在生成二维码</text>
       </div>
 
       <div class="step-arrow" style="color: {{ theme.textMuted }}"><text>▼</text></div>
@@ -198,8 +198,8 @@
             <div class="history-left">
               <text class="history-date" style="color: {{ theme.textSecondary }}">{{ $item.date }}</text>
               <text class="history-type" style="color: {{ theme.text }}">{{ $item.type }}</text>
-              <text class="history-code" if="{{ $item.activationCode }}" style="font-size: 20px; color: {{ theme.textMuted }}">激活码: {{ $item.activationCode }}</text>
-              <text class="history-code" if="{{ $item.redeemCode }}" style="font-size: 20px; color: {{ theme.textMuted }}">兑换码: {{ $item.redeemCode }}</text>
+              <text class="history-code" if="{{ $item.activationCode }}" style="font-size:24px; color: {{ theme.textMuted }}">激活码: {{ $item.activationCode }}</text>
+              <text class="history-code" if="{{ $item.redeemCode }}" style="font-size:24px; color: {{ theme.textMuted }}">兑换码: {{ $item.redeemCode }}</text>
             </div>
             <div class="history-right">
               <text class="history-duration" style="color: {{ theme.accent }}">{{ $item.duration }}</text>
@@ -672,7 +672,7 @@ export default {
 }
 
 .header-title {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
 }
 
@@ -690,7 +690,7 @@ export default {
 }
 
 .status-main {
-  font-size: 40px;
+  font-size: 44px;
   font-weight: bold;
   margin-bottom: 6px;
 }
@@ -718,14 +718,14 @@ export default {
 .status-actions {
   flex-direction: row;
   width: 100%;
-  padding-left: 30px;
+  padding-left: 12px;
 }
 
 .renew-btn {
   width: 80px;
   height: 32px;
   border-radius: 8px;
-  font-size: 20px; line-height: 28px;
+  font-size: 24px; line-height: 34px;
   font-weight: bold;
   text-align: center;
 }
@@ -793,7 +793,7 @@ export default {
 }
 
 .history-empty {
-  padding: 20px;
+  padding: 20px 12px;
   align-items: center;
 }
 
@@ -820,7 +820,7 @@ export default {
 }
 
 .device-info-value {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
 }
 
@@ -853,7 +853,7 @@ export default {
 }
 
 .step-title {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
 }
 
@@ -883,7 +883,7 @@ export default {
 }
 
 .device-value {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
 }
 
@@ -941,7 +941,7 @@ export default {
 }
 
 .cell-text {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
   line-height: 40px;
 }
@@ -1006,7 +1006,7 @@ export default {
 }
 
 .result-code {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
   margin-bottom: 6px;
 }
@@ -1032,8 +1032,8 @@ export default {
   
   
   .header-title {
-    font-size: 20px;
-    line-height: 36px;
+    font-size: 24px;
+    line-height: 34px;
   }
 
   .back-btn-wrapper {
@@ -1056,7 +1056,7 @@ export default {
     border-radius: 10px;
   }
   .cell-text {
-    font-size: 38px;
+    font-size: 30px;
   }
   .keypad-btn {
     width: 64px;
@@ -1066,7 +1066,7 @@ export default {
     margin-right: 4px;
   }
   .keypad-text {
-    font-size: 32px;
+    font-size: 30px;
   }
   .verify-btn {
     width: 92%;
@@ -1078,7 +1078,7 @@ export default {
   }
 
   .verify-btn-text {
-    font-size: 34px;
+    font-size: 30px;
     font-weight: bold;
     text-align: center;
   }
