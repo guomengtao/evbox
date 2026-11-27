@@ -5,24 +5,34 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">设置</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="row nickname-row" onclick="openNicknameEdit">
-        <text class="row-label nickname-label" style="color: {{ theme.text }}">昵称</text>
+        <text class="row-label nickname-label" style="color: {{ theme.text }}">{{ t.nickname }}</text>
         <div class="row-right nickname-value-wrap">
           <text class="row-value nickname-value" if="{{ nickname }}" style="color: {{ theme.accent }}">{{ nickname }}</text>
-          <text class="row-hint" if="{{ !nickname }}" style="color: {{ theme.textMuted }}">点击设置</text>
+          <text class="row-hint" if="{{ !nickname }}" style="color: {{ theme.textMuted }}">{{ t.nicknameHint }}</text>
           <text class="arrow nickname-arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
+      <div class="row" onclick="cycleLang">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.language }}</text>
+        <div class="row-right">
+          <text class="row-value" style="color: {{ theme.accent }}">{{ langLabel }}</text>
+          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="group" style="background-color: {{ theme.card }}">
       <div class="group-title-row" onclick="toggleTheme">
-        <text class="group-title" style="color: {{ theme.text }}">主题配色</text>
+        <text class="group-title" style="color: {{ theme.text }}">{{ t.theme }}</text>
         <div class="row-right">
           <text class="arrow" style="color: {{ theme.textMuted }}">{{ showTheme ? 'v' : '›' }}</text>
         </div>
@@ -45,7 +55,7 @@
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="group-title-row" onclick="toggleFontSize">
-        <text class="group-title" style="color: {{ theme.text }}">字号</text>
+        <text class="group-title" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
         <div class="row-right">
           <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">{{ showFontSize ? 'v' : '›' }}</text>
@@ -58,17 +68,17 @@
           <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
         </div>
         <div class="preview-box" style="background-color: {{ theme.cardLight }}">
-          <text class="preview-text" style="font-size: {{ previewDisplaySize }}px; color: {{ theme.text }}">示例文本</text>
+          <text class="preview-text" style="font-size: {{ previewDisplaySize }}px; color: {{ theme.text }}">{{ t.sample }}</text>
         </div>
-        <text class="scope-hint" style="color: {{ theme.textMuted }}">影响首页等页面的正文字号</text>
+        <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ t.fontScope }}</text>
       </div>
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="row" onclick="openHomepageSettings">
-        <text class="row-label" style="color: {{ theme.text }}">首页设置</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
         <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">栏目时间</text>
+          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.homeSettingsHint }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
@@ -76,9 +86,9 @@
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="row" onclick="openTools">
-        <text class="row-label" style="color: {{ theme.text }}">工具</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
         <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">调试、二维码等</text>
+          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.toolsHint }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
@@ -86,7 +96,7 @@
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="row" onclick="openSyncChat">
-        <text class="row-label" style="color: {{ theme.text }}">同步器留言</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChat }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ chatHint }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
@@ -94,7 +104,7 @@
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
       <div class="row">
-        <text class="row-label" style="color: {{ theme.text }}">同步通道</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChannel }}</text>
         <div class="switch-track" style="background-color: {{ syncEnabled ? theme.accent : theme.border }}" onclick="toggleSyncChannel">
           <div class="switch-thumb" style="left: {{ syncEnabled ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -103,42 +113,42 @@
 
     <div class="group" style="background-color: {{ theme.card }}">
       <div class="row" onclick="openBackupRestore">
-        <text class="row-label" style="color: {{ theme.text }}">数据备份</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
         <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">本地备份</text>
+          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.backupHint }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
       <div class="row" onclick="openActivation">
-        <text class="row-label" style="color: {{ theme.text }}">高级版</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
         <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">解锁</text>
+          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.unlock }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
       <div class="row" onclick="openDonate">
-        <text class="row-label" style="color: {{ theme.text }}">打赏支持</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
         <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">支持</text>
+          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.donateHint }}</text>
           <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
 
     <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }} · #{{ versionCode }}</text>
-    <text class="welcome-link" onclick="goToWelcome" style="color: {{ theme.accent }}">欢迎页</text>
+    <text class="welcome-link" onclick="goToWelcome" style="color: {{ theme.accent }}">{{ t.welcome }}</text>
 
     <unlock-dialog id="unlockDialog"></unlock-dialog>
 
     <div class="overlay-modal" if="{{ showPremiumDialog }}" onclick="dismissPremiumDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">解锁高级版</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">全部工具 · 数据备份 · 自定义主题，一次性解锁永久使用</text>
-        <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.premiumDialogTitle }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.premiumDialogDesc }}</text>
+        <input class="modal-btn-primary" type="button" value="{{ t.unlockNow }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="取消" onclick="dismissPremiumDialog"
+        <input class="modal-btn-secondary" type="button" value="{{ t.cancel }}" onclick="dismissPremiumDialog"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -152,6 +162,7 @@ const store = require("../../data/store.js")
 const version = require("../../data/version.js")
 var syncChannel = require("../../data/sync-channel.js")
 var chat = require("../../data/sync-chat.js")
+var I18N = require("../../common/i18n.js")
 
 const sizeLevels = [20, 28, 36, 48, 62, 76]
 
@@ -167,6 +178,9 @@ export default {
   },
 
   private: {
+    t: I18N.getT("zh"),
+    pref: "auto",
+    langLabel: "Auto",
     nickname: "",
     syncEnabled: false,
     chatHint: "与同步器沟通",
@@ -222,6 +236,7 @@ export default {
       self.displaySize = size
       self.updatePreviews()
     }, true)
+    this.loadLocale()
     this.loadNickname()
     this.loadSyncState()
     this.versionText = version.versionName
@@ -229,6 +244,7 @@ export default {
   },
 
   onShow() {
+    this.loadLocale()
     this.loadNickname()
     this.loadSyncState()
     var self = this
@@ -244,8 +260,49 @@ export default {
       self.syncEnabled = on
     })
     chat.unreadCount(function(n) {
-      self.chatHint = n > 0 ? n + " 条未读" : "与同步器沟通"
+      self.chatHint = n > 0 ? self.t.unread.replace("{n}", n) : self.t.syncChatDefault
     })
+  },
+
+  /* 语言偏好：Auto → 简体 → EN → 繁體 四态循环。
+     storage.set 带 success/fail 双回调，写盘失败保持原显示，避免「界面切了没落盘」假成功。 */
+  loadLocale() {
+    const self = this
+    const apply = function(pref) {
+      const clean = I18N.LOCALES.indexOf(pref) >= 0 ? pref : "auto"
+      I18N.setPref(clean)
+      self.pref = clean
+      self.t = I18N.forPref(clean)
+      self.langLabel = self.t.lang[clean] || "Auto"
+      self.chatHint = self.t.syncChatDefault
+    }
+    const mem = I18N.getPref()
+    if (mem !== null && mem !== undefined) apply(mem)
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evbox_locale",
+        success: function(v) { apply(v || "auto") },
+        fail: function() { apply("auto") }
+      })
+    } catch (e) {
+      apply("auto")
+    }
+  },
+
+  cycleLang() {
+    const self = this
+    const cur = I18N.LOCALES.indexOf(this.pref) >= 0 ? this.pref : "auto"
+    const next = I18N.LOCALES[(I18N.LOCALES.indexOf(cur) + 1) % I18N.LOCALES.length]
+    try {
+      const storage = require("@system.storage")
+      storage.set({
+        key: "evbox_locale",
+        value: next,
+        success: function() { self.loadLocale() },
+        fail: function() { /* 写盘失败保持原显示，不误报切换成功 */ }
+      })
+    } catch (e) {}
   },
 
   toggleSyncChannel() {
@@ -255,7 +312,7 @@ export default {
       self.syncEnabled = next
       // 通道在 app.ux 的 onCreate 建立，改开关需重启应用才生效
       prompt.showToast({
-        message: next ? "已开启，重启应用后生效" : "已关闭，重启应用后生效"
+        message: next ? self.t.syncOn : self.t.syncOff
       })
     })
   },
@@ -362,8 +419,8 @@ export default {
 
   openNicknameEdit() {
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "编辑昵称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "输入昵称", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: this.t.nickname, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: this.t.nicknameHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.nickname, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "12", success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: "chinese_input_nickname_result", success: function() {

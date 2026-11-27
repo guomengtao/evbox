@@ -190,8 +190,12 @@ let MEM_PREF = null
 function setPref(pref) { MEM_PREF = pref }
 function getPref() { return MEM_PREF }
 
+/* 语言偏好循环顺序：Auto → 简体 → EN → 繁體 */
+const LOCALES = ["auto", "zh", "en", "zh-TW"]
+
 module.exports = {
   DICT: DICT,
+  LOCALES: LOCALES,
   getT: getT,
   norm: norm,
   langFromPref: langFromPref,
