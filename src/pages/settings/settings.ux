@@ -178,7 +178,7 @@ export default {
   },
 
   private: {
-    t: I18N.getT("zh"),
+    t: I18N.getT("zh").settings,
     pref: "auto",
     langLabel: "Auto",
     nickname: "",
@@ -272,8 +272,11 @@ export default {
       const clean = I18N.LOCALES.indexOf(pref) >= 0 ? pref : "auto"
       I18N.setPref(clean)
       self.pref = clean
-      self.t = I18N.forPref(clean)
-      self.langLabel = self.t.lang[clean] || "Auto"
+      // forPref 返回整本字典（app/lang/settings 三层），模板用的是平铺 t.xxx，
+      // 必须取 .settings 这一层；语言标签另从 dict.lang 取，别混用。
+      const dict = I18N.forPref(clean)
+      self.t = dict.settings
+      self.langLabel = dict.lang[clean] || "Auto"
       self.chatHint = self.t.syncChatDefault
     }
     const mem = I18N.getPref()
