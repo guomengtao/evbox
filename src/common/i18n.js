@@ -1,0 +1,202 @@
+/**
+ * Ev工具箱 应用内词表（自建 t）
+ *
+ * 为什么不用框架 $t / configuration.setLocale：1050 与 1060 上 setLocale 均为静默 no-op，
+ * 界面语言只跟系统走。要「点了就变」只能自己查表渲染。
+ * 同族实现见 ev/countdown/src/common/i18n.js，坑与做法一致。
+ *
+ * 词条与 src/i18n/*.json 同源生成，不手抄；本文件除 DICT 段外均可手改。
+ * 加语言 = DICT 加一个顶层键 + 页面 LOCALES 加一项，模板零改动。
+ */
+const DICT = {
+  zh: {
+    app: {
+      name: 'Ev工具箱'
+    },
+    lang: {
+      auto: 'Auto',
+      zh: '中文',
+      en: 'EN',
+      'zh-TW': '繁體'
+    },
+    settings: {
+      title: '设置',
+      nickname: '昵称',
+      nicknameHint: '点击设置',
+      theme: '主题配色',
+      fontSize: '字号',
+      sample: '示例文本',
+      fontScope: '影响首页等页面的正文字号',
+      homeSettings: '首页设置',
+      homeSettingsHint: '栏目时间',
+      tools: '工具',
+      toolsHint: '调试、二维码等',
+      syncChat: '同步器留言',
+      syncChatDefault: '与同步器沟通',
+      syncChannel: '同步通道',
+      unread: '{n} 条未读',
+      syncOn: '已开启，重启应用后生效',
+      syncOff: '已关闭，重启应用后生效',
+      backup: '数据备份',
+      backupHint: '本地备份',
+      premium: '高级版',
+      unlock: '解锁',
+      donate: '打赏支持',
+      donateHint: '支持',
+      premiumDialogTitle: '解锁高级版',
+      premiumDialogDesc: '全部工具 · 数据备份 · 自定义主题，一次性解锁永久使用',
+      unlockNow: '立即解锁',
+      cancel: '取消',
+      welcome: '欢迎页',
+      language: '语言'
+    }
+  },
+  en: {
+    app: {
+      name: 'Ev工具箱'
+    },
+    lang: {
+      auto: 'Auto',
+      zh: '中文',
+      en: 'EN',
+      'zh-TW': '繁體'
+    },
+    settings: {
+      title: 'Settings',
+      nickname: 'Nickname',
+      nicknameHint: 'Tap to set',
+      theme: 'Theme',
+      fontSize: 'Font size',
+      sample: 'Sample text',
+      fontScope: 'Body text size on home and other pages',
+      homeSettings: 'Home setup',
+      homeSettingsHint: 'Column time',
+      tools: 'Tools',
+      toolsHint: 'Debug, QR code, etc.',
+      syncChat: 'Syncer messages',
+      syncChatDefault: 'Chat with syncer',
+      syncChannel: 'Sync channel',
+      unread: '{n} unread',
+      syncOn: 'On. Restart to apply',
+      syncOff: 'Off. Restart to apply',
+      backup: 'Backup',
+      backupHint: 'Local backup',
+      premium: 'Premium',
+      unlock: 'Unlock',
+      donate: 'Donate',
+      donateHint: 'Support',
+      premiumDialogTitle: 'Unlock Premium',
+      premiumDialogDesc: 'All tools · Backup · Custom themes. One-time unlock, forever.',
+      unlockNow: 'Unlock now',
+      cancel: 'Cancel',
+      welcome: 'Welcome',
+      language: 'Language'
+    }
+  },
+  'zh-TW': {
+    app: {
+      name: 'Ev工具箱'
+    },
+    lang: {
+      auto: 'Auto',
+      zh: '中文',
+      en: 'EN',
+      'zh-TW': '繁體'
+    },
+    settings: {
+      title: '設定',
+      nickname: '暱稱',
+      nicknameHint: '點選設定',
+      theme: '主題配色',
+      fontSize: '字級',
+      sample: '範例文字',
+      fontScope: '影響首頁等頁面的正文字級',
+      homeSettings: '首頁設定',
+      homeSettingsHint: '欄位時間',
+      tools: '工具',
+      toolsHint: '偵錯、二維碼等',
+      syncChat: '同步器留言',
+      syncChatDefault: '與同步器溝通',
+      syncChannel: '同步通道',
+      unread: '{n} 則未讀',
+      syncOn: '已開啟，重新啟動後生效',
+      syncOff: '已關閉，重新啟動後生效',
+      backup: '資料備份',
+      backupHint: '本機備份',
+      premium: '進階版',
+      unlock: '解鎖',
+      donate: '打賞支持',
+      donateHint: '支持',
+      premiumDialogTitle: '解鎖進階版',
+      premiumDialogDesc: '全部工具 · 資料備份 · 自訂主題，一次性解鎖永久使用',
+      unlockNow: '立即解鎖',
+      cancel: '取消',
+      welcome: '歡迎頁',
+      language: '語言'
+    }
+  }
+}
+
+// 只按字面量取属性
+function getT(lang) {
+  return DICT[lang] || DICT.zh
+}
+
+/* 语言标签归一。繁体必须先判：zh-TW / zh-Hant / zh_HK 收成 'zh-TW'，
+   其余 zh-* 收成简体 'zh'。顺序颠倒会让所有中文都落到简体。
+   归一而非精确匹配，是因为各运行时 tag 形态不一致（zh-CN / zh / zh_CN）。 */
+function norm(tag) {
+  const s = String(tag || '').toLowerCase().replace(/_/g, '-')
+  if (s.indexOf('zh-tw') === 0 || s.indexOf('zh-hant') === 0 ||
+      s.indexOf('zh-hk') === 0 || s.indexOf('zh-mo') === 0) return 'zh-TW'
+  if (s.indexOf('zh') === 0) return 'zh'
+  if (s.indexOf('ja') === 0) return 'ja'
+  if (s.indexOf('en') === 0) return 'en'
+  return ''
+}
+
+/* 偏好 → 语言。auto 跟随系统，系统语言不认识时兜底中文
+   （中文用户为主；兜底 en 会让中文用户看到英文，更糟）。 */
+function langFromPref(pref, sysLang) {
+  const p = String(pref || 'auto')
+  if (p !== 'auto') {
+    const n = norm(p)
+    if (n) return n
+  }
+  return norm(sysLang) || 'zh'
+}
+
+/* 读系统语言。configuration 可能未在 manifest.features 声明或运行时不实现，
+   任何异常都吞掉走兜底 —— 语言探测失败绝不能影响页面渲染。 */
+function resolveLang(pref) {
+  let sysLang = ''
+  try {
+    const c = require('@system.configuration')
+    const loc = c.getLocale()
+    if (loc && loc.language) sysLang = String(loc.language)
+  } catch (e) {}
+  return langFromPref(pref, sysLang)
+}
+
+// 各页统一入口：给偏好，返回该用的字典。页面只写一行 I18N.forPref(pref)
+function forPref(pref) {
+  return getT(resolveLang(pref))
+}
+
+/* 模块级偏好缓存：设置页切语言后返回首页时，storage.get 的异步回调不可靠，
+   首页 onShow 先同步读这里立即刷新，再用 storage 结果覆盖兜底。
+   同一快应用内所有页面共享模块实例，故可行。 */
+let MEM_PREF = null
+function setPref(pref) { MEM_PREF = pref }
+function getPref() { return MEM_PREF }
+
+module.exports = {
+  DICT: DICT,
+  getT: getT,
+  norm: norm,
+  langFromPref: langFromPref,
+  resolveLang: resolveLang,
+  forPref: forPref,
+  setPref: setPref,
+  getPref: getPref
+}

@@ -1,0 +1,44 @@
+{
+  "message": {
+    "app": {
+      "name": "Ev工具箱"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "zh-TW": "繁體"
+    },
+    "settings": {
+      "title": "設定",
+      "nickname": "暱稱",
+      "nicknameHint": "點選設定",
+      "theme": "主題配色",
+      "fontSize": "字級",
+      "sample": "範例文字",
+      "fontScope": "影響首頁等頁面的正文字級",
+      "homeSettings": "首頁設定",
+      "homeSettingsHint": "欄位時間",
+      "tools": "工具",
+      "toolsHint": "偵錯、二維碼等",
+      "syncChat": "同步器留言",
+      "syncChatDefault": "與同步器溝通",
+      "syncChannel": "同步通道",
+      "unread": "{n} 則未讀",
+      "syncOn": "已開啟，重新啟動後生效",
+      "syncOff": "已關閉，重新啟動後生效",
+      "backup": "資料備份",
+      "backupHint": "本機備份",
+      "premium": "進階版",
+      "unlock": "解鎖",
+      "donate": "打賞支持",
+      "donateHint": "支持",
+      "premiumDialogTitle": "解鎖進階版",
+      "premiumDialogDesc": "全部工具 · 資料備份 · 自訂主題，一次性解鎖永久使用",
+      "unlockNow": "立即解鎖",
+      "cancel": "取消",
+      "welcome": "歡迎頁",
+      "language": "語言"
+    }
+  }
+}

@@ -1,5 +1,44 @@
 {
-  "app": {
-    "name": "Ev工具箱"
+  "message": {
+    "app": {
+      "name": "Ev工具箱"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "zh-TW": "繁體"
+    },
+    "settings": {
+      "title": "设置",
+      "nickname": "昵称",
+      "nicknameHint": "点击设置",
+      "theme": "主题配色",
+      "fontSize": "字号",
+      "sample": "示例文本",
+      "fontScope": "影响首页等页面的正文字号",
+      "homeSettings": "首页设置",
+      "homeSettingsHint": "栏目时间",
+      "tools": "工具",
+      "toolsHint": "调试、二维码等",
+      "syncChat": "同步器留言",
+      "syncChatDefault": "与同步器沟通",
+      "syncChannel": "同步通道",
+      "unread": "{n} 条未读",
+      "syncOn": "已开启，重启应用后生效",
+      "syncOff": "已关闭，重启应用后生效",
+      "backup": "数据备份",
+      "backupHint": "本地备份",
+      "premium": "高级版",
+      "unlock": "解锁",
+      "donate": "打赏支持",
+      "donateHint": "支持",
+      "premiumDialogTitle": "解锁高级版",
+      "premiumDialogDesc": "全部工具 · 数据备份 · 自定义主题，一次性解锁永久使用",
+      "unlockNow": "立即解锁",
+      "cancel": "取消",
+      "welcome": "欢迎页",
+      "language": "语言"
+    }
   }
 }

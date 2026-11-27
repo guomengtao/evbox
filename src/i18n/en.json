@@ -1,5 +1,44 @@
 {
-  "app": {
-    "name": "Ev工具箱"
+  "message": {
+    "app": {
+      "name": "Ev工具箱"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "zh-TW": "繁體"
+    },
+    "settings": {
+      "title": "Settings",
+      "nickname": "Nickname",
+      "nicknameHint": "Tap to set",
+      "theme": "Theme",
+      "fontSize": "Font size",
+      "sample": "Sample text",
+      "fontScope": "Body text size on home and other pages",
+      "homeSettings": "Home setup",
+      "homeSettingsHint": "Column time",
+      "tools": "Tools",
+      "toolsHint": "Debug, QR code, etc.",
+      "syncChat": "Syncer messages",
+      "syncChatDefault": "Chat with syncer",
+      "syncChannel": "Sync channel",
+      "unread": "{n} unread",
+      "syncOn": "On. Restart to apply",
+      "syncOff": "Off. Restart to apply",
+      "backup": "Backup",
+      "backupHint": "Local backup",
+      "premium": "Premium",
+      "unlock": "Unlock",
+      "donate": "Donate",
+      "donateHint": "Support",
+      "premiumDialogTitle": "Unlock Premium",
+      "premiumDialogDesc": "All tools · Backup · Custom themes. One-time unlock, forever.",
+      "unlockNow": "Unlock now",
+      "cancel": "Cancel",
+      "welcome": "Welcome",
+      "language": "Language"
+    }
   }
 }
