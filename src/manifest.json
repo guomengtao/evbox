@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evbox",
   "name": "Ev工具箱",
-  "versionName": "1.0.118",
-  "versionCode": 119,
+  "versionName": "1.0.122",
+  "versionCode": 123,
   "minPlatformVersion": 1050,
   "icon": "/logo.png",
   "deviceTypeList": [

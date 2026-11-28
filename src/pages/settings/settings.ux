@@ -15,7 +15,6 @@
         <div class="row-right nickname-value-wrap">
           <text class="row-value nickname-value" if="{{ nickname }}" style="color: {{ theme.accent }}">{{ nickname }}</text>
           <text class="row-hint" if="{{ !nickname }}" style="color: {{ theme.textMuted }}">{{ t.nicknameHint }}</text>
-          <text class="arrow nickname-arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
@@ -25,7 +24,6 @@
         <text class="row-label" style="color: {{ theme.text }}">{{ t.language }}</text>
         <div class="row-right">
           <text class="row-value" style="color: {{ theme.accent }}">{{ langLabel }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
@@ -34,7 +32,6 @@
       <div class="group-title-row" onclick="toggleTheme">
         <text class="group-title" style="color: {{ theme.text }}">{{ t.theme }}</text>
         <div class="row-right">
-          <text class="arrow" style="color: {{ theme.textMuted }}">{{ showTheme ? 'v' : '›' }}</text>
         </div>
       </div>
       <div if="{{ showTheme }}" style="flex-direction: column">
@@ -58,7 +55,6 @@
         <text class="group-title" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
         <div class="row-right">
           <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">{{ showFontSize ? 'v' : '›' }}</text>
         </div>
       </div>
       <div if="{{ showFontSize }}" class="font-size-body">
@@ -75,31 +71,28 @@
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row" onclick="openHomepageSettings">
+      <div class="row row-hint-below" onclick="openHomepageSettings">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.homeSettingsHint }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row" onclick="openTools">
+      <div class="row row-hint-below" onclick="openTools">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.toolsHint }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row" onclick="openSyncChat">
+      <div class="row row-hint-below" onclick="openSyncChat">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChat }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ chatHint }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
@@ -112,32 +105,29 @@
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row" onclick="openBackupRestore">
+      <div class="row row-hint-below" onclick="openBackupRestore">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.backupHint }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
-      <div class="row" onclick="openActivation">
+      <div class="row row-hint-below" onclick="openActivation">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.unlock }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
       <div class="divider" style="background-color: {{ theme.border }}"></div>
-      <div class="row" onclick="openDonate">
+      <div class="row row-hint-below" onclick="openDonate">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
         <div class="row-right">
           <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.donateHint }}</text>
-          <text class="arrow" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
     </div>
 
-    <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }} · #{{ versionCode }}</text>
+    <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }}  #{{ versionCode }}</text>
     <text class="welcome-link" onclick="goToWelcome" style="color: {{ theme.accent }}">{{ t.welcome }}</text>
 
     <unlock-dialog id="unlockDialog"></unlock-dialog>
@@ -556,6 +546,20 @@ export default {
   padding: 12px 0;
 }
 
+/* ev-six P1：标签+提示同行的译文合计常超 7P（如「同步器留言/與同步器溝通」11P），
+   统一改为标签上行、提示下行；字号仍守 24/28 两档，不靠缩字号换空间。 */
+.row-hint-below {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.row-hint-below .row-hint {
+  margin-right: 0;
+  margin-top: 2px;
+  width: 100%;
+  max-lines: 1;
+  text-overflow: ellipsis;
+}
+
 .row-label {
   font-size: 30px;
   flex-shrink: 0;
@@ -593,12 +597,6 @@ export default {
   min-width: 0;
   line-height: 32px;
   flex-shrink: 0;
-}
-
-.arrow {
-  font-size: 28px;
-  flex-shrink: 0;
-  line-height: 38px;
 }
 
 .divider {
@@ -682,10 +680,10 @@ export default {
   text-align: center;
 }
 
-/* 作用范围说明：20px 为规范下限，行高取 1.2 倍 */
+/* 作用范围说明：ev-six 字号四档下限 24px，行高取 1.33 倍 */
 .scope-hint {
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 24px;
+  line-height: 32px;
   text-align: center;
   margin-top: 8px;
 }
@@ -807,8 +805,8 @@ export default {
     line-height: 38px;
   }
   .version-text {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 32px;
   }
   .overlay-bottom-sheet {
     padding: 44px 36px 44px 36px;
@@ -833,8 +831,8 @@ export default {
     line-height: 32px;
   }
   .row-value {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .back-header {
@@ -852,9 +850,9 @@ export default {
   }
   .header-title {
     /* 胶囊屏 192px：back 40 + placeholder 40 之后仅剩约 112px，
-       28px 字号下「设置」被截断成「设.」，20px 可稳定完整显示 */
-    font-size: 20px;
-    line-height: 28px;
+       ev-six 四档下限 24px；四语最长 Settings 8字母≈4.4P，24px 下仍可单行完整 */
+    font-size: 24px;
+    line-height: 32px;
     text-align: center;
     flex: 1;
     min-width: 0;
@@ -894,27 +892,16 @@ export default {
     text-overflow: ellipsis;
   }
 
-  .nickname-arrow {
-    font-size: 28px;
-    flex-shrink: 0;
-    margin-left: 4px;
-  }
-
   .row-label {
-    font-size: 32px;
-    line-height: 44px;
+    font-size: 30px;
+    line-height: 40px;
   }
 
   .row-hint {
     display: none;
   }
 
-  .arrow {
-    font-size: 32px;
-    line-height: 39px;
-  }
-
-  .modal-card {
+    .modal-card {
     width: 90%;
     border-radius: 12px;
     padding: 18px 16px;
@@ -927,9 +914,9 @@ export default {
   }
 
   .modal-desc {
-    font-size: 20px;
+    font-size: 24px;
     margin-bottom: 14px;
-    line-height: 28px;
+    line-height: 32px;
   }
 
   .modal-btn-primary {
@@ -943,7 +930,7 @@ export default {
   .modal-btn-secondary {
     height: 44px;
     border-radius: 22px;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 44px;
   }
 
@@ -980,7 +967,7 @@ export default {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    font-size: 26px;
+    font-size: 24px;
     line-height: 48px;
   }
 
@@ -996,8 +983,8 @@ export default {
   }
 
   .scope-hint {
-    font-size: 18px;
-    line-height: 22px;
+    font-size: 24px;
+    line-height: 32px;
     margin-top: 6px;
   }
 }
