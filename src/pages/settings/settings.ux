@@ -20,7 +20,7 @@
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row" onclick="cycleLang">
+      <div class="row lang-row" onclick="cycleLang">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.language }}</text>
         <div class="row-right">
           <text class="row-value" style="color: {{ theme.accent }}">{{ langLabel }}</text>
@@ -848,9 +848,12 @@ export default {
     border-radius: 20px;
     flex-shrink: 0;
   }
+  /* 占位块本用于 rect 屏标题居中；capsule 192px 下它白占 40px，
+     与 back 40 + padding 32 叠加后仅剩约 80px，Settings 被截成 Se...。隐藏后让标题独占。 */
+  .header-placeholder {
+    display: none;
+  }
   .header-title {
-    /* 胶囊屏 192px：back 40 + placeholder 40 之后仅剩约 112px，
-       ev-six 四档下限 24px；四语最长 Settings 8字母≈4.4P，24px 下仍可单行完整 */
     font-size: 24px;
     line-height: 32px;
     text-align: center;
@@ -892,9 +895,18 @@ export default {
     text-overflow: ellipsis;
   }
 
+  /* ev-six 四档下限 24px：30px 下 Language(8字母) 与右侧值合计超 160px 可用宽，
+     实测断成 Languag/e 且值被挤出屏幕；改 24px 并把语言行值移到下一行。 */
   .row-label {
-    font-size: 30px;
-    line-height: 40px;
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .lang-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lang-row .row-right {
+    margin-top: 2px;
   }
 
   .row-hint {
