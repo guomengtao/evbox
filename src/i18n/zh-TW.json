@@ -175,6 +175,41 @@
         "monthly": "每月",
         "yearly": "每年"
       }
+    },
+    "hsp": {
+      "title": "首頁設定",
+      "clock": "時鐘",
+      "cdBig": "倒數日大數字",
+      "manageCd": "管理倒數日",
+      "pinHint": "釘首頁",
+      "toolShow": "工具顯示",
+      "fontSize": "字號",
+      "sample": "範例文字",
+      "scopeHint": "影響首頁等頁面的文字大小",
+      "pinBar": "釘首頁",
+      "managePin": "管理釘首頁",
+      "manageHint": "管理",
+      "premiumTitle": "解鎖高級版",
+      "premiumDesc": "一次解鎖，永久使用全部高級功能",
+      "b1": "✓ 全部工具",
+      "b2": "✓ 資料備份與還原",
+      "b3": "✓ 首頁自訂",
+      "b4": "✓ 多套主題",
+      "unlock": "立即解鎖",
+      "back": "返回",
+      "modeIcon": "圖示",
+      "modeList": "清單",
+      "modeRich": "圖文",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "hour": "時",
+      "minute": "分",
+      "second": "秒",
+      "yearSuf": "年",
+      "monthSuf": "月",
+      "daySuf": "日",
+      "dateJoin": " "
     }
   }
 }

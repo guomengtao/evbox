@@ -455,6 +455,60 @@ for (const _loc in CD_EDIT_LOCALE) {
   if (DICT[_loc]) DICT[_loc].cdEdit = CD_EDIT_LOCALE[_loc]
 }
 
+/* 首页设置页词表。时间单位走单字符（en 用 Y/M/D/H/M/S，chip 宽约 30px）；
+   yearSuf/monthSuf/daySuf 为空时日期串不吃后缀，dateJoin 决定分隔符：
+   zh 用空格、ja 紧贴、en 用斜杠（2026/11/30）。 */
+const HSP_LOCALE = {
+  'zh-CN': {
+    title: '首页设置', clock: '时钟', cdBig: '倒数日大数字', manageCd: '管理倒数日', pinHint: '钉首页',
+    toolShow: '工具显示', fontSize: '字号', sample: '示例文本', scopeHint: '影响首页等页面的正文字号',
+    pinBar: '钉首页', managePin: '管理钉首页', manageHint: '管理',
+    premiumTitle: '解锁高级版', premiumDesc: '一次性解锁，永久使用全部高级功能',
+    b1: '✓ 全部工具', b2: '✓ 数据备份与恢复', b3: '✓ 首页自定义', b4: '✓ 多套主题',
+    unlock: '立即解锁', back: '返回',
+    modeIcon: '图标', modeList: '列表', modeRich: '图文',
+    year: '年', month: '月', day: '日', hour: '时', minute: '分', second: '秒',
+    yearSuf: '年', monthSuf: '月', daySuf: '日', dateJoin: ' '
+  },
+  'zh-TW': {
+    title: '首頁設定', clock: '時鐘', cdBig: '倒數日大數字', manageCd: '管理倒數日', pinHint: '釘首頁',
+    toolShow: '工具顯示', fontSize: '字號', sample: '範例文字', scopeHint: '影響首頁等頁面的文字大小',
+    pinBar: '釘首頁', managePin: '管理釘首頁', manageHint: '管理',
+    premiumTitle: '解鎖高級版', premiumDesc: '一次解鎖，永久使用全部高級功能',
+    b1: '✓ 全部工具', b2: '✓ 資料備份與還原', b3: '✓ 首頁自訂', b4: '✓ 多套主題',
+    unlock: '立即解鎖', back: '返回',
+    modeIcon: '圖示', modeList: '清單', modeRich: '圖文',
+    year: '年', month: '月', day: '日', hour: '時', minute: '分', second: '秒',
+    yearSuf: '年', monthSuf: '月', daySuf: '日', dateJoin: ' '
+  },
+  en: {
+    title: 'Home setup', clock: 'Clock', cdBig: 'Countdown', manageCd: 'Manage', pinHint: 'Pin',
+    toolShow: 'Tools', fontSize: 'Font', sample: 'Sample', scopeHint: 'Body text size',
+    pinBar: 'Pinned', managePin: 'Manage', manageHint: 'Edit',
+    premiumTitle: 'Unlock Pro', premiumDesc: 'One-time unlock, all Pro features',
+    b1: '✓ All tools', b2: '✓ Backup & restore', b3: '✓ Home layout', b4: '✓ All themes',
+    unlock: 'Unlock', back: 'Back',
+    modeIcon: 'Icons', modeList: 'List', modeRich: 'Rich',
+    year: 'Y', month: 'M', day: 'D', hour: 'H', minute: 'M', second: 'S',
+    yearSuf: '', monthSuf: '', daySuf: '', dateJoin: '/'
+  },
+  'ja-JP': {
+    title: 'ホーム設定', clock: '時計', cdBig: '残り日数', manageCd: '残り管理', pinHint: 'ピン',
+    toolShow: 'ツール', fontSize: '文字', sample: 'サンプル', scopeHint: '本文サイズ',
+    pinBar: 'ピン', managePin: 'ピン管理', manageHint: '管理',
+    premiumTitle: 'プレミアム', premiumDesc: '一度の解除で全機能を永続利用',
+    b1: '✓ 全ツール', b2: '✓ バックアップ', b3: '✓ ホーム編集', b4: '✓ 全テーマ',
+    unlock: '解除する', back: '戻る',
+    modeIcon: 'アイコン', modeList: 'リスト', modeRich: '詳細',
+    year: '年', month: '月', day: '日', hour: '時', minute: '分', second: '秒',
+    yearSuf: '年', monthSuf: '月', daySuf: '日', dateJoin: ''
+  }
+}
+
+for (const _loc in HSP_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].hsp = HSP_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

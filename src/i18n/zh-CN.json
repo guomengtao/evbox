@@ -175,6 +175,41 @@
         "monthly": "每月",
         "yearly": "每年"
       }
+    },
+    "hsp": {
+      "title": "首页设置",
+      "clock": "时钟",
+      "cdBig": "倒数日大数字",
+      "manageCd": "管理倒数日",
+      "pinHint": "钉首页",
+      "toolShow": "工具显示",
+      "fontSize": "字号",
+      "sample": "示例文本",
+      "scopeHint": "影响首页等页面的正文字号",
+      "pinBar": "钉首页",
+      "managePin": "管理钉首页",
+      "manageHint": "管理",
+      "premiumTitle": "解锁高级版",
+      "premiumDesc": "一次性解锁，永久使用全部高级功能",
+      "b1": "✓ 全部工具",
+      "b2": "✓ 数据备份与恢复",
+      "b3": "✓ 首页自定义",
+      "b4": "✓ 多套主题",
+      "unlock": "立即解锁",
+      "back": "返回",
+      "modeIcon": "图标",
+      "modeList": "列表",
+      "modeRich": "图文",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "hour": "时",
+      "minute": "分",
+      "second": "秒",
+      "yearSuf": "年",
+      "monthSuf": "月",
+      "daySuf": "日",
+      "dateJoin": " "
     }
   }
 }

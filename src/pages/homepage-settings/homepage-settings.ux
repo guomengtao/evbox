@@ -4,13 +4,13 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">首页设置</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="section section-first" style="background-color: {{ theme.card }}">
       <div class="item-row">
-        <text class="item-label" style="color: {{ theme.text }}">时钟</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.clock }}</text>
         <div class="switch-track" style="background-color: {{ showTime ? theme.accent : theme.border }}" onclick="toggleTime">
           <div class="switch-thumb" style="left: {{ showTime ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -18,25 +18,25 @@
       <div class="row-divider" style="background-color: {{ theme.border }}" if="{{ showTime }}"></div>
       <div class="time-format-row" if="{{ showTime }}">
         <div class="unit-chip" style="border-color: {{ timeFormat.year ? theme.accent : theme.border }}; background-color: {{ timeFormat.year ? theme.cardLight : theme.border }}" onclick="toggleYear">
-          <text class="unit-text" style="color: {{ timeFormat.year ? theme.accent : theme.textSecondary }}">年</text>
+          <text class="unit-text" style="color: {{ timeFormat.year ? theme.accent : theme.textSecondary }}">{{ t.year }}</text>
         </div>
         <div class="unit-chip" style="border-color: {{ timeFormat.month ? theme.accent : theme.border }}; background-color: {{ timeFormat.month ? theme.cardLight : theme.border }}" onclick="toggleMonth">
-          <text class="unit-text" style="color: {{ timeFormat.month ? theme.accent : theme.textSecondary }}">月</text>
+          <text class="unit-text" style="color: {{ timeFormat.month ? theme.accent : theme.textSecondary }}">{{ t.month }}</text>
         </div>
         <div class="unit-chip" style="border-color: {{ timeFormat.day ? theme.accent : theme.border }}; background-color: {{ timeFormat.day ? theme.cardLight : theme.border }}" onclick="toggleDay">
-          <text class="unit-text" style="color: {{ timeFormat.day ? theme.accent : theme.textSecondary }}">日</text>
+          <text class="unit-text" style="color: {{ timeFormat.day ? theme.accent : theme.textSecondary }}">{{ t.day }}</text>
         </div>
         <text class="colon-sep" style="color: {{ theme.textMuted }}"></text>
         <div class="unit-chip" style="border-color: {{ timeFormat.hour ? theme.accent : theme.border }}; background-color: {{ timeFormat.hour ? theme.cardLight : theme.border }}" onclick="toggleHour">
-          <text class="unit-text" style="color: {{ timeFormat.hour ? theme.accent : theme.textSecondary }}">时</text>
+          <text class="unit-text" style="color: {{ timeFormat.hour ? theme.accent : theme.textSecondary }}">{{ t.hour }}</text>
         </div>
         <text class="colon-sep" style="color: {{ theme.textMuted }}">:</text>
         <div class="unit-chip" style="border-color: {{ timeFormat.minute ? theme.accent : theme.border }}; background-color: {{ timeFormat.minute ? theme.cardLight : theme.border }}" onclick="toggleMinute">
-          <text class="unit-text" style="color: {{ timeFormat.minute ? theme.accent : theme.textSecondary }}">分</text>
+          <text class="unit-text" style="color: {{ timeFormat.minute ? theme.accent : theme.textSecondary }}">{{ t.minute }}</text>
         </div>
         <text class="colon-sep" style="color: {{ theme.textMuted }}">:</text>
         <div class="unit-chip" style="border-color: {{ timeFormat.second ? theme.accent : theme.border }}; background-color: {{ timeFormat.second ? theme.cardLight : theme.border }}" onclick="toggleSecond">
-          <text class="unit-text" style="color: {{ timeFormat.second ? theme.accent : theme.textSecondary }}">秒</text>
+          <text class="unit-text" style="color: {{ timeFormat.second ? theme.accent : theme.textSecondary }}">{{ t.second }}</text>
         </div>
       </div>
       <text class="time-preview" if="{{ showTime }}" style="color: {{ theme.accent }}">{{ timePreview }}</text>
@@ -44,21 +44,21 @@
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row">
-        <text class="item-label" style="color: {{ theme.text }}">倒数日大数字</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.cdBig }}</text>
         <div class="switch-track" style="background-color: {{ showCountdown ? theme.accent : theme.border }}" onclick="toggleCountdown">
           <div class="switch-thumb" style="left: {{ showCountdown ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
       </div>
       <div class="row-divider" style="background-color: {{ theme.border }}" if="{{ showCountdown }}"></div>
       <div class="item-row item-row-last" onclick="openCountdownManage" if="{{ showCountdown }}">
-        <text class="item-label" style="color: {{ theme.text }}">管理倒数日</text>
-        <text class="item-hint" style="color: {{ theme.textMuted }}">钉首页</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.manageCd }}</text>
+        <text class="item-hint" style="color: {{ theme.textMuted }}">{{ t.pinHint }}</text>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="toggleToolMode">
-        <text class="item-label" style="color: {{ theme.text }}">工具显示</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.toolShow }}</text>
         <div class="row-right">
           <text class="item-hint" style="color: {{ theme.textMuted }}">{{ toolModeLabel }}</text>
           <text class="fold-arrow" style="color: {{ theme.textMuted }}">{{ showToolMode ? 'v' : '›' }}</text>
@@ -68,22 +68,22 @@
       <div class="time-format-row" if="{{ showToolMode }}">
         <div class="unit-chip" onclick="selectToolViewMode('icon')"
              style="border-color: {{ toolViewMode === 'icon' ? theme.accent : theme.border }}; background-color: {{ toolViewMode === 'icon' ? theme.cardLight : 'transparent' }}">
-          <text class="unit-text" style="color: {{ toolViewMode === 'icon' ? theme.accent : theme.textSecondary }}">图标</text>
+          <text class="unit-text" style="color: {{ toolViewMode === 'icon' ? theme.accent : theme.textSecondary }}">{{ t.modeIcon }}</text>
         </div>
         <div class="unit-chip" onclick="selectToolViewMode('list')"
              style="border-color: {{ toolViewMode === 'list' ? theme.accent : theme.border }}; background-color: {{ toolViewMode === 'list' ? theme.cardLight : 'transparent' }}">
-          <text class="unit-text" style="color: {{ toolViewMode === 'list' ? theme.accent : theme.textSecondary }}">列表</text>
+          <text class="unit-text" style="color: {{ toolViewMode === 'list' ? theme.accent : theme.textSecondary }}">{{ t.modeList }}</text>
         </div>
         <div class="unit-chip" onclick="selectToolViewMode('rich')"
              style="border-color: {{ toolViewMode === 'rich' ? theme.accent : theme.border }}; background-color: {{ toolViewMode === 'rich' ? theme.cardLight : 'transparent' }}">
-          <text class="unit-text" style="color: {{ toolViewMode === 'rich' ? theme.accent : theme.textSecondary }}">图文</text>
+          <text class="unit-text" style="color: {{ toolViewMode === 'rich' ? theme.accent : theme.textSecondary }}">{{ t.modeRich }}</text>
         </div>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="toggleFontSize">
-        <text class="item-label" style="color: {{ theme.text }}">字号</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
         <div class="row-right">
           <text class="item-hint" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
           <text class="fold-arrow" style="color: {{ theme.textMuted }}">{{ showFontSize ? 'v' : '›' }}</text>
@@ -97,15 +97,15 @@
           <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
         </div>
         <div class="preview-box" style="background-color: {{ theme.cardLight }}">
-          <text class="preview-font" style="font-size: {{ displaySize }}px; color: {{ theme.text }}">示例文本</text>
+          <text class="preview-font" style="font-size: {{ displaySize }}px; color: {{ theme.text }}">{{ t.sample }}</text>
         </div>
-        <text class="scope-hint" style="color: {{ theme.textMuted }}">影响首页等页面的正文字号</text>
+        <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ t.scopeHint }}</text>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row">
-        <text class="item-label" style="color: {{ theme.text }}">钉首页</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.pinBar }}</text>
         <div class="switch-track" style="background-color: {{ showPinnedBar ? theme.accent : theme.border }}" onclick="togglePinnedBar">
           <div class="switch-thumb" style="left: {{ showPinnedBar ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -113,25 +113,25 @@
       <div if="{{ showPinnedBar }}">
         <div class="row-divider" style="background-color: {{ theme.border }}"></div>
         <div class="item-row item-row-last" onclick="openPinnedPages">
-          <text class="item-label" style="color: {{ theme.text }}">管理钉首页</text>
-          <text class="item-hint" style="color: {{ theme.textMuted }}">管理</text>
+          <text class="item-label" style="color: {{ theme.text }}">{{ t.managePin }}</text>
+          <text class="item-hint" style="color: {{ theme.textMuted }}">{{ t.manageHint }}</text>
         </div>
       </div>
     </div>
 
     <div class="overlay-modal" show="{{ showDialog }}" onclick="dismissDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">解锁高级版</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">一次性解锁，永久使用全部高级功能</text>
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.premiumTitle }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.premiumDesc }}</text>
         <div class="benefit-list">
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 全部工具</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 数据备份与恢复</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 首页自定义</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 多套主题</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">{{ t.b1 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">{{ t.b2 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">{{ t.b3 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">{{ t.b4 }}</text>
         </div>
-        <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+        <input class="modal-btn-primary" type="button" value="{{ t.unlock }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="返回" onclick="goBack"
+        <input class="modal-btn-secondary" type="button" value="{{ t.back }}" onclick="goBack"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -141,6 +141,18 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+// 当前语言词表（首帧用简中占位，避免模板取到空串）
+var L10N = I18N.getT("zh-CN").hsp
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).hsp
+    page.t = L10N
+    page.toolModeLabel = page.modeLabel(page.toolViewMode)
+    page.updateTimePreview()
+  })
+}
 
 var DEBUG = false
 function dlog() {
@@ -165,7 +177,8 @@ export default {
     showCountdown: true,
     showToolMode: false,
     toolViewMode: "icon",
-    toolModeLabel: "图标",
+    toolModeLabel: L10N.modeIcon,
+    t: L10N,
     displaySize: 48,
     showFontSize: false,
     timeFormat: { year: false, month: false, day: false, hour: true, minute: true, second: false },
@@ -175,6 +188,7 @@ export default {
   onInit() {
     dlog("[HOMEPAGE-SETTINGS] onInit: page created")
     var self = this
+    applyLang(self)
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.loadSettings()
   },
@@ -185,6 +199,7 @@ export default {
   onShow() {
     dlog("[HOMEPAGE-SETTINGS] onShow: page shown")
     var self = this
+    applyLang(self)
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.loadSettings()
   },
@@ -217,9 +232,9 @@ export default {
   },
 
   modeLabel(mode) {
-    if (mode === "list") return "列表"
-    if (mode === "rich") return "图文"
-    return "图标"
+    if (mode === "list") return L10N.modeList
+    if (mode === "rich") return L10N.modeRich
+    return L10N.modeIcon
   },
 
   toggleToolMode() {
@@ -302,13 +317,13 @@ export default {
     var now = new Date()
     var dateParts = []
     var timeParts = []
-    if (this.timeFormat.year) dateParts.push(now.getFullYear() + "年")
-    if (this.timeFormat.month) dateParts.push((now.getMonth() + 1) + "月")
-    if (this.timeFormat.day) dateParts.push(now.getDate() + "日")
+    if (this.timeFormat.year) dateParts.push(now.getFullYear() + L10N.yearSuf)
+    if (this.timeFormat.month) dateParts.push((now.getMonth() + 1) + L10N.monthSuf)
+    if (this.timeFormat.day) dateParts.push(now.getDate() + L10N.daySuf)
     if (this.timeFormat.hour) timeParts.push((now.getHours() < 10 ? "0" : "") + now.getHours())
     if (this.timeFormat.minute) timeParts.push((now.getMinutes() < 10 ? "0" : "") + now.getMinutes())
     if (this.timeFormat.second) timeParts.push((now.getSeconds() < 10 ? "0" : "") + now.getSeconds())
-    var dateStr = dateParts.join(" ")
+    var dateStr = dateParts.join(L10N.dateJoin)
     var timeStr = timeParts.join(":")
     if (dateStr && timeStr) {
       this.timePreview = dateStr + " " + timeStr

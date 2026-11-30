@@ -175,6 +175,41 @@
         "monthly": "Monthly",
         "yearly": "Yearly"
       }
+    },
+    "hsp": {
+      "title": "Home setup",
+      "clock": "Clock",
+      "cdBig": "Countdown",
+      "manageCd": "Manage",
+      "pinHint": "Pin",
+      "toolShow": "Tools",
+      "fontSize": "Font",
+      "sample": "Sample",
+      "scopeHint": "Body text size",
+      "pinBar": "Pinned",
+      "managePin": "Manage",
+      "manageHint": "Edit",
+      "premiumTitle": "Unlock Pro",
+      "premiumDesc": "One-time unlock, all Pro features",
+      "b1": "✓ All tools",
+      "b2": "✓ Backup & restore",
+      "b3": "✓ Home layout",
+      "b4": "✓ All themes",
+      "unlock": "Unlock",
+      "back": "Back",
+      "modeIcon": "Icons",
+      "modeList": "List",
+      "modeRich": "Rich",
+      "year": "Y",
+      "month": "M",
+      "day": "D",
+      "hour": "H",
+      "minute": "M",
+      "second": "S",
+      "yearSuf": "",
+      "monthSuf": "",
+      "daySuf": "",
+      "dateJoin": "/"
     }
   }
 }

@@ -175,6 +175,41 @@
         "monthly": "毎月",
         "yearly": "毎年"
       }
+    },
+    "hsp": {
+      "title": "ホーム設定",
+      "clock": "時計",
+      "cdBig": "残り日数",
+      "manageCd": "残り管理",
+      "pinHint": "ピン",
+      "toolShow": "ツール",
+      "fontSize": "文字",
+      "sample": "サンプル",
+      "scopeHint": "本文サイズ",
+      "pinBar": "ピン",
+      "managePin": "ピン管理",
+      "manageHint": "管理",
+      "premiumTitle": "プレミアム",
+      "premiumDesc": "一度の解除で全機能を永続利用",
+      "b1": "✓ 全ツール",
+      "b2": "✓ バックアップ",
+      "b3": "✓ ホーム編集",
+      "b4": "✓ 全テーマ",
+      "unlock": "解除する",
+      "back": "戻る",
+      "modeIcon": "アイコン",
+      "modeList": "リスト",
+      "modeRich": "詳細",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "hour": "時",
+      "minute": "分",
+      "second": "秒",
+      "yearSuf": "年",
+      "monthSuf": "月",
+      "daySuf": "日",
+      "dateJoin": ""
     }
   }
 }
