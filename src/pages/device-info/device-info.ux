@@ -4,30 +4,30 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">设备信息</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.diTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="loading" if="{{ loading }}" style="background-color: {{ theme.card }}">
       <text class="loading-icon">⬡</text>
-      <text class="loading-text" style="color: {{ theme.textMuted }}">获取中...</text>
+      <text class="loading-text" style="color: {{ theme.textMuted }}">{{ t.diLoading }}</text>
     </div>
 
     <div class="error-card" if="{{ errorMsg }}" style="background-color: {{ theme.card }}">
       <text class="error-icon">⚠</text>
       <text class="error-text" style="color: #e74c3c">{{ errorMsg }}</text>
-      <input class="retry-btn" type="button" value="重试" onclick="fetchDeviceInfo" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
+      <input class="retry-btn" type="button" value="{{ t.diRetry }}" onclick="fetchDeviceInfo" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
     </div>
 
     <div class="info-section" if="{{ !loading && !errorMsg }}">
       <div class="menu-item" for="{{ infoList }}" style="background-color: {{ theme.card }}">
         <text class="menu-label" style="color: {{ theme.text }}">{{ $item.label }}</text>
-        <text class="menu-value" style="color: {{ theme.textMuted }}">{{ $item.value || '未知' }}</text>
+        <text class="menu-value" style="color: {{ theme.textMuted }}">{{ $item.value || t.diUnknown }}</text>
       </div>
     </div>
 
     <div class="pin-row">
-      <text class="pin-link" onclick="pinToHome" style="color: {{ theme.textMuted }}">钉首页</text>
+      <text class="pin-link" onclick="pinToHome" style="color: {{ theme.textMuted }}">{{ t.diPin }}</text>
     </div>
   </div>
 </template>
@@ -37,21 +37,39 @@ import router from "@system.router"
 var pinHelper = require("../../data/pin-helper.js")
 import device from "@system.device"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
 
+/* 形状/类型只存词条键，取值时查当前词表：直接在映射里写中文，
+   切换语言后列表不会重建，会残留上一语言。 */
 var screenShapeMap = {
-  "rect": "方形屏",
-  "circle": "圆形屏",
-  "pill-shaped": "胶囊形屏"
+  "rect": "diS1",
+  "circle": "diS2",
+  "pill-shaped": "diS3"
 }
 
 var deviceTypeMap = {
-  "watch": "手表",
-  "band": "手环",
-  "smartspeaker": "智能音箱"
+  "watch": "diT1",
+  "band": "diT2",
+  "smartspeaker": "diT3"
+}
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块级缓存跨页不共享。
+   语言变了要重建 infoList（label 是渲染时算好的数组），否则残留旧语言。 */
+var L10N = I18N.getT("zh-CN").di
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    var lang = I18N.langFromPref(pref, "")
+    L10N = I18N.getT(lang).di
+    page.t = L10N
+    if (page._lang !== lang) {
+      page._lang = lang
+      page.fetchDeviceInfo()
+    }
+  })
 }
 
 function formatStorage(bytes) {
-  if (bytes == null) return "未知"
+  if (bytes == null) return L10N.diUnknown
   if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB"
   if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + " MB"
   if (bytes >= 1024) return (bytes / 1024).toFixed(2) + " KB"
@@ -81,20 +99,23 @@ export default {
     },
     loading: true,
     errorMsg: "",
-    infoList: []
+    infoList: [],
+    t: L10N,
+    _lang: ""
   },
 
   onInit() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.iconTheme = (themeName === 'light' || themeName === 'warm') ? 'light' : 'dark'
     })
-    this.fetchDeviceInfo()
   },
 
   onShow() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.iconTheme = (themeName === 'light' || themeName === 'warm') ? 'light' : 'dark'
@@ -109,65 +130,65 @@ export default {
     device.getInfo({
       success: function(ret) {
         self.infoList = [
-          { label: "设备型号", value: ret.model },
-          { label: "设备品牌", value: ret.brand },
-          { label: "制造商", value: ret.manufacturer },
-          { label: "设备代号", value: ret.product },
-          { label: "设备类型", value: deviceTypeMap[ret.deviceType] || ret.deviceType },
-          { label: "操作系统", value: ret.osType },
-          { label: "系统版本名称", value: ret.osVersionName },
-          { label: "系统版本号", value: ret.osVersionCode },
-          { label: "平台版本名称", value: ret.platformVersionName },
-          { label: "平台版本号", value: ret.platformVersionCode },
-          { label: "API Level", value: ret.APILevel },
-          { label: "屏幕宽度", value: ret.screenWidth ? ret.screenWidth + "px" : "" },
-          { label: "屏幕高度", value: ret.screenHeight ? ret.screenHeight + "px" : "" },
-          { label: "屏幕密度", value: ret.screenDensity },
-          { label: "屏幕形状", value: screenShapeMap[ret.screenShape] || ret.screenShape },
-          { label: "系统语言", value: ret.language },
-          { label: "系统地区", value: ret.region }
+          { label: L10N.diM1, value: ret.model },
+          { label: L10N.diM2, value: ret.brand },
+          { label: L10N.diM3, value: ret.manufacturer },
+          { label: L10N.diM4, value: ret.product },
+          { label: L10N.diM5, value: L10N[deviceTypeMap[ret.deviceType]] || ret.deviceType },
+          { label: L10N.diM6, value: ret.osType },
+          { label: L10N.diM7, value: ret.osVersionName },
+          { label: L10N.diM8, value: ret.osVersionCode },
+          { label: L10N.diM9, value: ret.platformVersionName },
+          { label: L10N.diM10, value: ret.platformVersionCode },
+          { label: L10N.diM11, value: ret.APILevel },
+          { label: L10N.diM12, value: ret.screenWidth ? ret.screenWidth + "px" : "" },
+          { label: L10N.diM13, value: ret.screenHeight ? ret.screenHeight + "px" : "" },
+          { label: L10N.diM14, value: ret.screenDensity },
+          { label: L10N.diM15, value: L10N[screenShapeMap[ret.screenShape]] || ret.screenShape },
+          { label: L10N.diM16, value: ret.language },
+          { label: L10N.diM17, value: ret.region }
         ]
         self.loading = false
       },
       fail: function(data, code) {
-        self.errorMsg = "获取设备信息失败，错误码：" + code
+        self.errorMsg = L10N.diFail + code
         self.loading = false
       }
     })
 
     device.getDeviceId({
       success: function(data) {
-        self.infoList.push({ label: "设备ID", value: data.deviceId })
+        self.infoList.push({ label: L10N.diM18, value: data.deviceId })
       },
       fail: function(data, code) {
-        self.infoList.push({ label: "设备ID", value: "获取失败(" + code + ")" })
+        self.infoList.push({ label: L10N.diM18, value: L10N.diFailShort + "(" + code + ")" })
       }
     })
 
     device.getSerial({
       success: function(data) {
-        self.infoList.push({ label: "序列号", value: data.serial })
+        self.infoList.push({ label: L10N.diM19, value: data.serial })
       },
       fail: function(data, code) {
-        self.infoList.push({ label: "序列号", value: "获取失败(" + code + ")" })
+        self.infoList.push({ label: L10N.diM19, value: L10N.diFailShort + "(" + code + ")" })
       }
     })
 
     device.getTotalStorage({
       success: function(data) {
-        self.infoList.push({ label: "总存储空间", value: formatStorage(data.totalStorage) })
+        self.infoList.push({ label: L10N.diM20, value: formatStorage(data.totalStorage) })
       },
       fail: function() {
-        self.infoList.push({ label: "总存储空间", value: "获取失败" })
+        self.infoList.push({ label: L10N.diM20, value: L10N.diFailShort })
       }
     })
 
     device.getAvailableStorage({
       success: function(data) {
-        self.infoList.push({ label: "可用存储空间", value: formatStorage(data.availableStorage) })
+        self.infoList.push({ label: L10N.diM21, value: formatStorage(data.availableStorage) })
       },
       fail: function() {
-        self.infoList.push({ label: "可用存储空间", value: "获取失败" })
+        self.infoList.push({ label: L10N.diM21, value: L10N.diFailShort })
       }
     })
   },
@@ -177,7 +198,7 @@ export default {
   },
 
   pinToHome() {
-    pinHelper.pinPage("设备信息", "/pages/device-info")
+    pinHelper.pinPage(L10N.diTitle, "/pages/device-info")
   }
 }
 </script>

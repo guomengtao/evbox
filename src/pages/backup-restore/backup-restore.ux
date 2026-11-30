@@ -4,20 +4,20 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">备份</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.bkTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <text class="result-text" if="{{ resultMessage }}" style="color: {{ resultSuccess ? theme.accent : theme.deleteText }}">{{ resultMessage }}</text>
 
     <div class="progress-bar" if="{{ restoreProgress >= 0 }}" style="background-color: {{ theme.cardLight }}">
-      <text class="progress-text" style="color: {{ theme.accent }}">进度: {{ restoreProgress }}/{{ restoreTotal }}</text>
+      <text class="progress-text" style="color: {{ theme.accent }}">{{ t.bkProgress }}: {{ restoreProgress }}/{{ restoreTotal }}</text>
       <div class="progress-track" style="background-color: {{ theme.border || theme.borderLight }}">
         <div class="progress-fill" style="width: {{ restoreProgress / restoreTotal * 100 }}%; background-color: {{ theme.accent }}"></div>
       </div>
     </div>
 
-    <text class="empty-msg" if="{{ backupList.length === 0 }}" style="color: {{ theme.textMuted }}">暂无备份</text>
+    <text class="empty-msg" if="{{ backupList.length === 0 }}" style="color: {{ theme.textMuted }}">{{ t.bkEmpty }}</text>
 
     <div class="backup-row" for="$item in backupList" style="background-color: {{ theme.card }}">
       <scroll scroll-x="true" class="name-scroll">
@@ -25,12 +25,12 @@
       </scroll>
       <div class="backup-row-footer">
         <scroll scroll-x="true" class="meta-scroll">
-          <text class="backup-row-meta" style="color: {{ theme.textSecondary }}">{{ $item.itemCount }} 项数据</text>
+          <text class="backup-row-meta" style="color: {{ theme.textSecondary }}">{{ $item.itemCount }}{{ t.bkItemsSuf }}</text>
         </scroll>
         <div class="backup-row-actions">
-          <input class="row-restore-btn" type="button" value="恢复" onclick="restoreBackup($idx)"
+          <input class="row-restore-btn" type="button" value="{{ t.bkRestore }}" onclick="restoreBackup($idx)"
                  style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-          <input class="row-delete-btn" type="button" value="{{ deleteConfirmIndex === $idx ? '确认' : '删除' }}"
+          <input class="row-delete-btn" type="button" value="{{ deleteConfirmIndex === $idx ? t.bkConfirm : t.bkDelete }}"
                  onclick="handleDeleteBackup($idx)"
                  style="background-color: {{ deleteConfirmIndex === $idx ? theme.deleteText : 'transparent' }}; color: {{ deleteConfirmIndex === $idx ? theme.text : theme.deleteText }}; border-color: {{ theme.deleteText }}" />
         </div>
@@ -38,36 +38,36 @@
     </div>
 
     <div class="create-section">
-      <input class="bottom-create-btn" type="button" value="+ 新建备份" onclick="doBackup"
+      <input class="bottom-create-btn" type="button" value="{{ t.bkNew }}" onclick="doBackup"
              style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
     </div>
 
     <div class="info-section" style="background-color: {{ theme.card }}">
-      <text class="info-title" style="color: {{ theme.text }}">备份内容</text>
-      <text class="info-text" style="color: {{ theme.textSecondary }}">主题·字号·首页·钉首页·二维码·震动</text>
+      <text class="info-title" style="color: {{ theme.text }}">{{ t.bkIncludes }}</text>
+      <text class="info-text" style="color: {{ theme.textSecondary }}">{{ t.bkIncludeText }}</text>
     </div>
 
     <div class="overlay-modal" show="{{ showDialog }}" onclick="dismissDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">解锁高级版</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">数据备份需要高级版，一次性解锁永久使用</text>
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.bkUnlock }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.bkUnlockDesc }}</text>
         <div class="benefit-list">
           <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ 全部工具</text>
+            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB1 }}</text>
           </scroll>
           <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ 数据备份与恢复</text>
+            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB2 }}</text>
           </scroll>
           <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ 首页自定义</text>
+            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB3 }}</text>
           </scroll>
           <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ 多套主题</text>
+            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB4 }}</text>
           </scroll>
         </div>
-        <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+        <input class="modal-btn-primary" type="button" value="{{ t.bkUnlockBtn }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="取消" onclick="dismissDialog"
+        <input class="modal-btn-secondary" type="button" value="{{ t.bkCancel }}" onclick="dismissDialog"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -78,6 +78,17 @@
 import router from "@system.router"
 var storage = require("@system.storage")
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块级缓存跨页不共享，
+   故一律直读 storage 里那条 evbox_locale，不能只信 getPref()。 */
+var L10N = I18N.getT("zh-CN").bk
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).bk
+    page.t = L10N
+  })
+}
 
 // 日志开关：发布态关闭，避免手环上字符串拼接与 IPC 开销
 var DEBUG = false
@@ -116,7 +127,8 @@ export default {
     deleteConfirmIndex: -1,
     restoreProgress: -1,
     restoreTotal: 0,
-    showDialog: false
+    showDialog: false,
+    t: L10N
   },
 
   _logStatus() {
@@ -159,6 +171,7 @@ export default {
   },
 
   onInit() {
+    applyLang(this)
     dlog("[BACKUP] onInit: page created")
     var self = this
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
@@ -167,6 +180,7 @@ export default {
   },
 
   onShow() {
+    applyLang(this)
     dlog("[BACKUP] onShow: page shown")
     var self = this
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
@@ -290,7 +304,7 @@ export default {
 
       var backupEntry = {
         id: now.getTime(),
-        name: "备份 " + timeStr,
+        name: L10N.bkTitle + " " + timeStr,
         time: timeStr,
         itemCount: itemCount,
         data: data
@@ -304,7 +318,7 @@ export default {
       }
 
       self.saveBackupList(list)
-      self.resultMessage = "备份成功！(" + timeStr + ")"
+      self.resultMessage = L10N.bkOk + "(" + timeStr + ")"
       self.resultSuccess = true
     }
 
@@ -331,7 +345,7 @@ export default {
     var self = this
     var backup = self.backupList[index]
     if (!backup || !backup.data) {
-      self.resultMessage = "备份数据无效"
+      self.resultMessage = L10N.bkInvalid
       self.resultSuccess = false
       return
     }
@@ -341,7 +355,7 @@ export default {
     var total = keys.length
 
     if (total === 0) {
-      self.resultMessage = "备份数据为空"
+      self.resultMessage = L10N.bkEmptyData
       self.resultSuccess = false
       return
     }
@@ -352,7 +366,7 @@ export default {
     function saveKey(i) {
       if (i >= total) {
         self.restoreProgress = -1
-        self.resultMessage = "已恢复 " + total + " 项"
+        self.resultMessage = L10N.bkDonePre + total + L10N.bkDoneSuf
         self.resultSuccess = true
         // 备份是直接写存储的，先清掉内存缓存再重新加载，否则会读到恢复前的旧数据
         if (store.clearCache) store.clearCache()
@@ -384,7 +398,7 @@ export default {
       list.splice(index, 1)
       self.saveBackupList(list)
       self.deleteConfirmIndex = -1
-      self.resultMessage = "备份已删除"
+      self.resultMessage = L10N.bkDeleted
       self.resultSuccess = true
     } else {
       self.deleteConfirmIndex = index

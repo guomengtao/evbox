@@ -4,7 +4,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">同步器留言</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.scTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -13,7 +13,7 @@
     </div>
 
     <scroll class="msg-scroll" scroll-y="true">
-      <text class="empty-text" if="{{ !hasMessages }}" style="color: {{ theme.textMuted }}">还没有留言，点下方写一条</text>
+      <text class="empty-text" if="{{ !hasMessages }}" style="color: {{ theme.textMuted }}">{{ t.scEmpty }}</text>
 
       <div for="{{ messages }}" class="msg-row" style="justify-content: {{ $item.from === 'device' ? 'flex-end' : 'flex-start' }}">
         <div class="bubble" style="background-color: {{ $item.from === 'device' ? theme.cardLight : theme.card }}">
@@ -25,7 +25,7 @@
     </scroll>
 
     <div class="write-btn" onclick="startWrite" style="background-color: {{ theme.accent }}">
-      <text class="write-text" style="color: {{ theme.bg }}">写留言</text>
+      <text class="write-text" style="color: {{ theme.bg }}">{{ t.scWrite }}</text>
     </div>
   </div>
 </template>
@@ -36,6 +36,20 @@ import prompt from "@system.prompt"
 const store = require("../../data/store.js")
 var chat = require("../../data/sync-chat.js")
 var syncChannel = require("../../data/sync-channel.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块级缓存跨页不共享。 */
+var L10N = I18N.getT("zh-CN").sc
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    var lang = I18N.langFromPref(pref, "")
+    L10N = I18N.getT(lang).sc
+    page.t = L10N
+    // 状态串是 loadStatus 算好的字符串，语言变了要重算，否则停在上一种语言
+    if (page._lang && page._lang !== lang) page.loadStatus()
+    page._lang = lang
+  })
+}
 
 // 手写留言走中文输入法页，与「昵称 / 倒数日」同一条链路
 var DRAFT_KEY = "sync_chat_draft"
@@ -66,17 +80,21 @@ export default {
     theme: store.DEFAULT_THEME,
     messages: [],
     hasMessages: false,
-    statusText: "同步通道未开启",
-    statusColor: "#888899"
+    statusText: L10N.scOff,
+    statusColor: "#888899",
+    t: L10N,
+    _lang: ""
   },
 
   onInit() {
+    applyLang(this)
     this.applyTheme()
     this.load()
     this.loadStatus()
   },
 
   onShow() {
+    applyLang(this)
     this.applyTheme()
     this.load()
     this.loadStatus()
@@ -114,19 +132,19 @@ export default {
     var self = this
     syncChannel.isEnabled(function(on) {
       if (!on) {
-        self.statusText = "同步通道未开启（设置页可开启）"
+        self.statusText = L10N.scOff
         self.statusColor = self.theme.textMuted
         return
       }
       syncChannel.getState(function(st) {
         if (!st.available) {
-          self.statusText = "此设备不支持同步通道"
+          self.statusText = L10N.scUnsupported
           self.statusColor = self.theme.textMuted
         } else if (st.connected === 1) {
-          self.statusText = "已连接同步器"
+          self.statusText = L10N.scConnected
           self.statusColor = self.theme.accent
         } else {
-          self.statusText = "未连接（等待同步器推送）"
+          self.statusText = L10N.scWaiting
           self.statusColor = self.theme.textSecondary
         }
       })
@@ -136,8 +154,8 @@ export default {
   // 写留言：参数交给中文输入页，结果写回 sync_chat_draft
   startWrite() {
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "写留言", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "写给同步器", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: L10N.scWrite, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.scToSync, success: function() {} })
     storage.set({ key: "chinese_input_value", value: "", success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: String(MAX_LEN), success: function() {} })
     storage.set({
@@ -162,7 +180,7 @@ export default {
         if (!text) return
         chat.addMessage("device", text, function() {
           self.load()
-          prompt.showToast({ message: "已写好，等待同步器取走" })
+          prompt.showToast({ message: L10N.scSent })
         })
       },
       fail: function() {}

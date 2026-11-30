@@ -550,6 +550,141 @@ for (const _loc in SMALL_LOCALE) {
   if (DICT[_loc]) DICT[_loc].small = SMALL_LOCALE[_loc]
 }
 
+/* 备份页词表。按钮宽度只有 60px（胶囊屏两按钮同行放不下更宽），
+   en 的 Restore 7 字符必然溢出，故取 Load；确认态同样压到 OK。 */
+const BACKUP_LOCALE = {
+  'zh-CN': {
+    bkTitle: '备份', bkEmpty: '暂无备份', bkItemsSuf: ' 项数据',
+    bkRestore: '恢复', bkConfirm: '确定', bkDelete: '删除', bkNew: '+ 新建备份',
+    bkIncludes: '备份内容', bkIncludeText: '主题·字号·首页·钉首页·二维码·震动',
+    bkUnlock: '解锁高级版', bkUnlockDesc: '数据备份需要高级版，一次性解锁永久使用',
+    bkB1: '全部工具', bkB2: '数据备份与恢复', bkB3: '首页自定义', bkB4: '多套主题',
+    bkUnlockBtn: '立即解锁', bkCancel: '取消',
+    bkProgress: '进度', bkOk: '备份成功！', bkInvalid: '备份数据无效',
+    bkEmptyData: '备份数据为空', bkDonePre: '已恢复 ', bkDoneSuf: ' 项', bkDeleted: '备份已删除'
+  },
+  'zh-TW': {
+    bkTitle: '備份', bkEmpty: '暫無備份', bkItemsSuf: ' 項資料',
+    bkRestore: '還原', bkConfirm: '確定', bkDelete: '刪除', bkNew: '+ 新建備份',
+    bkIncludes: '備份內容', bkIncludeText: '主題·字號·首頁·釘首頁·二維碼·震動',
+    bkUnlock: '解鎖高級版', bkUnlockDesc: '資料備份需要高級版，一次性解鎖永久使用',
+    bkB1: '全部工具', bkB2: '資料備份與還原', bkB3: '首頁自訂', bkB4: '多套主題',
+    bkUnlockBtn: '立即解鎖', bkCancel: '取消',
+    bkProgress: '進度', bkOk: '備份成功！', bkInvalid: '備份資料無效',
+    bkEmptyData: '備份資料為空', bkDonePre: '已還原 ', bkDoneSuf: ' 項', bkDeleted: '備份已刪除'
+  },
+  en: {
+    bkTitle: 'Backup', bkEmpty: 'No backups', bkItemsSuf: ' items',
+    bkRestore: 'Load', bkConfirm: 'OK', bkDelete: 'Del', bkNew: '+ Backup',
+    bkIncludes: 'Includes', bkIncludeText: 'Theme, font, home, pins, QR, vibration',
+    bkUnlock: 'Go Pro', bkUnlockDesc: 'Backups need Pro. One-time unlock, forever.',
+    bkB1: 'All tools', bkB2: 'Backup & restore', bkB3: 'Custom home', bkB4: 'More themes',
+    bkUnlockBtn: 'Unlock', bkCancel: 'Cancel',
+    bkProgress: 'Progress', bkOk: 'Backed up!', bkInvalid: 'Invalid backup',
+    bkEmptyData: 'Backup is empty', bkDonePre: 'Restored ', bkDoneSuf: '', bkDeleted: 'Backup deleted'
+  },
+  'ja-JP': {
+    bkTitle: 'バックアップ', bkEmpty: 'バックアップなし', bkItemsSuf: ' 件',
+    bkRestore: '復元', bkConfirm: 'OK', bkDelete: '削除', bkNew: '+ 作成',
+    bkIncludes: '内容', bkIncludeText: 'テーマ・文字・ホーム・固定・QR・振動',
+    bkUnlock: 'プレミアム', bkUnlockDesc: 'バックアップはプレミアム機能です。買い切りで永久利用。',
+    bkB1: '全ツール', bkB2: '保存と復元', bkB3: 'ホーム編集', bkB4: '複数テーマ',
+    bkUnlockBtn: '今すぐ解放', bkCancel: 'キャンセル',
+    bkProgress: '進捗', bkOk: 'バックアップ完了！', bkInvalid: 'データが無効',
+    bkEmptyData: 'データが空', bkDonePre: '復元 ', bkDoneSuf: ' 件', bkDeleted: 'バックアップ削除済'
+  }
+}
+
+for (const _loc in BACKUP_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].bk = BACKUP_LOCALE[_loc]
+}
+
+/* 同步器留言页词表。状态串是整句，中文靠「（设置页可开启）」补上下文，
+   en 用 enable in Settings 同一句表达，避免括号在窄屏折成孤行。 */
+const SYNC_LOCALE = {
+  'zh-CN': {
+    scTitle: '同步器留言', scEmpty: '还没有留言，点下方写一条', scWrite: '写留言',
+    scToSync: '写给同步器', scOff: '同步通道未开启（设置页可开启）',
+    scUnsupported: '此设备不支持同步通道', scConnected: '已连接同步器',
+    scWaiting: '未连接（等待同步器推送）', scSent: '已写好，等待同步器取走'
+  },
+  'zh-TW': {
+    scTitle: '同步器留言', scEmpty: '還沒有留言，點下方寫一條', scWrite: '寫留言',
+    scToSync: '寫給同步器', scOff: '同步通道未開啟（設定頁可開啟）',
+    scUnsupported: '此裝置不支援同步通道', scConnected: '已連接同步器',
+    scWaiting: '未連接（等待同步器推送）', scSent: '已寫好，等待同步器取走'
+  },
+  en: {
+    scTitle: 'Messages', scEmpty: 'No messages yet. Tap below to write.', scWrite: 'Write',
+    scToSync: 'To sync app', scOff: 'Sync off - enable in Settings',
+    scUnsupported: 'Sync not supported here', scConnected: 'Sync connected',
+    scWaiting: 'Waiting for sync', scSent: 'Sent, waiting for pickup'
+  },
+  'ja-JP': {
+    scTitle: '同期メモ', scEmpty: 'まだメモがありません。下をタップ', scWrite: '書く',
+    scToSync: '同期アプリへ', scOff: '同期オフ（設定で有効化）',
+    scUnsupported: 'この端末は非対応', scConnected: '同期に接続済み',
+    scWaiting: '同期を待機中', scSent: '送信しました。同期待ち'
+  }
+}
+
+for (const _loc in SYNC_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].sc = SYNC_LOCALE[_loc]
+}
+
+/* 设备信息页词表。label 与 value 在圆形/方形屏是同一行（flex row），
+   en 一律压到 8 字符以内，避免右侧数值被挤成省略号。 */
+const DEVINFO_LOCALE = {
+  'zh-CN': {
+    diTitle: '设备信息', diLoading: '获取中...', diRetry: '重试', diUnknown: '未知', diPin: '钉首页',
+    diM1: '设备型号', diM2: '设备品牌', diM3: '制造商', diM4: '设备代号', diM5: '设备类型',
+    diM6: '操作系统', diM7: '系统版本名称', diM8: '系统版本号', diM9: '平台版本名称',
+    diM10: '平台版本号', diM11: 'API 等级', diM12: '屏幕宽度', diM13: '屏幕高度',
+    diM14: '屏幕密度', diM15: '屏幕形状', diM16: '系统语言', diM17: '系统地区',
+    diM18: '设备ID', diM19: '序列号', diM20: '总存储', diM21: '可用存储',
+    diFail: '获取设备信息失败，错误码：', diFailShort: '获取失败',
+    diT1: '手表', diT2: '手环', diT3: '智能音箱',
+    diS1: '方形屏', diS2: '圆形屏', diS3: '胶囊形屏'
+  },
+  'zh-TW': {
+    diTitle: '裝置資訊', diLoading: '取得中...', diRetry: '重試', diUnknown: '未知', diPin: '釘首頁',
+    diM1: '裝置型號', diM2: '裝置品牌', diM3: '製造商', diM4: '裝置代號', diM5: '裝置類型',
+    diM6: '作業系統', diM7: '系統版本名稱', diM8: '系統版本號', diM9: '平台版本名稱',
+    diM10: '平台版本號', diM11: 'API 等級', diM12: '螢幕寬度', diM13: '螢幕高度',
+    diM14: '螢幕密度', diM15: '螢幕形狀', diM16: '系統語言', diM17: '系統地區',
+    diM18: '裝置ID', diM19: '序號', diM20: '總儲存', diM21: '可用儲存',
+    diFail: '取得裝置資訊失敗，錯誤碼：', diFailShort: '取得失敗',
+    diT1: '手錶', diT2: '手環', diT3: '智慧音箱',
+    diS1: '方形螢幕', diS2: '圓形螢幕', diS3: '膠囊形螢幕'
+  },
+  en: {
+    diTitle: 'Device', diLoading: 'Loading...', diRetry: 'Retry', diUnknown: 'Unknown', diPin: 'Pin home',
+    diM1: 'Model', diM2: 'Brand', diM3: 'Maker', diM4: 'Code', diM5: 'Type',
+    diM6: 'OS', diM7: 'OS name', diM8: 'OS build', diM9: 'SDK name',
+    diM10: 'SDK build', diM11: 'API', diM12: 'Width', diM13: 'Height',
+    diM14: 'Density', diM15: 'Shape', diM16: 'Language', diM17: 'Region',
+    diM18: 'Dev ID', diM19: 'Serial', diM20: 'Total', diM21: 'Free',
+    diFail: 'Failed to read device, code: ', diFailShort: 'Failed',
+    diT1: 'Watch', diT2: 'Band', diT3: 'Speaker',
+    diS1: 'Rect', diS2: 'Round', diS3: 'Pill'
+  },
+  'ja-JP': {
+    diTitle: '端末情報', diLoading: '取得中...', diRetry: '再試行', diUnknown: '不明', diPin: 'ホームに固定',
+    diM1: '機種', diM2: 'ブランド', diM3: 'メーカー', diM4: 'コード', diM5: '種類',
+    diM6: 'OS', diM7: 'OS名', diM8: 'OS版', diM9: 'SDK名',
+    diM10: 'SDK版', diM11: 'API', diM12: '幅', diM13: '高さ',
+    diM14: '密度', diM15: '形状', diM16: '言語', diM17: '地域',
+    diM18: 'ID', diM19: 'シリアル', diM20: '合計', diM21: '空き',
+    diFail: '端末情報の取得に失敗 コード: ', diFailShort: '取得失敗',
+    diT1: '時計', diT2: 'バンド', diT3: 'スピーカー',
+    diS1: '長方形', diS2: '円形', diS3: 'カプセル'
+  }
+}
+
+for (const _loc in DEVINFO_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].di = DEVINFO_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']
