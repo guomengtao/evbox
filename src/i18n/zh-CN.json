@@ -5,9 +5,10 @@
     },
     "lang": {
       "auto": "Auto",
-      "zh": "中文",
-      "en": "EN",
-      "zh-TW": "繁體"
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "en": "English",
+      "ja-JP": "日本語"
     },
     "settings": {
       "title": "设置",

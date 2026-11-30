@@ -1,0 +1,45 @@
+{
+  "message": {
+    "app": {
+      "name": "Ev工具箱"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "en": "English",
+      "ja-JP": "日本語"
+    },
+    "settings": {
+      "title": "設定",
+      "nickname": "名前",
+      "nicknameHint": "設定する",
+      "theme": "テーマ",
+      "fontSize": "文字",
+      "sample": "サンプル",
+      "fontScope": "本文の文字サイズ",
+      "homeSettings": "ホーム設定",
+      "homeSettingsHint": "枠の時間",
+      "tools": "ツール",
+      "toolsHint": "デバッグ・QRなど",
+      "syncChat": "同期メモ",
+      "syncChatDefault": "同期とやり取り",
+      "syncChannel": "同期経路",
+      "unread": "{n} 件未読",
+      "syncOn": "オン・再起動で有効",
+      "syncOff": "オフ・再起動で有効",
+      "backup": "バックアップ",
+      "backupHint": "ローカル保存",
+      "premium": "プレミアム",
+      "unlock": "解除",
+      "donate": "投げ銭",
+      "donateHint": "支援",
+      "premiumDialogTitle": "プレミアム解除",
+      "premiumDialogDesc": "全ツール・保存・テーマ 買い切りで永久利用",
+      "unlockNow": "今すぐ解除",
+      "cancel": "キャンセル",
+      "welcome": "ようこそ",
+      "language": "言語"
+    }
+  }
+}

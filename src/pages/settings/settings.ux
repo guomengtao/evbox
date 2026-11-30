@@ -51,7 +51,7 @@
     </div>
 
     <div class="group" style="background-color: {{ theme.card }}">
-      <div class="group-title-row" onclick="toggleFontSize">
+      <div class="group-title-row lang-row" onclick="toggleFontSize">
         <text class="group-title" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
         <div class="row-right">
           <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
@@ -168,7 +168,7 @@ export default {
   },
 
   private: {
-    t: I18N.getT("zh").settings,
+    t: I18N.getT("zh-CN").settings,
     pref: "auto",
     langLabel: "Auto",
     nickname: "",
@@ -254,12 +254,14 @@ export default {
     })
   },
 
-  /* 语言偏好：Auto → 简体 → EN → 繁體 四态循环。
+  /* 语言偏好：Auto → 简体 → 繁體 → English → 日本語 五态循环。
+     偏好值统一走 norm 归一，旧版落盘的 'zh' / 'zh_TW' 自动升级，无需迁移代码。
      storage.set 带 success/fail 双回调，写盘失败保持原显示，避免「界面切了没落盘」假成功。 */
   loadLocale() {
     const self = this
     const apply = function(pref) {
-      const clean = I18N.LOCALES.indexOf(pref) >= 0 ? pref : "auto"
+      const n = I18N.norm(pref)
+      const clean = I18N.LOCALES.indexOf(n) >= 0 ? n : "auto"
       I18N.setPref(clean)
       self.pref = clean
       // forPref 返回整本字典（app/lang/settings 三层），模板用的是平铺 t.xxx，

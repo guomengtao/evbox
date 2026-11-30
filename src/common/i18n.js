@@ -6,18 +6,26 @@
  * 同族实现见 ev/countdown/src/common/i18n.js，坑与做法一致。
  *
  * 词条与 src/i18n/*.json 同源生成，不手抄；本文件除 DICT 段外均可手改。
- * 加语言 = DICT 加一个顶层键 + 页面 LOCALES 加一项，模板零改动。
+ * 加语言 = DICT 加一个顶层键 + LOCALES 加一项，模板零改动。
+ *
+ * 标识口径（ev/countdown/docs/应用内语言切换-技术实现流程-20261115.md §三）：
+ *   用完整 locale 字符串 zh-CN / zh-TW / en / ja-JP，不用 zh / EN 这类缩写。
+ *   旧版落盘的 'zh' 由 norm() 归一为 'zh-CN'，不需要写迁移代码。
+ *
+ * 版式口径（ev-six）：日语全角按 1.0P 计宽，192px 屏 24px 字号单行上限 7 个全角字，
+ *   故 ja 标签一律压到 ≤7 字（バックアップ=6；同期メッセージ 7 字改「同期メモ」留余量）。
  */
 const DICT = {
-  zh: {
+  'zh-CN': {
     app: {
       name: 'Ev工具箱'
     },
     lang: {
       auto: 'Auto',
-      zh: '中文',
-      en: 'EN',
-      'zh-TW': '繁體'
+      'zh-CN': '简体中文',
+      'zh-TW': '繁體中文',
+      en: 'English',
+      'ja-JP': '日本語'
     },
     settings: {
       title: '设置',
@@ -51,57 +59,16 @@ const DICT = {
       language: '语言'
     }
   },
-  en: {
-    app: {
-      name: 'Ev工具箱'
-    },
-    lang: {
-      auto: 'Auto',
-      zh: '中文',
-      en: 'EN',
-      'zh-TW': '繁體'
-    },
-    settings: {
-      title: 'Settings',
-      nickname: 'Nickname',
-      nicknameHint: 'Tap to set',
-      theme: 'Theme',
-      fontSize: 'Font size',
-      sample: 'Sample text',
-      fontScope: 'Body text size on home and other pages',
-      homeSettings: 'Home setup',
-      homeSettingsHint: 'Column time',
-      tools: 'Tools',
-      toolsHint: 'Debug, QR code, etc.',
-      syncChat: 'Syncer messages',
-      syncChatDefault: 'Chat with syncer',
-      syncChannel: 'Sync channel',
-      unread: '{n} unread',
-      syncOn: 'On. Restart to apply',
-      syncOff: 'Off. Restart to apply',
-      backup: 'Backup',
-      backupHint: 'Local backup',
-      premium: 'Premium',
-      unlock: 'Unlock',
-      donate: 'Donate',
-      donateHint: 'Support',
-      premiumDialogTitle: 'Unlock Premium',
-      premiumDialogDesc: 'All tools · Backup · Custom themes. One-time unlock, forever.',
-      unlockNow: 'Unlock now',
-      cancel: 'Cancel',
-      welcome: 'Welcome',
-      language: 'Language'
-    }
-  },
   'zh-TW': {
     app: {
       name: 'Ev工具箱'
     },
     lang: {
       auto: 'Auto',
-      zh: '中文',
-      en: 'EN',
-      'zh-TW': '繁體'
+      'zh-CN': '简体中文',
+      'zh-TW': '繁體中文',
+      en: 'English',
+      'ja-JP': '日本語'
     },
     settings: {
       title: '設定',
@@ -134,23 +101,110 @@ const DICT = {
       welcome: '歡迎頁',
       language: '語言'
     }
+  },
+  en: {
+    app: {
+      name: 'Ev工具箱'
+    },
+    lang: {
+      auto: 'Auto',
+      'zh-CN': '简体中文',
+      'zh-TW': '繁體中文',
+      en: 'English',
+      'ja-JP': '日本語'
+    },
+    settings: {
+      title: 'Settings',
+      nickname: 'Nickname',
+      nicknameHint: 'Tap to set',
+      theme: 'Theme',
+      fontSize: 'Font size',
+      sample: 'Sample text',
+      fontScope: 'Body text size on home and other pages',
+      homeSettings: 'Home',
+      homeSettingsHint: 'Column time',
+      tools: 'Tools',
+      toolsHint: 'Debug, QR code, etc.',
+      syncChat: 'Syncer',
+      syncChatDefault: 'Chat with syncer',
+      syncChannel: 'Sync link',
+      unread: '{n} unread',
+      syncOn: 'On. Restart to apply',
+      syncOff: 'Off. Restart to apply',
+      backup: 'Backup',
+      backupHint: 'Local backup',
+      premium: 'Premium',
+      unlock: 'Unlock',
+      donate: 'Donate',
+      donateHint: 'Support',
+      premiumDialogTitle: 'Unlock Premium',
+      premiumDialogDesc: 'All tools · Backup · Custom themes. One-time unlock, forever.',
+      unlockNow: 'Unlock now',
+      cancel: 'Cancel',
+      welcome: 'Welcome',
+      language: 'Language'
+    }
+  },
+  'ja-JP': {
+    app: {
+      name: 'Ev工具箱'
+    },
+    lang: {
+      auto: 'Auto',
+      'zh-CN': '简体中文',
+      'zh-TW': '繁體中文',
+      en: 'English',
+      'ja-JP': '日本語'
+    },
+    settings: {
+      title: '設定',
+      nickname: '名前',
+      nicknameHint: '設定する',
+      theme: 'テーマ',
+      fontSize: '文字',
+      sample: 'サンプル',
+      fontScope: '本文の文字サイズ',
+      homeSettings: 'ホーム設定',
+      homeSettingsHint: '枠の時間',
+      tools: 'ツール',
+      toolsHint: 'デバッグ・QRなど',
+      syncChat: '同期メモ',
+      syncChatDefault: '同期とやり取り',
+      syncChannel: '同期経路',
+      unread: '{n} 件未読',
+      syncOn: 'オン・再起動で有効',
+      syncOff: 'オフ・再起動で有効',
+      backup: 'バックアップ',
+      backupHint: 'ローカル保存',
+      premium: 'プレミアム',
+      unlock: '解除',
+      donate: '投げ銭',
+      donateHint: '支援',
+      premiumDialogTitle: 'プレミアム解除',
+      premiumDialogDesc: '全ツール・保存・テーマ 買い切りで永久利用',
+      unlockNow: '今すぐ解除',
+      cancel: 'キャンセル',
+      welcome: 'ようこそ',
+      language: '言語'
+    }
   }
 }
 
 // 只按字面量取属性
 function getT(lang) {
-  return DICT[lang] || DICT.zh
+  return DICT[lang] || DICT['zh-CN']
 }
 
 /* 语言标签归一。繁体必须先判：zh-TW / zh-Hant / zh_HK 收成 'zh-TW'，
-   其余 zh-* 收成简体 'zh'。顺序颠倒会让所有中文都落到简体。
-   归一而非精确匹配，是因为各运行时 tag 形态不一致（zh-CN / zh / zh_CN）。 */
+   其余 zh-* 收成简体 'zh-CN'。顺序颠倒会让所有中文都落到简体。
+   归一而非精确匹配，是因为各运行时 tag 形态不一致（zh-CN / zh / zh_CN）。
+   返回空串表示不认识，由调用方决定兜底。 */
 function norm(tag) {
   const s = String(tag || '').toLowerCase().replace(/_/g, '-')
   if (s.indexOf('zh-tw') === 0 || s.indexOf('zh-hant') === 0 ||
       s.indexOf('zh-hk') === 0 || s.indexOf('zh-mo') === 0) return 'zh-TW'
-  if (s.indexOf('zh') === 0) return 'zh'
-  if (s.indexOf('ja') === 0) return 'ja'
+  if (s.indexOf('zh') === 0) return 'zh-CN'
+  if (s.indexOf('ja') === 0) return 'ja-JP'
   if (s.indexOf('en') === 0) return 'en'
   return ''
 }
@@ -163,7 +217,7 @@ function langFromPref(pref, sysLang) {
     const n = norm(p)
     if (n) return n
   }
-  return norm(sysLang) || 'zh'
+  return norm(sysLang) || 'zh-CN'
 }
 
 /* 读系统语言。configuration 可能未在 manifest.features 声明或运行时不实现，
@@ -190,8 +244,8 @@ let MEM_PREF = null
 function setPref(pref) { MEM_PREF = pref }
 function getPref() { return MEM_PREF }
 
-/* 语言偏好循环顺序：Auto → 简体 → EN → 繁體 */
-const LOCALES = ["auto", "zh", "en", "zh-TW"]
+/* 语言偏好循环顺序：Auto → 简体 → 繁體 → English → 日本語 → Auto */
+const LOCALES = ['auto', 'zh-CN', 'zh-TW', 'en', 'ja-JP']
 
 module.exports = {
   DICT: DICT,

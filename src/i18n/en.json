@@ -5,9 +5,10 @@
     },
     "lang": {
       "auto": "Auto",
-      "zh": "中文",
-      "en": "EN",
-      "zh-TW": "繁體"
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "en": "English",
+      "ja-JP": "日本語"
     },
     "settings": {
       "title": "Settings",
@@ -17,13 +18,13 @@
       "fontSize": "Font size",
       "sample": "Sample text",
       "fontScope": "Body text size on home and other pages",
-      "homeSettings": "Home setup",
+      "homeSettings": "Home",
       "homeSettingsHint": "Column time",
       "tools": "Tools",
       "toolsHint": "Debug, QR code, etc.",
-      "syncChat": "Syncer messages",
+      "syncChat": "Syncer",
       "syncChatDefault": "Chat with syncer",
-      "syncChannel": "Sync channel",
+      "syncChannel": "Sync link",
       "unread": "{n} unread",
       "syncOn": "On. Restart to apply",
       "syncOff": "Off. Restart to apply",
