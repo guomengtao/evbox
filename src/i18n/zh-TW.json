@@ -210,6 +210,32 @@
       "monthSuf": "月",
       "daySuf": "日",
       "dateJoin": " "
+    },
+    "small": {
+      "qTitle": "每日一言",
+      "qLabel": "今日一言",
+      "qFavPre": "已收藏",
+      "qFavSuf": "句",
+      "qChange": "換一句",
+      "qFav": "收藏",
+      "qFaved": "已收藏",
+      "qFavOn": "已收藏",
+      "qFavOff": "已取消收藏",
+      "aTitle": "答案之書",
+      "aTip": "想一個問題",
+      "aHintClosed": "翻開書頁",
+      "aHintOpened": "再點一次",
+      "aBtnClosed": "翻開答案之書",
+      "aBtnOpened": "再問一次",
+      "aHistory": "最近問過",
+      "cHist": "歷史",
+      "cHistTitle": "歷史記錄",
+      "cEmpty": "暫無歷史",
+      "cClear": "清空",
+      "cClose": "關閉",
+      "cCleared": "歷史已清空",
+      "cCopied": "已複製",
+      "cCopyFail": "複製失敗"
     }
   }
 }

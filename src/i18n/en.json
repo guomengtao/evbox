@@ -210,6 +210,32 @@
       "monthSuf": "",
       "daySuf": "",
       "dateJoin": "/"
+    },
+    "small": {
+      "qTitle": "Daily quote",
+      "qLabel": "Today",
+      "qFavPre": "Saved",
+      "qFavSuf": "",
+      "qChange": "Next",
+      "qFav": "Save",
+      "qFaved": "Saved",
+      "qFavOn": "Saved",
+      "qFavOff": "Removed",
+      "aTitle": "Answer book",
+      "aTip": "Ask a question",
+      "aHintClosed": "Open the page",
+      "aHintOpened": "Tap again",
+      "aBtnClosed": "Open the book",
+      "aBtnOpened": "Ask again",
+      "aHistory": "Recent",
+      "cHist": "History",
+      "cHistTitle": "History",
+      "cEmpty": "No history",
+      "cClear": "Clear",
+      "cClose": "Close",
+      "cCleared": "History cleared",
+      "cCopied": "Copied",
+      "cCopyFail": "Copy failed"
     }
   }
 }

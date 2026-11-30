@@ -509,6 +509,47 @@ for (const _loc in HSP_LOCALE) {
   if (DICT[_loc]) DICT[_loc].hsp = HSP_LOCALE[_loc]
 }
 
+/* 三个小工具页词表（一言 / 答案之书 / 计算器）。qFavPre+qFavSuf 夹数字，
+   en 后缀留空（Saved 3）、ja 用「件」。 */
+const SMALL_LOCALE = {
+  'zh-CN': {
+    qTitle: '每日一言', qLabel: '今日一言', qFavPre: '已收藏', qFavSuf: '句',
+    qChange: '换一句', qFav: '收藏', qFaved: '已收藏', qFavOn: '已收藏', qFavOff: '已取消收藏',
+    aTitle: '答案之书', aTip: '想一个问题', aHintClosed: '翻开书页', aHintOpened: '再点一次',
+    aBtnClosed: '翻开答案之书', aBtnOpened: '再问一次', aHistory: '最近问过',
+    cHist: '历史', cHistTitle: '历史记录', cEmpty: '暂无历史', cClear: '清空', cClose: '关闭',
+    cCleared: '历史已清空', cCopied: '已复制', cCopyFail: '复制失败'
+  },
+  'zh-TW': {
+    qTitle: '每日一言', qLabel: '今日一言', qFavPre: '已收藏', qFavSuf: '句',
+    qChange: '換一句', qFav: '收藏', qFaved: '已收藏', qFavOn: '已收藏', qFavOff: '已取消收藏',
+    aTitle: '答案之書', aTip: '想一個問題', aHintClosed: '翻開書頁', aHintOpened: '再點一次',
+    aBtnClosed: '翻開答案之書', aBtnOpened: '再問一次', aHistory: '最近問過',
+    cHist: '歷史', cHistTitle: '歷史記錄', cEmpty: '暫無歷史', cClear: '清空', cClose: '關閉',
+    cCleared: '歷史已清空', cCopied: '已複製', cCopyFail: '複製失敗'
+  },
+  en: {
+    qTitle: 'Daily quote', qLabel: 'Today', qFavPre: 'Saved', qFavSuf: '',
+    qChange: 'Next', qFav: 'Save', qFaved: 'Saved', qFavOn: 'Saved', qFavOff: 'Removed',
+    aTitle: 'Answer book', aTip: 'Ask a question', aHintClosed: 'Open the page', aHintOpened: 'Tap again',
+    aBtnClosed: 'Open the book', aBtnOpened: 'Ask again', aHistory: 'Recent',
+    cHist: 'History', cHistTitle: 'History', cEmpty: 'No history', cClear: 'Clear', cClose: 'Close',
+    cCleared: 'History cleared', cCopied: 'Copied', cCopyFail: 'Copy failed'
+  },
+  'ja-JP': {
+    qTitle: '今日の一言', qLabel: '今日', qFavPre: '保存', qFavSuf: '件',
+    qChange: '次へ', qFav: '保存', qFaved: '保存済', qFavOn: '保存した', qFavOff: '保存を解除',
+    aTitle: '答えの書', aTip: '質問を考える', aHintClosed: 'ページを開く', aHintOpened: 'もう一度',
+    aBtnClosed: '本を開く', aBtnOpened: 'もう一度', aHistory: '最近の質問',
+    cHist: '履歴', cHistTitle: '履歴', cEmpty: '履歴なし', cClear: '消去', cClose: '閉じる',
+    cCleared: '履歴を消去', cCopied: 'コピー', cCopyFail: '失敗'
+  }
+}
+
+for (const _loc in SMALL_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].small = SMALL_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

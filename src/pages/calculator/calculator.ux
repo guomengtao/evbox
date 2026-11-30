@@ -4,7 +4,7 @@
       <div class="back-btn" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="hist-btn" onclick="toggleHistory" style="color: {{ theme.textSecondary }}">历史</text>
+      <text class="hist-btn" onclick="toggleHistory" style="color: {{ theme.textSecondary }}">{{ t.cHist }}</text>
     </div>
 
     <div class="display" style="background-color: {{ theme.card }}" @longpress="copyResult">
@@ -22,17 +22,17 @@
 
     <div class="hist-mask" if="{{ showHistory }}" onclick="closeHistory">
       <div class="hist-card" onclick="stopBubble" style="background-color: {{ theme.card }}">
-        <text class="hist-title" style="color: {{ theme.accent }}">历史记录</text>
+        <text class="hist-title" style="color: {{ theme.accent }}">{{ t.cHistTitle }}</text>
         <scroll class="hist-scroll" scroll-y="{{ true }}">
           <div for="{{ history }}" class="hist-row" onclick="useHistory($idx)" style="background-color: {{ theme.cardLight }}">
             <text class="hist-expr" style="color: {{ theme.textSecondary }}">{{ $item.expr }}</text>
             <text class="hist-result" style="color: {{ theme.text }}">{{ $item.result }}</text>
           </div>
-          <text if="{{ history.length === 0 }}" class="hist-empty" style="color: {{ theme.textMuted }}">暂无历史</text>
+          <text if="{{ history.length === 0 }}" class="hist-empty" style="color: {{ theme.textMuted }}">{{ t.cEmpty }}</text>
         </scroll>
         <div class="hist-btns">
-          <input class="hist-btn-clear" type="button" value="清空" onclick="clearHistory" style="background-color: {{ theme.deleteBg }}; color: {{ theme.deleteText }}" />
-          <input class="hist-btn-close" type="button" value="关闭" onclick="closeHistory" style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+          <input class="hist-btn-clear" type="button" value="{{ t.cClear }}" onclick="clearHistory" style="background-color: {{ theme.deleteBg }}; color: {{ theme.deleteText }}" />
+          <input class="hist-btn-close" type="button" value="{{ t.cClose }}" onclick="closeHistory" style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
         </div>
       </div>
     </div>
@@ -46,6 +46,17 @@ import vibrator from "@system.vibrator"
 import device from "@system.device"
 const store = require("../../data/store.js")
 const calcLib = require("../../lib/calc.js")
+const I18N = require("../../common/i18n.js")
+
+// 当前语言词表（首帧用简中占位，避免模板取到空串）
+var L10N = I18N.getT("zh-CN").small
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).small
+    page.t = L10N
+    page.buildKeys()
+  })
+}
 
 var HISTORY_KEY = "calc_history"
 var HISTORY_MAX = 20
@@ -53,7 +64,7 @@ var HISTORY_MAX = 20
 // 键位：4 列 × 5 行（胶囊屏）；圆屏自动折成 5 列 × 4 行
 var KEY_DEFS = [
   { k: "C", label: "C", type: "fn" },
-  { k: "DEL", label: "删", type: "fn" },
+  { k: "DEL", label: "DEL", type: "fn" },
   { k: "PCT", label: "%", type: "fn" },
   { k: "÷", label: "÷", type: "op" },
   { k: "7", label: "7", type: "num" },
@@ -88,6 +99,7 @@ export default {
   private: {
     iconTheme: "dark",
     isCapsule: false,
+    t: L10N,
     theme: {
       bg: '#1a1a2e',
       card: '#16213e',
@@ -123,6 +135,7 @@ export default {
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -142,6 +155,7 @@ export default {
   },
 
   onShow() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -412,7 +426,7 @@ export default {
     this.history = []
     var storage = require("@system.storage")
     storage.delete({ key: HISTORY_KEY, success: function() {}, fail: function() {} })
-    prompt.showToast({ message: "历史已清空" })
+    prompt.showToast({ message: L10N.cCleared })
   },
 
   copyResult() {
@@ -421,8 +435,8 @@ export default {
     var clipboard = require("@system.clipboard")
     clipboard.set({
       text: text,
-      success: function() { prompt.showToast({ message: "已复制 " + text }) },
-      fail: function() { prompt.showToast({ message: "复制失败" }) }
+      success: function() { prompt.showToast({ message: L10N.cCopied + " " + text }) },
+      fail: function() { prompt.showToast({ message: L10N.cCopyFail }) }
     })
   },
 

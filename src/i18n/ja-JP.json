@@ -210,6 +210,32 @@
       "monthSuf": "月",
       "daySuf": "日",
       "dateJoin": ""
+    },
+    "small": {
+      "qTitle": "今日の一言",
+      "qLabel": "今日",
+      "qFavPre": "保存",
+      "qFavSuf": "件",
+      "qChange": "次へ",
+      "qFav": "保存",
+      "qFaved": "保存済",
+      "qFavOn": "保存した",
+      "qFavOff": "保存を解除",
+      "aTitle": "答えの書",
+      "aTip": "質問を考える",
+      "aHintClosed": "ページを開く",
+      "aHintOpened": "もう一度",
+      "aBtnClosed": "本を開く",
+      "aBtnOpened": "もう一度",
+      "aHistory": "最近の質問",
+      "cHist": "履歴",
+      "cHistTitle": "履歴",
+      "cEmpty": "履歴なし",
+      "cClear": "消去",
+      "cClose": "閉じる",
+      "cCleared": "履歴を消去",
+      "cCopied": "コピー",
+      "cCopyFail": "失敗"
     }
   }
 }

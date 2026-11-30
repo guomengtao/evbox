@@ -4,26 +4,26 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">每日一言</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.qTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="quote-card" style="background-color: {{ theme.card }}">
       <div class="quote-head">
-        <text class="quote-label" style="color: {{ theme.accent }}">今日一言</text>
+        <text class="quote-label" style="color: {{ theme.accent }}">{{ t.qLabel }}</text>
         <text class="quote-date" style="color: {{ theme.textSecondary }}">{{ dateText }}</text>
       </div>
       <!-- 文案 ≤20 字，胶囊屏 26px/4 行容量 20 字，完整显示不省略 -->
       <text class="quote-text" style="color: {{ theme.text }}">{{ quoteText }}</text>
-      <text class="quote-meta" if="{{ favCount > 0 }}" style="color: {{ theme.textMuted }}">已收藏 {{ favCount }} 句</text>
+      <text class="quote-meta" if="{{ favCount > 0 }}" style="color: {{ theme.textMuted }}">{{ t.qFavPre }} {{ favCount }} {{ t.qFavSuf }}</text>
     </div>
 
     <div class="act-row">
       <div class="act-btn" onclick="nextQuote" style="background-color: {{ theme.cardLight }}">
-        <text class="act-text" style="color: {{ theme.text }}">换一句</text>
+        <text class="act-text" style="color: {{ theme.text }}">{{ t.qChange }}</text>
       </div>
       <div class="act-btn" onclick="toggleFav" style="background-color: {{ isFav ? theme.accent : theme.cardLight }}">
-        <text class="act-text" style="color: {{ isFav ? theme.bg : theme.text }}">{{ isFav ? '已收藏' : '收藏' }}</text>
+        <text class="act-text" style="color: {{ isFav ? theme.bg : theme.text }}">{{ isFav ? t.qFaved : t.qFav }}</text>
       </div>
     </div>
   </div>
@@ -33,6 +33,16 @@
 import router from "@system.router"
 import prompt from "@system.prompt"
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+// 当前语言词表（首帧用简中占位，避免模板取到空串）
+var L10N = I18N.getT("zh-CN").small
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).small
+    page.t = L10N
+  })
+}
 var quotes = require("../../data/daily-quotes.js")
 
 var FAV_KEY = "daily_quote_fav"
@@ -56,16 +66,19 @@ export default {
     dateText: "",
     isFav: false,
     favCount: 0,
-    offset: 0
+    offset: 0,
+    t: L10N
   },
 
   onInit() {
+    applyLang(this)
     this.applyTheme()
     this.refresh()
     this.loadFav()
   },
 
   onShow() {
+    applyLang(this)
     this.applyTheme()
     this.loadFav()
   },
@@ -105,7 +118,7 @@ export default {
       }
       self.writeFav(list, function() {
         self.loadFav()
-        prompt.showToast({ message: i >= 0 ? '已取消收藏' : '已收藏' })
+        prompt.showToast({ message: i >= 0 ? L10N.qFavOff : L10N.qFavOn })
       })
     })
   },
