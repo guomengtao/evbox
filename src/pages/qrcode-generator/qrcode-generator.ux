@@ -8,19 +8,19 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">二维码</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.qrTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="add-btn" onclick="startAdd" style="background-color: {{ theme.card }}">
-      <text class="add-btn-text" style="color: {{ theme.accent }}">＋ 添加二维码</text>
+      <text class="add-btn-text" style="color: {{ theme.accent }}">{{ t.qrAdd }}</text>
     </div>
 
     <div class="list-area">
       <div class="accordion-item" for="{{ items }}" style="background-color: {{ theme.card }}">
         <div class="accordion-header" onclick="toggleItem($idx)">
           <text class="item-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
-          <text class="item-arrow" style="color: {{ theme.textMuted }}">{{ $item.expanded ? '收起' : '展开' }}</text>
+          <text class="item-arrow" style="color: {{ theme.textMuted }}">{{ $item.expanded ? t.qrCollapse : t.qrExpand }}</text>
         </div>
 
         <div class="accordion-body" if="{{ $item.expanded }}">
@@ -30,17 +30,17 @@
           <text class="content-text" style="color: {{ theme.textSecondary }}">{{ $item.content }}</text>
           <div class="action-row">
             <div class="action-btn edit-btn" onclick="startEdit($idx)" style="background-color: {{ theme.cardLight }}">
-              <text class="action-btn-text" style="color: {{ theme.accent }}">编辑</text>
+              <text class="action-btn-text" style="color: {{ theme.accent }}">{{ t.qrEdit }}</text>
             </div>
             <div class="action-btn delete-btn" onclick="deleteItem($idx)" style="background-color: {{ theme.deleteBg }}">
-              <text class="action-btn-text" style="color: {{ theme.deleteText }}">删除</text>
+              <text class="action-btn-text" style="color: {{ theme.deleteText }}">{{ t.qrDelete }}</text>
             </div>
           </div>
         </div>
       </div>
 
       <div class="empty-state" if="{{ items.length === 0 }}">
-        <text class="empty-text" style="color: {{ theme.textMuted }}">暂无二维码</text>
+        <text class="empty-text" style="color: {{ theme.textMuted }}">{{ t.qrEmpty }}</text>
       </div>
     </div>
   </div>
@@ -49,6 +49,16 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。 */
+var L10N = I18N.getT("zh-CN").qr
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).qr
+    page.t = L10N
+  })
+}
 
 var STORAGE_KEY = "qrcode_items_list"
 var SEED_FLAG = "qrcode_seeded"
@@ -65,7 +75,12 @@ var loadingStorage = false
 
 function demoList() {
   var out = []
-  for (var i = 0; i < DEMO_ITEMS.length; i++) out.push(cloneItem(DEMO_ITEMS[i]))
+  for (var i = 0; i < DEMO_ITEMS.length; i++) {
+    var it = cloneItem(DEMO_ITEMS[i])
+    // 示例名随语言，避免英文系统里冒出中文示例条目
+    it.name = i === 0 ? L10N.qrSeedQQ : L10N.qrSeedWx
+    out.push(it)
+  }
   return out
 }
 
@@ -177,11 +192,13 @@ export default {
     todayDate: "",
     addingName: "",
     editingId: "",
-    editingName: ""
+    editingName: "",
+    t: L10N
   },
 
   onInit() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
@@ -192,6 +209,7 @@ export default {
 
   onShow() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
@@ -239,8 +257,8 @@ export default {
 
   startAdd() {
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "二维码名称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "如：我的网址", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: L10N.qrNameTitle, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.qrNameHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: "", success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "5", success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: "qrcode_add_name", success: function() {
@@ -258,8 +276,8 @@ export default {
         if (data !== undefined && data !== null && data !== "") {
           var name = data.trim()
           storage.delete({ key: "qrcode_add_name", fail: function() {} })
-          storage.set({ key: "chinese_input_title", value: "二维码内容", success: function() {} })
-          storage.set({ key: "chinese_input_placeholder", value: "输入网址或文字", success: function() {} })
+          storage.set({ key: "chinese_input_title", value: L10N.qrContentTitle, success: function() {} })
+          storage.set({ key: "chinese_input_placeholder", value: L10N.qrContentHint, success: function() {} })
           storage.set({ key: "chinese_input_value", value: "", success: function() {} })
           storage.set({ key: "chinese_input_maxlen", value: "100", success: function() {} })
           storage.set({ key: "chinese_input_return_key", value: "qrcode_add_content", success: function() {
@@ -330,8 +348,8 @@ export default {
     var item = this.items[index]
     if (!item) return
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "编辑名称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "如：我的网址", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: L10N.qrEditName, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.qrNameHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: item.name, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "5", success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: "qrcode_edit_name", success: function() {
@@ -351,8 +369,8 @@ export default {
         if (data !== undefined && data !== null && data !== "") {
           var name = data.trim()
           storage.delete({ key: "qrcode_edit_name", fail: function() {} })
-          storage.set({ key: "chinese_input_title", value: "编辑内容", success: function() {} })
-          storage.set({ key: "chinese_input_placeholder", value: "输入网址或文字", success: function() {} })
+          storage.set({ key: "chinese_input_title", value: L10N.qrEditContent, success: function() {} })
+          storage.set({ key: "chinese_input_placeholder", value: L10N.qrContentHint, success: function() {} })
           storage.set({ key: "chinese_input_value", value: "", success: function() {} })
           storage.set({ key: "chinese_input_maxlen", value: "100", success: function() {} })
           storage.set({ key: "chinese_input_return_key", value: "qrcode_edit_content", success: function() {

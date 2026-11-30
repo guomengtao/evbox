@@ -4,14 +4,14 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">设备ID诊断</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.didTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <scroll class="body" scroll-y="true">
       <div class="cell">
         <div class="btn-item" onclick="doLocalUUID" style="background-color: {{ theme.card }}">
-          <text class="btn-label" style="color: {{ theme.accent }}">1. 本地 UUID</text>
+          <text class="btn-label" style="color: {{ theme.accent }}">{{ t.didBtn1 }}</text>
         </div>
         <text class="item-res" if="{{ r.localUUID }}" style="color: {{ r.localUUID.ok ? theme.text : '#e74c3c' }}">{{ r.localUUID.value }}</text>
       </div>
@@ -66,6 +66,16 @@ import router from "@system.router"
 var device = require("@system.device")
 var storage = require("@system.storage")
 var store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。 */
+var L10N = I18N.getT("zh-CN").did
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).did
+    page.t = L10N
+  })
+}
 
 var PROGRESS_KEY = "diag_progress_v2"
 var UUID_KEY = "diag_uuid_v1"
@@ -110,10 +120,12 @@ export default {
       getMac: null,
       getId: null
     },
-    running: false
+    running: false,
+    t: L10N
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -122,6 +134,7 @@ export default {
   },
 
   onShow() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -144,11 +157,11 @@ export default {
               key: UUID_KEY,
               value: uuid,
               success: function() { done(true, uuid) },
-              fail: function() { done(false, uuid + '(存储失败)') }
+              fail: function() { done(false, uuid + L10N.didStoreFail) }
             })
           }
         },
-        fail: function() { done(false, '读取失败') }
+        fail: function() { done(false, L10N.didReadFail) }
       })
     })
   },
@@ -158,19 +171,19 @@ export default {
       device.getInfo({
         success: function(ret) {
           var id = ret.deviceId || ret.serialNumber || ret.udid || ''
-          done(!!id, id || '(无)')
+          done(!!id, id || L10N.didNone)
         },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
 
   doGetUA() {
     this.runTest('getUA', function(done) {
-      if (typeof device.getUA !== 'function') { done(false, 'API不存在'); return }
+      if (typeof device.getUA !== 'function') { done(false, L10N.didNoApi); return }
       device.getUA({
         success: function(data) { done(true, JSON.stringify(data)) },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
@@ -180,9 +193,9 @@ export default {
       device.getDeviceId({
         success: function(data) {
           var raw = data.deviceId
-          done(!!(raw && raw !== 'NA'), raw || '(空)')
+          done(!!(raw && raw !== 'NA'), raw || L10N.didEmpty)
         },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
@@ -192,32 +205,32 @@ export default {
       device.getSerial({
         success: function(data) {
           var raw = data.serial
-          done(!!(raw && raw !== 'NA'), raw || '(空)')
+          done(!!(raw && raw !== 'NA'), raw || L10N.didEmpty)
         },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
 
   doGetMac() {
     this.runTest('getMac', function(done) {
-      if (typeof device.getMac !== 'function') { done(false, 'API不存在'); return }
+      if (typeof device.getMac !== 'function') { done(false, L10N.didNoApi); return }
       device.getMac({
         success: function(data) {
           var raw = data.mac || data.address || ''
-          done(!!raw, raw || '(空)')
+          done(!!raw, raw || L10N.didEmpty)
         },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
 
   doGetId() {
     this.runTest('getId', function(done) {
-      if (typeof device.getId !== 'function') { done(false, 'API不存在'); return }
+      if (typeof device.getId !== 'function') { done(false, L10N.didNoApi); return }
       device.getId({
         success: function(data) { done(true, JSON.stringify(data)) },
-        fail: function() { done(false, '获取失败') }
+        fail: function() { done(false, L10N.didGetFail) }
       })
     })
   },
@@ -247,7 +260,7 @@ export default {
       try {
         runner(finish)
       } catch (e) {
-        finish(false, '异常')
+        finish(false, L10N.didError)
       }
     }, 350)
   },

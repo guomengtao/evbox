@@ -4,7 +4,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">周模板</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.tpTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -30,14 +30,33 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
 
-var TEMPLATES = [
-  { id: "minimal-char", name: "Minimal Char", desc: "Single Chinese character per subject, pure color blocks, no extra info" },
-  { id: "minimal-en", name: "Minimal EN", desc: "English 3-letter abbreviation, clean blocks" },
-  { id: "standard-block", name: "Standard Block", desc: "Full name + classroom + time, row numbers" },
-  { id: "compact-grid", name: "Compact Grid", desc: "High density layout, show more items at once" },
-  { id: "color-pastel", name: "Color Pastel", desc: "Soft pastel color scheme, gentle on eyes" }
-]
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。 */
+var L10N = I18N.getT("zh-CN").tp
+
+// 模板 id 是落盘数据键，不能翻译；名称与描述按语言从词表取。
+var TEMPLATE_IDS = ["minimal-char", "minimal-en", "standard-block", "compact-grid", "color-pastel"]
+
+function buildList() {
+  var out = []
+  for (var i = 0; i < TEMPLATE_IDS.length; i++) {
+    out.push({
+      id: TEMPLATE_IDS[i],
+      name: L10N["tpN" + (i + 1)],
+      desc: L10N["tpD" + (i + 1)]
+    })
+  }
+  return out
+}
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).tp
+    page.t = L10N
+    page.templateList = buildList()
+  })
+}
 
 export default {
   // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
@@ -53,12 +72,14 @@ export default {
   private: {
     iconTheme: "dark",
     theme: {},
-    templateList: TEMPLATES,
-    selectedId: "minimal-char"
+    templateList: buildList(),
+    selectedId: "minimal-char",
+    t: L10N
   },
 
   onInit() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)

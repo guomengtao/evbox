@@ -685,6 +685,117 @@ for (const _loc in DEVINFO_LOCALE) {
   if (DICT[_loc]) DICT[_loc].di = DEVINFO_LOCALE[_loc]
 }
 
+/* 二维码页词表。展开/收起在条目右侧与名称同行，en 压成 More/Less，
+   否则 'Collapse' 会把名称挤成省略号。 */
+const QR_LOCALE = {
+  'zh-CN': {
+    qrTitle: '二维码', qrAdd: '＋ 添加二维码', qrExpand: '展开', qrCollapse: '收起',
+    qrEdit: '编辑', qrDelete: '删除', qrEmpty: '暂无二维码',
+    qrNameTitle: '二维码名称', qrNameHint: '如：我的网址',
+    qrContentTitle: '二维码内容', qrContentHint: '输入网址或文字',
+    qrEditName: '编辑名称', qrEditContent: '编辑内容',
+    qrSeedQQ: '示例：QQ 交流群', qrSeedWx: '示例：微信打赏'
+  },
+  'zh-TW': {
+    qrTitle: '二維碼', qrAdd: '＋ 新增二維碼', qrExpand: '展開', qrCollapse: '收合',
+    qrEdit: '編輯', qrDelete: '刪除', qrEmpty: '暫無二維碼',
+    qrNameTitle: '二維碼名稱', qrNameHint: '如：我的網址',
+    qrContentTitle: '二維碼內容', qrContentHint: '輸入網址或文字',
+    qrEditName: '編輯名稱', qrEditContent: '編輯內容',
+    qrSeedQQ: '範例：QQ 交流群', qrSeedWx: '範例：微信打賞'
+  },
+  en: {
+    qrTitle: 'QR Code', qrAdd: '+ Add QR', qrExpand: 'More', qrCollapse: 'Less',
+    qrEdit: 'Edit', qrDelete: 'Del', qrEmpty: 'No QR codes',
+    qrNameTitle: 'QR name', qrNameHint: 'e.g. my site',
+    qrContentTitle: 'QR content', qrContentHint: 'URL or text',
+    qrEditName: 'Edit name', qrEditContent: 'Edit content',
+    qrSeedQQ: 'Demo: QQ group', qrSeedWx: 'Demo: WeChat tip'
+  },
+  'ja-JP': {
+    qrTitle: 'QRコード', qrAdd: '＋ QR追加', qrExpand: 'ひらく', qrCollapse: 'たたむ',
+    qrEdit: '編集', qrDelete: '削除', qrEmpty: 'QRなし',
+    qrNameTitle: 'QR名', qrNameHint: '例：マイサイト',
+    qrContentTitle: 'QR内容', qrContentHint: 'URLかテキスト',
+    qrEditName: '名前を編集', qrEditContent: '内容を編集',
+    qrSeedQQ: '例：QQグループ', qrSeedWx: '例：WeChat投げ銭'
+  }
+}
+
+for (const _loc in QR_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].qr = QR_LOCALE[_loc]
+}
+
+/* 设备 ID 诊断页词表。7 个按钮里只有第 1 个带中文，其余是 API 名不翻；
+   结果串在窄屏结果行内，en 一律短句。 */
+const DID_LOCALE = {
+  'zh-CN': {
+    didTitle: '设备ID诊断', didBtn1: '1. 本地 UUID', didStoreFail: '(存储失败)',
+    didReadFail: '读取失败', didGetFail: '获取失败', didNoApi: 'API不存在',
+    didNone: '(无)', didEmpty: '(空)', didError: '异常'
+  },
+  'zh-TW': {
+    didTitle: '裝置ID診斷', didBtn1: '1. 本機 UUID', didStoreFail: '(儲存失敗)',
+    didReadFail: '讀取失敗', didGetFail: '取得失敗', didNoApi: 'API不存在',
+    didNone: '(無)', didEmpty: '(空)', didError: '異常'
+  },
+  en: {
+    didTitle: 'Device ID', didBtn1: '1. Local UUID', didStoreFail: '(save failed)',
+    didReadFail: 'Read failed', didGetFail: 'Failed', didNoApi: 'No API',
+    didNone: '(none)', didEmpty: '(empty)', didError: 'Error'
+  },
+  'ja-JP': {
+    didTitle: '端末ID診断', didBtn1: '1. ローカルUUID', didStoreFail: '(保存失敗)',
+    didReadFail: '読取失敗', didGetFail: '取得失敗', didNoApi: 'APIなし',
+    didNone: '(なし)', didEmpty: '(空)', didError: '異常'
+  }
+}
+
+for (const _loc in DID_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].did = DID_LOCALE[_loc]
+}
+
+/* 周模板页词表。模板 ID 是数据键不能动，名称/描述按语言给；
+   中文名沿用社区既有叫法（极简/标准/紧凑），不直译。 */
+const TPL_LOCALE = {
+  'zh-CN': {
+    tpTitle: '周模板',
+    tpN1: '极简单字', tpD1: '每科一个汉字，纯色块，无附加信息',
+    tpN2: '极简英文', tpD2: '英文三字母缩写，简洁色块',
+    tpN3: '标准块', tpD3: '全名＋教室＋时间，带行号',
+    tpN4: '紧凑网格', tpD4: '高密度布局，一屏看更多',
+    tpN5: '柔和淡彩', tpD5: '马卡龙配色，久看不累'
+  },
+  'zh-TW': {
+    tpTitle: '週模板',
+    tpN1: '極簡單字', tpD1: '每科一個漢字，純色塊，無附加資訊',
+    tpN2: '極簡英文', tpD2: '英文三字母縮寫，簡潔色塊',
+    tpN3: '標準區塊', tpD3: '全名＋教室＋時間，帶行號',
+    tpN4: '緊湊網格', tpD4: '高密度版面，一屏看更多',
+    tpN5: '柔和淡彩', tpD5: '馬卡龍配色，久看不累'
+  },
+  en: {
+    tpTitle: 'Template',
+    tpN1: 'Minimal Char', tpD1: 'One character per subject, color blocks',
+    tpN2: 'Minimal EN', tpD2: '3-letter abbreviation, clean blocks',
+    tpN3: 'Standard Block', tpD3: 'Full name + room + time, row numbers',
+    tpN4: 'Compact Grid', tpD4: 'High density, more items per screen',
+    tpN5: 'Color Pastel', tpD5: 'Soft pastel palette, easy on eyes'
+  },
+  'ja-JP': {
+    tpTitle: 'テンプレ',
+    tpN1: '漢字ミニマル', tpD1: '科目ごとに漢字1字、純色ブロック',
+    tpN2: '英字ミニマル', tpD2: '英字3文字の略号、すっきり表示',
+    tpN3: '標準ブロック', tpD3: '科目名＋教室＋時刻、行番号付き',
+    tpN4: 'コンパクト', tpD4: '高密度レイアウトで一覧性向上',
+    tpN5: 'パステル', tpD5: 'やわらかい配色で目に優しい'
+  }
+}
+
+for (const _loc in TPL_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].tp = TPL_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']
