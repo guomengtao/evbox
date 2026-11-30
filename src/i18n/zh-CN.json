@@ -109,6 +109,17 @@
         "qrcode": "生成与分享",
         "vibrate": "震动试试"
       }
+    },
+    "manage": {
+      "title": "管理首页",
+      "sectionMain": "首页内容",
+      "limit": "显示数量",
+      "empty": "去钉页面",
+      "removed": "已移除",
+      "restore": "恢复默认",
+      "other": "其他",
+      "remove": "移除",
+      "cancel": "取消"
     }
   }
 }

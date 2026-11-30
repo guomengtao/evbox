@@ -109,6 +109,17 @@
         "qrcode": "作成と共有",
         "vibrate": "振動テスト"
       }
+    },
+    "manage": {
+      "title": "ホーム設定",
+      "sectionMain": "ホーム内容",
+      "limit": "表示件数",
+      "empty": "ピンなし",
+      "removed": "削除済み",
+      "restore": "既定に戻す",
+      "other": "その他",
+      "remove": "外す",
+      "cancel": "取消"
     }
   }
 }

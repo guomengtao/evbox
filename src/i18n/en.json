@@ -109,6 +109,17 @@
         "qrcode": "Generate & share",
         "vibrate": "Try a buzz"
       }
+    },
+    "manage": {
+      "title": "Home setup",
+      "sectionMain": "Home content",
+      "limit": "Show count",
+      "empty": "No pages pinned",
+      "removed": "Removed",
+      "restore": "Restore",
+      "other": "Other",
+      "remove": "Remove",
+      "cancel": "Cancel"
     }
   }
 }

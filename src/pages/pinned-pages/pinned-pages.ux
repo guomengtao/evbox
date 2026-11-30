@@ -4,14 +4,14 @@
       <div class="back" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">管理首页</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
     </div>
 
     <scroll class="body" scroll-y="true">
-      <text class="section-label" style="color: {{ subColor }}">首页内容</text>
+      <text class="section-label" style="color: {{ subColor }}">{{ t.sectionMain }}</text>
 
       <div class="row" onclick="cycleLimit" style="background-color: {{ theme.card }}">
-        <text class="row-text" style="color: {{ theme.text }}">显示数量</text>
+        <text class="row-text" style="color: {{ theme.text }}">{{ t.limit }}</text>
         <text class="row-value" style="color: {{ theme.accent }}">{{ limit }}</text>
       </div>
 
@@ -20,20 +20,20 @@
         <text class="row-action" onclick="removeSlot($idx)" style="color: {{ subColor }}">{{ $item.actionText }}</text>
       </div>
 
-      <text class="empty" style="display: {{ hasAny ? 'none' : 'flex' }}; color: {{ subColor }}">去钉页面</text>
+      <text class="empty" style="display: {{ hasAny ? 'none' : 'flex' }}; color: {{ subColor }}">{{ t.empty }}</text>
 
-      <text class="section-label" style="display: {{ hasHidden ? 'flex' : 'none' }}; color: {{ subColor }}">已移除</text>
+      <text class="section-label" style="display: {{ hasHidden ? 'flex' : 'none' }}; color: {{ subColor }}">{{ t.removed }}</text>
       <div class="row" onclick="restoreDefaults" style="display: {{ hasHidden ? 'flex' : 'none' }}; background-color: {{ theme.card }}">
-        <text class="row-text" style="color: {{ theme.text }}">恢复默认</text>
+        <text class="row-text" style="color: {{ theme.text }}">{{ t.restore }}</text>
         <text class="row-value" style="color: {{ subColor }}">{{ hiddenCount }}</text>
       </div>
 
-      <text class="section-label" style="color: {{ subColor }}">其他</text>
+      <text class="section-label" style="color: {{ subColor }}">{{ t.other }}</text>
       <div class="row" onclick="openTools" style="background-color: {{ theme.card }}">
-        <text class="row-text" style="color: {{ theme.text }}">全部工具</text>
+        <text class="row-text" style="color: {{ theme.text }}">{{ home.tools }}</text>
       </div>
       <div class="row" onclick="openHomepageSettings" style="background-color: {{ theme.card }}">
-        <text class="row-text" style="color: {{ theme.text }}">首页设置</text>
+        <text class="row-text" style="color: {{ theme.text }}">{{ home.homeSettings }}</text>
       </div>
     </scroll>
   </div>
@@ -43,6 +43,17 @@
 import router from "@system.router"
 
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+/* 词表在每次 loadData 前刷新（与首页/工具页同一约定）：
+   设置页切完语言返回本页，动作字与标题立刻是新语言，不等 storage 回调。 */
+var L10N = I18N.getT("zh-CN").manage
+function syncLang(page) {
+  const d = I18N.forPref(I18N.getPref() || "auto")
+  L10N = d.manage
+  page.t = d.manage
+  page.home = d.home
+}
 var slotStore = require("../../data/homepage-slots.js")
 
 /**
@@ -98,6 +109,9 @@ export default {
 
   private: {
     iconTheme: "dark",
+    // 首帧占位：模板在 onInit 之前就会求值，先用简中词表顶上，loadData 里被实际语言覆盖
+    t: I18N.getT("zh-CN").manage,
+    home: I18N.getT("zh-CN").home,
     allSlots: [],
     hasAny: true,
     hasHidden: false,
@@ -140,6 +154,7 @@ export default {
 
   loadData() {
     var self = this
+    syncLang(self)
     slotStore.getSlots(function(data) {
       var list = []
       for (var i = 0; i < data.all.length; i++) {
@@ -149,7 +164,7 @@ export default {
           name: fitName(s.name),
           uri: s.uri,
           source: s.source,
-          actionText: s.source === "default" ? "移除" : "取消"
+          actionText: s.source === "default" ? L10N.remove : L10N.cancel
         })
       }
       self.allSlots = list

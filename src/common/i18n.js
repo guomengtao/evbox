@@ -351,6 +351,36 @@ for (const _loc in TOOLS_LOCALE) {
   if (DICT[_loc]) DICT[_loc].tools = TOOLS_LOCALE[_loc]
 }
 
+/* 管理首页（pinned-pages）词条。tools / homeSettings 两个入口名直接复用 home 块，
+   不在此重复，避免同一文案两处漂移。remove / cancel 是行尾动作字，
+   受 row-action 24px 约束：中文 ≤2 字、英文 ≤6 字符、日文 ≤4 全角字。 */
+const MANAGE_LOCALE = {
+  'zh-CN': {
+    title: '管理首页', sectionMain: '首页内容', limit: '显示数量',
+    empty: '去钉页面', removed: '已移除', restore: '恢复默认', other: '其他',
+    remove: '移除', cancel: '取消'
+  },
+  'zh-TW': {
+    title: '管理首頁', sectionMain: '首頁內容', limit: '顯示數量',
+    empty: '去釘頁面', removed: '已移除', restore: '恢復預設', other: '其他',
+    remove: '移除', cancel: '取消'
+  },
+  en: {
+    title: 'Home setup', sectionMain: 'Home content', limit: 'Show count',
+    empty: 'No pages pinned', removed: 'Removed', restore: 'Restore', other: 'Other',
+    remove: 'Remove', cancel: 'Cancel'
+  },
+  'ja-JP': {
+    title: 'ホーム設定', sectionMain: 'ホーム内容', limit: '表示件数',
+    empty: 'ピンなし', removed: '削除済み', restore: '既定に戻す', other: 'その他',
+    remove: '外す', cancel: '取消'
+  }
+}
+
+for (const _loc in MANAGE_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].manage = MANAGE_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']
