@@ -40,6 +40,37 @@
       "cancel": "Cancel",
       "welcome": "Welcome",
       "language": "Language"
+    },
+    "home": {
+      "brand": "Ev Toolbox",
+      "empty": "Add on Home setup",
+      "tools": "All tools",
+      "manage": "Home setup",
+      "settings": "Settings",
+      "scroll": "Scroll for more",
+      "date": "{m}/{d}",
+      "names": {
+        "countdown": "Countdown",
+        "decide": "Decide",
+        "decide-food": "Eat what?",
+        "decide-combo": "Combo",
+        "lunar": "Lunar",
+        "quote": "Quote",
+        "calculator": "Calculator",
+        "qrcode": "QR code",
+        "vibrate": "Vibrate",
+        "answer": "Answers"
+      },
+      "sum": {
+        "decide": "Random pick",
+        "decide-food": "Pick a dish",
+        "decide-combo": "Make a meal",
+        "calculator": "Math & units",
+        "qrcode": "Generate & share",
+        "vibrate": "Try a buzz",
+        "quote": "Daily line",
+        "answer": "Just ask"
+      }
     }
   }
 }

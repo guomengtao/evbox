@@ -190,6 +190,92 @@ const DICT = {
   }
 }
 
+/* 首页（index）词条独立成块再并入 DICT：首页文案数量多、含工具名与静态摘要两张映射表，
+   塞进 settings 兄弟位置会淹掉主干；并入后仍是单一词表，src/i18n/*.json 照旧同源生成。
+   工具名按 slot id 映射，用户自建的钉选页沿用其自填名称、不翻译。 */
+const HOME_LOCALE = {
+  'zh-CN': {
+    brand: 'Ev工具箱',
+    empty: '去管理首页添加',
+    tools: '全部工具',
+    manage: '管理首页',
+    settings: '设置',
+    scroll: '下滑查看',
+    date: '{m}月{d}日',
+    names: {
+      countdown: '倒数日', decide: '抉择', 'decide-food': '吃什么', 'decide-combo': '搭配抽',
+      lunar: '农历', quote: '一言', calculator: '计算器', qrcode: '二维码',
+      vibrate: '震动', answer: '答案之书'
+    },
+    sum: {
+      decide: '随机抽签', 'decide-food': '抽一道菜', 'decide-combo': '配一顿饭',
+      calculator: '四则与换算', qrcode: '生成与分享', vibrate: '震动试试',
+      quote: '每日一句', answer: '想问就问'
+    }
+  },
+  'zh-TW': {
+    brand: 'Ev工具箱',
+    empty: '去管理首頁新增',
+    tools: '全部工具',
+    manage: '管理首頁',
+    settings: '設定',
+    scroll: '下滑查看',
+    date: '{m}月{d}日',
+    names: {
+      countdown: '倒數日', decide: '抉擇', 'decide-food': '吃什麼', 'decide-combo': '搭配抽',
+      lunar: '農曆', quote: '一言', calculator: '計算機', qrcode: '二維碼',
+      vibrate: '震動', answer: '答案之書'
+    },
+    sum: {
+      decide: '隨機抽籤', 'decide-food': '抽一道菜', 'decide-combo': '配一頓飯',
+      calculator: '四則與換算', qrcode: '生成與分享', vibrate: '震動試試',
+      quote: '每日一句', answer: '想問就問'
+    }
+  },
+  en: {
+    brand: 'Ev Toolbox',
+    empty: 'Add on Home setup',
+    tools: 'All tools',
+    manage: 'Home setup',
+    settings: 'Settings',
+    scroll: 'Scroll for more',
+    date: '{m}/{d}',
+    names: {
+      countdown: 'Countdown', decide: 'Decide', 'decide-food': 'Eat what?', 'decide-combo': 'Combo',
+      lunar: 'Lunar', quote: 'Quote', calculator: 'Calculator', qrcode: 'QR code',
+      vibrate: 'Vibrate', answer: 'Answers'
+    },
+    sum: {
+      decide: 'Random pick', 'decide-food': 'Pick a dish', 'decide-combo': 'Make a meal',
+      calculator: 'Math & units', qrcode: 'Generate & share', vibrate: 'Try a buzz',
+      quote: 'Daily line', answer: 'Just ask'
+    }
+  },
+  'ja-JP': {
+    brand: 'Ev工具箱',
+    empty: 'ホーム設定で追加',
+    tools: '全ツール',
+    manage: 'ホーム設定',
+    settings: '設定',
+    scroll: 'スクロール',
+    date: '{m}月{d}日',
+    names: {
+      countdown: '残り日数', decide: 'くじ引き', 'decide-food': '何食べる', 'decide-combo': '組み合わせ',
+      lunar: '旧暦', quote: '一言', calculator: '電卓', qrcode: 'QRコード',
+      vibrate: '振動', answer: '答えの書'
+    },
+    sum: {
+      decide: 'くじを引く', 'decide-food': '料理を選ぶ', 'decide-combo': '献立を決める',
+      calculator: '計算と換算', qrcode: '作成と共有', vibrate: '振動テスト',
+      quote: '今日の一言', answer: '聞けば分かる'
+    }
+  }
+}
+
+for (const _loc in HOME_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].home = HOME_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

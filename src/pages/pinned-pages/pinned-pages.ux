@@ -35,9 +35,6 @@
       <div class="row" onclick="openHomepageSettings" style="background-color: {{ theme.card }}">
         <text class="row-text" style="color: {{ theme.text }}">首页设置</text>
       </div>
-      <div class="row" onclick="openSettings" style="background-color: {{ theme.card }}">
-        <text class="row-text" style="color: {{ theme.text }}">设置</text>
-      </div>
     </scroll>
   </div>
 </template>
@@ -192,10 +189,6 @@ export default {
 
   openHomepageSettings() {
     router.push({ uri: "/pages/homepage-settings" })
-  },
-
-  openSettings() {
-    router.push({ uri: "/pages/settings" })
   },
 
   goBack() {

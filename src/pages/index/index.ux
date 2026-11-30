@@ -9,7 +9,7 @@
           <text class="date-sub" style="color: {{ subColor }}">{{ dateText }}</text>
         </div>
         <div class="status-brand" style="display: {{ showTime ? 'none' : 'flex' }}">
-          <text class="brand-main" style="color: {{ theme.accent }}">Ev工具箱</text>
+          <text class="brand-main" style="color: {{ theme.accent }}">{{ t.brand }}</text>
           <text class="date-sub" style="color: {{ subColor }}">{{ dateText }}</text>
         </div>
       </div>
@@ -32,19 +32,24 @@
       </div>
 
       <!-- 槽位被全部移除时的空态，不用 toast -->
-      <text class="empty-hint" style="display: {{ hasSlots ? 'none' : 'flex' }}; color: {{ subColor }}">去管理首页添加</text>
+      <text class="empty-hint" style="display: {{ hasSlots ? 'none' : 'flex' }}; color: {{ subColor }}">{{ t.empty }}</text>
 
-      <!-- ③ 入口层：只留两个内容相关入口，设置与退出不再与内容同权 -->
+      <!-- ③ 入口层：全部工具 / 管理首页 / 设置。
+           设置的**唯一主入口**放在首页：钉选页与欢迎页不再各放一个同名入口，
+           否则同一页有三条路径、返回栈行为不一致（2026-11-30 Tom 反馈） -->
       <div class="action action-primary" onclick="openTools" style="background-color: {{ theme.cardLight }}">
-        <text class="action-text" style="color: {{ theme.text }}">全部工具</text>
+        <text class="action-text" style="color: {{ theme.text }}">{{ t.tools }}</text>
       </div>
       <div class="action" onclick="openManage" style="background-color: {{ theme.card }}">
-        <text class="action-text" style="color: {{ theme.text }}">管理首页</text>
+        <text class="action-text" style="color: {{ theme.text }}">{{ t.manage }}</text>
+      </div>
+      <div class="action" onclick="openSettings" style="background-color: {{ theme.card }}">
+        <text class="action-text" style="color: {{ theme.text }}">{{ t.settings }}</text>
       </div>
     </scroll>
 
     <div class="scroll-hint-wrap" style="display: {{ needScroll ? 'flex' : 'none' }}">
-      <text class="scroll-hint" style="color: {{ subColor }}">下滑查看</text>
+      <text class="scroll-hint" style="color: {{ subColor }}">{{ t.scroll }}</text>
     </div>
   </div>
 </template>
@@ -56,6 +61,23 @@ const store = require("../../data/store.js")
 const utils = require("../../data/utils.js")
 var slotStore = require("../../data/homepage-slots.js")
 var toolSummaries = require("./modules/tool-summaries.js")
+var I18N = require("../../common/i18n.js")
+
+/* 首页词条：模板用平铺 t.xxx，故取 dict.home 这一层。
+   L10N 为模块级当前语言词表，syncLang 在每次渲染前刷新——
+   设置页切语言后返回首页即可见，不等 storage 回调。 */
+var L10N = I18N.getT("zh-CN").home
+function syncLang(page) {
+  L10N = I18N.forPref(I18N.getPref() || "auto").home
+  page.t = L10N
+}
+/** 工具名按 slot id 映射；用户自建钉选页沿用自填名称，不翻译 */
+function trName(id, fallback) {
+  return (L10N.names && L10N.names[id]) || fallback
+}
+function trSum(id) {
+  return (L10N.sum && L10N.sum[id]) || ""
+}
 
 /**
  * EvBox 首页 v3 · 内容承载页
@@ -85,7 +107,9 @@ loadModule("clock", require("./modules/clock.js"))
 loadModule("countdownHero", require("./modules/countdown-hero.js"))
 
 function dateShort(d) {
-  return (d.getMonth() + 1) + "月" + d.getDate() + "日"
+  return String(L10N.date || "{m}月{d}日")
+    .replace("{m}", d.getMonth() + 1)
+    .replace("{d}", d.getDate())
 }
 
 /** 派生次要文字色：theme.textSecondary 对深底约 4.0:1，低于 WCAG AA，按底色亮度重新派生 */
@@ -160,22 +184,8 @@ function stripExamplePrefix(s) {
   return String(s || "").replace(/^示例[:：]\s*/, "")
 }
 
-/**
- * 静态兜底摘要（2026-11-16）：tool-summaries.js 只覆盖带「实时数据」的工具
- * （倒数日/农历/计算器/一言/二维码…），抉择系与部分实用工具没有取数源，
- * 于是首页那几张卡只有名称、下半截空着——真机截图里「抉择」卡就是一块空壳，
- * Tom 反馈「像没做完」。这里给这些 id 补一句 6P 内的固定短句，保证每张卡都有一行可读。
- */
-var STATIC_SUMMARY = {
-  decide: "随机抽签",
-  "decide-food": "抽一道菜",
-  "decide-combo": "配一顿饭",
-  calculator: "四则与换算",
-  qrcode: "生成与分享",
-  vibrate: "震动试试",
-  quote: "每日一句",
-  answer: "想问就问"
-}
+/** 静态兜底摘要已迁入词表（i18n DICT.home.sum）：文案要随界面语言切换，
+ *  留在这里会变成英文界面下冒出的中文残句。取不到即整段不渲染，不折行不截断。 */
 
 /** 把数据层槽位 + 摘要表 + 倒数日 hero 数据合并成模板直接可渲染的视图模型 */
 function buildViewSlots(list, summaryMap, heroOn, hero) {
@@ -191,10 +201,10 @@ function buildViewSlots(list, summaryMap, heroOn, hero) {
     }
     // ev-six 一行一意：所有槽位统一 6P 完整语义短句，装不下整段留空
     var summary = fitSummary(raw)
-    if (!summary) summary = STATIC_SUMMARY[s.id] || ""
+    if (!summary) summary = trSum(s.id)
     out.push({
       id: s.id,
-      name: s.name,
+      name: trName(s.id, s.name),
       uri: s.uri,
       summary: summary,
       hero: isHero,
@@ -222,6 +232,7 @@ export default {
     cdUnit: "",
     cdTitle: "",
     slots: placeholderSlots(),
+    t: I18N.getT("zh-CN").home,
     hasSlots: true,
     slotTotal: 3,
     needScroll: false,
@@ -322,6 +333,7 @@ export default {
   },
 
   mergeSlots() {
+    syncLang(this)
     var list = this.slotData ? this.slotData.slots : slotStore.getDefaults().slice(0, 3)
     var map = this.summaryMap || {}
     var hero = {
@@ -393,6 +405,11 @@ export default {
 
   openManage() {
     router.push({ uri: "/pages/pinned-pages" })
+  },
+
+  // 设置的唯一主入口
+  openSettings() {
+    router.push({ uri: "/pages/settings" })
   },
 
   onBackPress() {

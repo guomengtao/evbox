@@ -40,6 +40,37 @@
       "cancel": "取消",
       "welcome": "歡迎頁",
       "language": "語言"
+    },
+    "home": {
+      "brand": "Ev工具箱",
+      "empty": "去管理首頁新增",
+      "tools": "全部工具",
+      "manage": "管理首頁",
+      "settings": "設定",
+      "scroll": "下滑查看",
+      "date": "{m}月{d}日",
+      "names": {
+        "countdown": "倒數日",
+        "decide": "抉擇",
+        "decide-food": "吃什麼",
+        "decide-combo": "搭配抽",
+        "lunar": "農曆",
+        "quote": "一言",
+        "calculator": "計算機",
+        "qrcode": "二維碼",
+        "vibrate": "震動",
+        "answer": "答案之書"
+      },
+      "sum": {
+        "decide": "隨機抽籤",
+        "decide-food": "抽一道菜",
+        "decide-combo": "配一頓飯",
+        "calculator": "四則與換算",
+        "qrcode": "生成與分享",
+        "vibrate": "震動試試",
+        "quote": "每日一句",
+        "answer": "想問就問"
+      }
     }
   }
 }

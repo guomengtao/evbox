@@ -40,6 +40,37 @@
       "cancel": "キャンセル",
       "welcome": "ようこそ",
       "language": "言語"
+    },
+    "home": {
+      "brand": "Ev工具箱",
+      "empty": "ホーム設定で追加",
+      "tools": "全ツール",
+      "manage": "ホーム設定",
+      "settings": "設定",
+      "scroll": "スクロール",
+      "date": "{m}月{d}日",
+      "names": {
+        "countdown": "残り日数",
+        "decide": "くじ引き",
+        "decide-food": "何食べる",
+        "decide-combo": "組み合わせ",
+        "lunar": "旧暦",
+        "quote": "一言",
+        "calculator": "電卓",
+        "qrcode": "QRコード",
+        "vibrate": "振動",
+        "answer": "答えの書"
+      },
+      "sum": {
+        "decide": "くじを引く",
+        "decide-food": "料理を選ぶ",
+        "decide-combo": "献立を決める",
+        "calculator": "計算と換算",
+        "qrcode": "作成と共有",
+        "vibrate": "振動テスト",
+        "quote": "今日の一言",
+        "answer": "聞けば分かる"
+      }
     }
   }
 }
