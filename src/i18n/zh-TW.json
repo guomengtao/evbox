@@ -140,6 +140,41 @@
       "unitFuture": "天後",
       "unitPast": "天前",
       "overdue": "已過"
+    },
+    "cdEdit": {
+      "nameL": "名稱",
+      "unset": "未設定",
+      "mode": "模式",
+      "date": "日期",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "leapMonth": "閏月",
+      "leapYes": "閏",
+      "leapNo": "不閏",
+      "repeatL": "重複",
+      "homeShow": "首頁顯示",
+      "pinHome": "釘到首頁",
+      "on": "開",
+      "off": "關",
+      "save": "儲存",
+      "del": "刪除",
+      "delConfirm": "確認刪除",
+      "addTitle": "新增",
+      "editTitle": "編輯",
+      "modeDown": "倒數",
+      "modeUp": "正計時",
+      "solar": "國曆",
+      "lunar": "農曆",
+      "unnamed": "未命名",
+      "nameInputTitle": "倒數日名稱",
+      "nameInputPh": "輸入名稱",
+      "repeat": {
+        "none": "不重複",
+        "weekly": "每週",
+        "monthly": "每月",
+        "yearly": "每年"
+      }
     }
   }
 }

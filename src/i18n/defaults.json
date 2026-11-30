@@ -140,6 +140,41 @@
       "unitFuture": "天后",
       "unitPast": "天前",
       "overdue": "已过"
+    },
+    "cdEdit": {
+      "nameL": "名称",
+      "unset": "未设置",
+      "mode": "模式",
+      "date": "日期",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "leapMonth": "闰月",
+      "leapYes": "闰",
+      "leapNo": "不闰",
+      "repeatL": "重复",
+      "homeShow": "首页显示",
+      "pinHome": "钉到首页",
+      "on": "开",
+      "off": "关",
+      "save": "保存",
+      "del": "删除",
+      "delConfirm": "确认删除",
+      "addTitle": "添加",
+      "editTitle": "编辑",
+      "modeDown": "倒数",
+      "modeUp": "正计时",
+      "solar": "公历",
+      "lunar": "农历",
+      "unnamed": "未命名",
+      "nameInputTitle": "倒数日名称",
+      "nameInputPh": "输入名称",
+      "repeat": {
+        "none": "不重复",
+        "weekly": "每周",
+        "monthly": "每月",
+        "yearly": "每年"
+      }
     }
   }
 }

@@ -409,6 +409,52 @@ for (const _loc in COUNTDOWN_LOCALE) {
   if (DICT[_loc]) DICT[_loc].countdown = COUNTDOWN_LOCALE[_loc]
 }
 
+/* 倒数日编辑页词表。英文按标签位（24px 小字，可用宽约 72px）取短词：
+   年/月/日 用单字母 Y/M/D，首页显示/钉到首页用 Show/Pin，确认删除用 Confirm。
+   repeat 子对象是重复档的显示名，四档与数据层 repeatKeys 一一对应。 */
+const CD_EDIT_LOCALE = {
+  'zh-CN': {
+    nameL: '名称', unset: '未设置', mode: '模式', date: '日期', year: '年', month: '月', day: '日',
+    leapMonth: '闰月', leapYes: '闰', leapNo: '不闰', repeatL: '重复',
+    homeShow: '首页显示', pinHome: '钉到首页', on: '开', off: '关',
+    save: '保存', del: '删除', delConfirm: '确认删除', addTitle: '添加', editTitle: '编辑',
+    modeDown: '倒数', modeUp: '正计时', solar: '公历', lunar: '农历', unnamed: '未命名',
+    nameInputTitle: '倒数日名称', nameInputPh: '输入名称',
+    repeat: { none: '不重复', weekly: '每周', monthly: '每月', yearly: '每年' }
+  },
+  'zh-TW': {
+    nameL: '名稱', unset: '未設定', mode: '模式', date: '日期', year: '年', month: '月', day: '日',
+    leapMonth: '閏月', leapYes: '閏', leapNo: '不閏', repeatL: '重複',
+    homeShow: '首頁顯示', pinHome: '釘到首頁', on: '開', off: '關',
+    save: '儲存', del: '刪除', delConfirm: '確認刪除', addTitle: '新增', editTitle: '編輯',
+    modeDown: '倒數', modeUp: '正計時', solar: '國曆', lunar: '農曆', unnamed: '未命名',
+    nameInputTitle: '倒數日名稱', nameInputPh: '輸入名稱',
+    repeat: { none: '不重複', weekly: '每週', monthly: '每月', yearly: '每年' }
+  },
+  en: {
+    nameL: 'Name', unset: 'Not set', mode: 'Mode', date: 'Date', year: 'Y', month: 'M', day: 'D',
+    leapMonth: 'Leap', leapYes: 'Leap', leapNo: 'No', repeatL: 'Repeat',
+    homeShow: 'Show', pinHome: 'Pin', on: 'On', off: 'Off',
+    save: 'Save', del: 'Delete', delConfirm: 'Confirm', addTitle: 'Add', editTitle: 'Edit',
+    modeDown: 'Count', modeUp: 'Up', solar: 'Solar', lunar: 'Lunar', unnamed: 'Untitled',
+    nameInputTitle: 'Countdown name', nameInputPh: 'Enter name',
+    repeat: { none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }
+  },
+  'ja-JP': {
+    nameL: '名前', unset: '未設定', mode: 'モード', date: '日付', year: '年', month: '月', day: '日',
+    leapMonth: '閏月', leapYes: '閏', leapNo: 'なし', repeatL: '繰り返し',
+    homeShow: '表示', pinHome: 'ピン', on: '開', off: '閉',
+    save: '保存', del: '削除', delConfirm: '確認', addTitle: '追加', editTitle: '編集',
+    modeDown: '残り', modeUp: '経過', solar: '新暦', lunar: '旧暦', unnamed: '無題',
+    nameInputTitle: '名前', nameInputPh: '入力',
+    repeat: { none: 'なし', weekly: '毎週', monthly: '毎月', yearly: '毎年' }
+  }
+}
+
+for (const _loc in CD_EDIT_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].cdEdit = CD_EDIT_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

@@ -140,6 +140,41 @@
       "unitFuture": "日後",
       "unitPast": "日前",
       "overdue": "経過"
+    },
+    "cdEdit": {
+      "nameL": "名前",
+      "unset": "未設定",
+      "mode": "モード",
+      "date": "日付",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "leapMonth": "閏月",
+      "leapYes": "閏",
+      "leapNo": "なし",
+      "repeatL": "繰り返し",
+      "homeShow": "表示",
+      "pinHome": "ピン",
+      "on": "開",
+      "off": "閉",
+      "save": "保存",
+      "del": "削除",
+      "delConfirm": "確認",
+      "addTitle": "追加",
+      "editTitle": "編集",
+      "modeDown": "残り",
+      "modeUp": "経過",
+      "solar": "新暦",
+      "lunar": "旧暦",
+      "unnamed": "無題",
+      "nameInputTitle": "名前",
+      "nameInputPh": "入力",
+      "repeat": {
+        "none": "なし",
+        "weekly": "毎週",
+        "monthly": "毎月",
+        "yearly": "毎年"
+      }
     }
   }
 }

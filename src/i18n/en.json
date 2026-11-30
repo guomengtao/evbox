@@ -140,6 +140,41 @@
       "unitFuture": "D left",
       "unitPast": "D ago",
       "overdue": "Past"
+    },
+    "cdEdit": {
+      "nameL": "Name",
+      "unset": "Not set",
+      "mode": "Mode",
+      "date": "Date",
+      "year": "Y",
+      "month": "M",
+      "day": "D",
+      "leapMonth": "Leap",
+      "leapYes": "Leap",
+      "leapNo": "No",
+      "repeatL": "Repeat",
+      "homeShow": "Show",
+      "pinHome": "Pin",
+      "on": "On",
+      "off": "Off",
+      "save": "Save",
+      "del": "Delete",
+      "delConfirm": "Confirm",
+      "addTitle": "Add",
+      "editTitle": "Edit",
+      "modeDown": "Count",
+      "modeUp": "Up",
+      "solar": "Solar",
+      "lunar": "Lunar",
+      "unnamed": "Untitled",
+      "nameInputTitle": "Countdown name",
+      "nameInputPh": "Enter name",
+      "repeat": {
+        "none": "Never",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "yearly": "Yearly"
+      }
     }
   }
 }

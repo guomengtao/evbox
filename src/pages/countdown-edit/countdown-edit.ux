@@ -21,26 +21,26 @@
 
     <!-- 名称 -->
     <div class="row-tap" onclick="editName" style="background-color: {{ theme.card }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">名称</text>
-      <text class="row-value" style="color: {{ nameText ? theme.text : theme.textMuted }}">{{ nameText || '未设置' }}</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.nameL }}</text>
+      <text class="row-value" style="color: {{ nameText ? theme.text : theme.textMuted }}">{{ nameText || t.unset }}</text>
     </div>
 
     <!-- 模式：倒数 / 正计时（点一下切换，值在右侧） -->
     <div class="row-tap" onclick="toggleMode" style="background-color: {{ theme.card }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">模式</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.mode }}</text>
       <text class="row-value" style="color: {{ theme.accent }}">{{ modeText }}</text>
     </div>
 
     <!-- 日期：公历 / 农历 -->
     <div class="row-tap" onclick="toggleCalendar" style="background-color: {{ theme.card }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">日期</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.date }}</text>
       <text class="row-value" style="color: {{ theme.accent }}">{{ calendarText }}</text>
     </div>
 
     <div class="picker-head">
-      <text class="picker-unit pk-year" style="color: {{ theme.textMuted }}">年</text>
-      <text class="picker-unit pk-mid" style="color: {{ theme.textMuted }}">月</text>
-      <text class="picker-unit pk-mid" style="color: {{ theme.textMuted }}">日</text>
+      <text class="picker-unit pk-year" style="color: {{ theme.textMuted }}">{{ t.year }}</text>
+      <text class="picker-unit pk-mid" style="color: {{ theme.textMuted }}">{{ t.month }}</text>
+      <text class="picker-unit pk-mid" style="color: {{ theme.textMuted }}">{{ t.day }}</text>
     </div>
     <div class="picker-row" style="background-color: {{ theme.card }}">
       <picker class="date-picker pk-year" type="text" range="{{ yearStrs }}" selected="{{ yIdx }}" onchange="onYearChange"></picker>
@@ -50,8 +50,8 @@
 
     <!-- 闰月开关：只在该农历年确有闰月、且闰的正是所选的这个月时出现 -->
     <div class="row-tap leap-row" onclick="toggleLeap" style="background-color: {{ theme.card }}; display: {{ showLeap ? 'flex' : 'none' }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">闰月</text>
-      <text class="row-value" style="color: {{ isLeap ? theme.accent : theme.textMuted }}">{{ isLeap ? '闰' : '不闰' }}</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.leapMonth }}</text>
+      <text class="row-value" style="color: {{ isLeap ? theme.accent : theme.textMuted }}">{{ isLeap ? t.leapYes : t.leapNo }}</text>
     </div>
 
     <!-- 预览：这一条到底显示成什么（数字 30px 是主角，方向由单位承担） -->
@@ -63,8 +63,8 @@
 
     <!-- 重复：点一下轮换 不重复 → 每周 → 每月 → 每年 -->
     <div class="row-tap" onclick="cycleRepeat" style="background-color: {{ theme.card }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">重复</text>
-      <text class="row-value" style="color: {{ repeatText === '不重复' ? theme.text : theme.accent }}">{{ repeatText }}</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.repeatL }}</text>
+      <text class="row-value" style="color: {{ repeat === 'none' ? theme.text : theme.accent }}">{{ repeatText }}</text>
     </div>
 
     <!-- 颜色：6 个固定色，选中态用格子淡底表达（Vela 的 border 分属性不可靠） -->
@@ -76,12 +76,12 @@
 
     <!-- 首页显示 + 钉首页：编辑态才出现（新条目默认上首页、默认不钉） -->
     <div class="row-tap" onclick="toggleEnabled" style="background-color: {{ theme.card }}; display: {{ editId ? 'flex' : 'none' }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">首页显示</text>
-      <text class="row-value" style="color: {{ enabled ? theme.accent : theme.textMuted }}">{{ enabled ? '开' : '关' }}</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.homeShow }}</text>
+      <text class="row-value" style="color: {{ enabled ? theme.accent : theme.textMuted }}">{{ enabled ? t.on : t.off }}</text>
     </div>
     <div class="row-tap" onclick="togglePin" style="background-color: {{ theme.card }}; display: {{ editId ? 'flex' : 'none' }}">
-      <text class="row-label" style="color: {{ theme.textSecondary }}">钉到首页</text>
-      <text class="row-value" style="color: {{ pinned ? theme.accent : theme.textMuted }}">{{ pinned ? '开' : '关' }}</text>
+      <text class="row-label" style="color: {{ theme.textSecondary }}">{{ t.pinHome }}</text>
+      <text class="row-value" style="color: {{ pinned ? theme.accent : theme.textMuted }}">{{ pinned ? t.on : t.off }}</text>
     </div>
 
     <div class="bottom-pad"></div>
@@ -89,10 +89,10 @@
     <!-- 固定底栏：不随滚动。Vela 控制台没有滑动通道，放在滚动区末尾等于永远点不到 -->
     <div class="action-row">
       <div class="save-btn" onclick="doSave" style="background-color: {{ canSave ? theme.accent : theme.cardLight }}">
-        <text class="save-t" style="color: {{ canSave ? theme.bg : theme.textMuted }}">保存</text>
+        <text class="save-t" style="color: {{ canSave ? theme.bg : theme.textMuted }}">{{ t.save }}</text>
       </div>
       <div class="del-btn" onclick="doDelete" style="background-color: {{ delConfirm ? theme.deleteText : theme.cardLight }}; display: {{ editId ? 'flex' : 'none' }}">
-        <text class="save-t" style="color: {{ delConfirm ? theme.bg : theme.deleteText }}">{{ delConfirm ? '确认删除' : '删除' }}</text>
+        <text class="save-t" style="color: {{ delConfirm ? theme.bg : theme.deleteText }}">{{ delConfirm ? t.delConfirm : t.del }}</text>
       </div>
     </div>
   </div>
@@ -104,6 +104,17 @@ var storage = require("@system.storage")
 const store = require("../../data/store.js")
 const countdown = require("../../data/countdown.js")
 const lunar = require("../../lib/lunar.js")
+const I18N = require("../../common/i18n.js")
+
+// 当前语言词表（首帧用简中占位，避免模板取到空串）
+var L10N = I18N.getT("zh-CN").cdEdit
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).cdEdit
+    page.t = L10N
+    page.syncTexts()
+  })
+}
 
 var EDIT_ID_KEY = "cd_edit_id"
 var NAME_KEY = "cd_edit_name"
@@ -138,7 +149,8 @@ export default {
       borderLight: '#2a2a5a',
       deleteText: '#e08080'
     },
-    pageTitle: "添加",
+    pageTitle: L10N.addTitle,
+    t: L10N,
     editId: "",
     title: "",
     nameText: "",
@@ -171,12 +183,13 @@ export default {
     delTimer: null,
     colorList: [],
     repeatKeys: ["none", "weekly", "monthly", "yearly"],
-    repeatText: "不重复",
-    modeText: "倒数",
-    calendarText: "公历"
+    repeatText: L10N.repeat.none,
+    modeText: L10N.modeDown,
+    calendarText: L10N.solar
   },
 
   onInit() {
+    applyLang(this)
     this.applyTheme()
     this.loadTarget()
   },
@@ -184,6 +197,7 @@ export default {
   onShow() {
     // 从中文输入页回来：读回填名称
     var self = this
+    applyLang(self)
     storage.get({
       key: NAME_KEY,
       success: function(v) {
@@ -249,7 +263,7 @@ export default {
   initNew() {
     var t = new Date()
     this.editId = ""
-    this.pageTitle = "添加"
+    this.pageTitle = L10N.addTitle
     this.title = ""
     this.nameText = ""
     this.mode = "down"
@@ -271,7 +285,7 @@ export default {
 
   fillFrom(item) {
     this.editId = String(item.id)
-    this.pageTitle = "编辑"
+    this.pageTitle = L10N.editTitle
     this.title = item.title
     this.nameText = item.title
     this.mode = item.mode === "up" ? "up" : "down"
@@ -342,7 +356,7 @@ export default {
       strs.push(String(m))
       if (leap === m) {
         keys.push({ month: m, isLeap: true })
-        strs.push("闰" + m)
+        strs.push(L10N.leapYes + m)
       }
     }
     this.monthKeys = keys
@@ -447,8 +461,8 @@ export default {
   },
 
   editName() {
-    storage.set({ key: "chinese_input_title", value: "倒数日名称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "输入名称", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: L10N.nameInputTitle, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.nameInputPh, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.title, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "12", success: function() {} })
     storage.set({
@@ -464,9 +478,9 @@ export default {
   },
 
   syncTexts() {
-    this.modeText = this.mode === "up" ? "正计时" : "倒数"
-    this.calendarText = this.calendar === "lunar" ? "农历" : "公历"
-    this.repeatText = countdown.REPEAT_LABELS[this.repeat] || "不重复"
+    this.modeText = this.mode === "up" ? L10N.modeUp : L10N.modeDown
+    this.calendarText = this.calendar === "lunar" ? L10N.lunar : L10N.solar
+    this.repeatText = L10N.repeat[this.repeat] || L10N.repeat.none
   },
 
   // ---------------------------------------------------------------- 预览与保存
@@ -474,7 +488,7 @@ export default {
   buildDraft() {
     return countdown.createItem({
       id: this.editId || "",
-      title: this.title || "未命名",
+      title: this.title || L10N.unnamed,
       calendar: this.calendar,
       year: this.year,
       month: this.month,
@@ -499,7 +513,7 @@ export default {
       this.canSave = false
       return
     }
-    var d = countdown.decorateItem(draft)
+    var d = countdown.decorateItem(draft, undefined, L10N)
     this.previewNum = d.numText
     this.previewUnit = d.unitText
     this.previewColor = countdown.adaptColor(d.color, this.isLight)
