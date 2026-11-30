@@ -264,6 +264,10 @@ export default {
 
   onShow() {
     var self = this
+    /* 语言偏好只能信落盘值：Vela 各页按目录打包，模块缓存不保证跨页共享，
+       只读 I18N.getPref() 会让首页恒回落 auto（设置页切了也不变）。
+       取到后立刻重算一次视图，不等下面 350/900ms 的两次兜底。 */
+    I18N.readPref(function() { self.mergeSlots() })
     self.applyTheme(true)
     self.loadHomepageSettings()
     self.dateText = dateShort(new Date())

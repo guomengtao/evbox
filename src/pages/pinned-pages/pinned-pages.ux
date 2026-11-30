@@ -135,8 +135,10 @@ export default {
   },
 
   onShow() {
+    var self = this
     this.applyTheme()
-    this.loadData()
+    // 语言从落盘取（跨页模块缓存不可靠），取到后再装载数据，保证动作字是新语言
+    I18N.readPref(function() { self.loadData() })
   },
 
   applyTheme() {

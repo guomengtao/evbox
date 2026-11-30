@@ -435,6 +435,30 @@ let MEM_PREF = null
 function setPref(pref) { MEM_PREF = pref }
 function getPref() { return MEM_PREF }
 
+/* 读落盘的语言偏好，并顺手刷新模块缓存。
+   为什么不只靠 getPref()：Vela 各页面按目录分别打包，模块实例在页面之间
+   不保证共享（实测首页切语言后返回仍显示旧语言）。落盘的 evbox_locale 是唯一
+   可靠的跨页通道，所以每次进页面都从 storage 取一次，别信内存。
+   norm 会把一切非 auto 值归一，识别不了的一律回落 auto（跟随系统）。 */
+function readPref(cb) {
+  const done = function (raw) {
+    const s = String(raw || 'auto')
+    const clean = s === 'auto' ? 'auto' : (norm(s) || 'auto')
+    MEM_PREF = clean
+    if (typeof cb === 'function') cb(clean)
+  }
+  try {
+    const storage = require('@system.storage')
+    storage.get({
+      key: 'evbox_locale',
+      success: function (v) { done(v) },
+      fail: function () { done('auto') }
+    })
+  } catch (e) {
+    done(MEM_PREF || 'auto')
+  }
+}
+
 /* 语言偏好循环顺序：Auto → 简体 → 繁體 → English → 日本語 → Auto */
 const LOCALES = ['auto', 'zh-CN', 'zh-TW', 'en', 'ja-JP']
 
@@ -447,5 +471,6 @@ module.exports = {
   resolveLang: resolveLang,
   forPref: forPref,
   setPref: setPref,
-  getPref: getPref
+  getPref: getPref,
+  readPref: readPref
 }

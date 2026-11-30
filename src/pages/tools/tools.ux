@@ -179,6 +179,8 @@ export default {
   loadSummaries() {
     var self = this
     self.tools = self.buildRows(null)
+    // 语言从落盘取（跨页模块缓存不可靠），取到后重算一次组名与工具名
+    I18N.readPref(function() { self.tools = self.buildRows(null) })
     try {
       toolSummaries.getAll(function(map) {
         self.tools = self.buildRows(map)
