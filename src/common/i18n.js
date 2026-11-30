@@ -276,6 +276,81 @@ for (const _loc in HOME_LOCALE) {
   if (DICT[_loc]) DICT[_loc].home = HOME_LOCALE[_loc]
 }
 
+/* 全部工具页（tools）词条。names / sum 与 home.names / home.sum 同源同词，
+   改词时两处要一起改（首页卡片与工具页行必须同一叫法，否则同一工具两个名）。
+   版式约束（ev-six）：tool-name 24px、卡内可用约 160px → 中文 ≤2 字、英文 ≤11 字符、
+   日文 ≤5 全角字；grp-text 为次要小字，可略长。sum 走 text-fit 6P 预算，超预算整段丢弃。 */
+const TOOLS_LOCALE = {
+  'zh-CN': {
+    title: '工具',
+    grp: { pick: '抽选', time: '时间', util: '实用', debug: '诊断' },
+    names: {
+      decide: '抉择', 'decide-food': '吃什么', 'decide-combo': '搭配抽', 'pin-decide': '钉抉择',
+      countdown: '倒数日', lunar: '农历', calculator: '计算器', quote: '一言',
+      answer: '答案', qrcode: '二维码', vibrate: '震动',
+      'device-info': '设备信息', 'device-id': '设备ID', 'black-screen': '黑屏检测'
+    },
+    sum: {
+      decide: '随机抽签', 'decide-food': '抽一道菜', 'decide-combo': '配一顿饭',
+      'pin-decide': '首页加两个', countdown: '纪念日倒数', lunar: '宜忌与节气',
+      calculator: '四则与换算', quote: '每日一句', answer: '想问就问',
+      qrcode: '生成与分享', vibrate: '震动试试'
+    }
+  },
+  'zh-TW': {
+    title: '工具',
+    grp: { pick: '抽選', time: '時間', util: '實用', debug: '診斷' },
+    names: {
+      decide: '抉擇', 'decide-food': '吃什麼', 'decide-combo': '搭配抽', 'pin-decide': '釘抉擇',
+      countdown: '倒數日', lunar: '農曆', calculator: '計算機', quote: '一言',
+      answer: '答案', qrcode: '二維碼', vibrate: '震動',
+      'device-info': '設備資訊', 'device-id': '設備ID', 'black-screen': '黑屏檢測'
+    },
+    sum: {
+      decide: '隨機抽籤', 'decide-food': '抽一道菜', 'decide-combo': '配一頓飯',
+      'pin-decide': '首頁加兩個', countdown: '紀念日倒數', lunar: '宜忌與節氣',
+      calculator: '四則與換算', quote: '每日一句', answer: '想問就問',
+      qrcode: '生成與分享', vibrate: '震動試試'
+    }
+  },
+  en: {
+    title: 'Tools',
+    grp: { pick: 'Pick', time: 'Time', util: 'Utility', debug: 'Diagnose' },
+    names: {
+      decide: 'Decide', 'decide-food': 'Eat what?', 'decide-combo': 'Combo', 'pin-decide': 'Pin decide',
+      countdown: 'Countdown', lunar: 'Lunar', calculator: 'Calculator', quote: 'Quote',
+      answer: 'Answers', qrcode: 'QR code', vibrate: 'Vibrate',
+      'device-info': 'Device info', 'device-id': 'Device ID', 'black-screen': 'Screen test'
+    },
+    sum: {
+      decide: 'Random pick', 'decide-food': 'Pick a dish', 'decide-combo': 'Make a meal',
+      'pin-decide': 'Add two to home', countdown: 'Event countdown', lunar: 'Almanac & terms',
+      calculator: 'Math & units', quote: 'Daily line', answer: 'Just ask',
+      qrcode: 'Generate & share', vibrate: 'Try a buzz'
+    }
+  },
+  'ja-JP': {
+    title: 'ツール',
+    grp: { pick: '抽選', time: '時間', util: '実用', debug: '診断' },
+    names: {
+      decide: 'くじ引き', 'decide-food': '何食べる', 'decide-combo': '組み合わせ', 'pin-decide': 'ホーム追加',
+      countdown: '残り日数', lunar: '旧暦', calculator: '電卓', quote: '一言',
+      answer: '答えの書', qrcode: 'QRコード', vibrate: '振動',
+      'device-info': '端末情報', 'device-id': '端末ID', 'black-screen': '画面テスト'
+    },
+    sum: {
+      decide: 'くじを引く', 'decide-food': '料理を選ぶ', 'decide-combo': '献立を決める',
+      'pin-decide': 'ホームに2つ', countdown: '記念日まで', lunar: '暦と節気',
+      calculator: '計算と換算', quote: '今日の一言', answer: '聞けば分かる',
+      qrcode: '作成と共有', vibrate: '振動テスト'
+    }
+  }
+}
+
+for (const _loc in TOOLS_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].tools = TOOLS_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']
