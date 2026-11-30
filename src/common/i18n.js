@@ -381,6 +381,32 @@ for (const _loc in MANAGE_LOCALE) {
   if (DICT[_loc]) DICT[_loc].manage = MANAGE_LOCALE[_loc]
 }
 
+/* 引导页（welcome）词条。appName 与首页 home.brand 同词（Ev 工具箱 / Ev Toolbox），
+   subtitle 是首启那一屏的副标题；exitHint 只在运行时无退出接口时的 toast 里出现。 */
+const WELCOME_LOCALE = {
+  'zh-CN': { appName: 'Ev工具箱', subtitle: '随身工具箱', enter: '进入首页', settings: '设置', exit: '退出', exitHint: '请用系统手势退出应用' },
+  'zh-TW': { appName: 'Ev工具箱', subtitle: '隨身工具箱', enter: '進入首頁', settings: '設定', exit: '退出', exitHint: '請用系統手勢退出應用' },
+  en: { appName: 'Ev Toolbox', subtitle: 'Pocket toolkit', enter: 'Start', settings: 'Settings', exit: 'Exit', exitHint: 'Swipe up to leave the app' },
+  'ja-JP': { appName: 'Ev工具箱', subtitle: 'ポケット道具箱', enter: 'はじめる', settings: '設定', exit: '終了', exitHint: 'システム操作で終了してください' }
+}
+
+for (const _loc in WELCOME_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].welcome = WELCOME_LOCALE[_loc]
+}
+
+/* 倒数日列表（countdown-manage）词条。byTime / byName 是排序按钮的两种态，
+   按钮宽约 90px、24px 字 → 中文 ≤3 字、英文 ≤8 字符、日文 ≤3 全角字。 */
+const COUNTDOWN_LOCALE = {
+  'zh-CN': { title: '倒数', emptyTitle: '还没有倒数日', emptySub: '点下方添加一个', add: '添加', byTime: '按时间', byName: '按名称' },
+  'zh-TW': { title: '倒數', emptyTitle: '還沒有倒數日', emptySub: '點下方新增一個', add: '新增', byTime: '按時間', byName: '按名稱' },
+  en: { title: 'Countdown', emptyTitle: 'No countdowns yet', emptySub: 'Add one below', add: 'Add', byTime: 'By date', byName: 'By name' },
+  'ja-JP': { title: '残り日数', emptyTitle: 'まだありません', emptySub: '下から追加', add: '追加', byTime: '日付順', byName: '名前順' }
+}
+
+for (const _loc in COUNTDOWN_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].countdown = COUNTDOWN_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

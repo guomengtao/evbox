@@ -120,6 +120,22 @@
       "other": "Other",
       "remove": "Remove",
       "cancel": "Cancel"
+    },
+    "welcome": {
+      "appName": "Ev Toolbox",
+      "subtitle": "Pocket toolkit",
+      "enter": "Start",
+      "settings": "Settings",
+      "exit": "Exit",
+      "exitHint": "Swipe up to leave the app"
+    },
+    "countdown": {
+      "title": "Countdown",
+      "emptyTitle": "No countdowns yet",
+      "emptySub": "Add one below",
+      "add": "Add",
+      "byTime": "By date",
+      "byName": "By name"
     }
   }
 }

@@ -120,6 +120,22 @@
       "other": "その他",
       "remove": "外す",
       "cancel": "取消"
+    },
+    "welcome": {
+      "appName": "Ev工具箱",
+      "subtitle": "ポケット道具箱",
+      "enter": "はじめる",
+      "settings": "設定",
+      "exit": "終了",
+      "exitHint": "システム操作で終了してください"
+    },
+    "countdown": {
+      "title": "残り日数",
+      "emptyTitle": "まだありません",
+      "emptySub": "下から追加",
+      "add": "追加",
+      "byTime": "日付順",
+      "byName": "名前順"
     }
   }
 }

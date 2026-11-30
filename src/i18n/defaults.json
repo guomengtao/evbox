@@ -120,6 +120,22 @@
       "other": "其他",
       "remove": "移除",
       "cancel": "取消"
+    },
+    "welcome": {
+      "appName": "Ev工具箱",
+      "subtitle": "随身工具箱",
+      "enter": "进入首页",
+      "settings": "设置",
+      "exit": "退出",
+      "exitHint": "请用系统手势退出应用"
+    },
+    "countdown": {
+      "title": "倒数",
+      "emptyTitle": "还没有倒数日",
+      "emptySub": "点下方添加一个",
+      "add": "添加",
+      "byTime": "按时间",
+      "byName": "按名称"
     }
   }
 }

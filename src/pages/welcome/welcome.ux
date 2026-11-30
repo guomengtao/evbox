@@ -1,21 +1,30 @@
 <template>
   <div class="home-page" style="background-color: {{ theme.bg }}">
     <div class="logo-area">
-      <text class="app-name" style="color: {{ theme.accent }}">Ev工具箱</text>
-      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">随身工具箱</text>
+      <text class="app-name" style="color: {{ theme.accent }}">{{ t.appName }}</text>
+      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">{{ t.subtitle }}</text>
     </div>
 
     <div class="action-area">
-      <input class="enter-btn" type="button" value="进入首页" onclick="enterHome" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-      <input class="settings-btn" type="button" value="设置" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }}" />
+      <input class="enter-btn" type="button" value="{{ t.enter }}" onclick="enterHome" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
+      <input class="settings-btn" type="button" value="{{ t.settings }}" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }}" />
       <!-- 显式退出入口：作为返回键在某些运行时不生效时的最后兜底 -->
-      <input class="exit-btn" type="button" value="退出" onclick="exitApp" style="background-color: {{ theme.cardLight }}; color: {{ theme.textSecondary }}" />
+      <input class="exit-btn" type="button" value="{{ t.exit }}" onclick="exitApp" style="background-color: {{ theme.cardLight }}; color: {{ theme.textSecondary }}" />
     </div>
   </div>
 </template>
 
 <script>
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+/* 引导页也要跟随语言：用户在设置里切过语言后重进 App，这一屏仍是首屏，
+   读落盘偏好而不只是内存缓存（跨页模块实例不保证共享，与首页同一教训）。 */
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    page.t = I18N.forPref(pref).welcome
+  })
+}
 
 // 首屏预热：把首页要用的存储读取提前到欢迎页完成。
 // 用户点击"进入首页"时，这些数据已在内存缓存中，避免进入时串行读盘造成卡顿。
@@ -31,6 +40,8 @@ function warmUp() {
 
 export default {
   private: {
+    // 首帧占位：模板在 onInit 之前求值，先用简中词表顶上，applyLang 异步覆盖
+    t: I18N.getT("zh-CN").welcome,
     theme: {
       bg: '#1a1a2e',
       card: '#16213e',
@@ -45,6 +56,7 @@ export default {
 
   onInit() {
     var self = this
+    applyLang(self)
     store.getTheme(function(t) {
       self.theme = t
     })
@@ -80,7 +92,7 @@ export default {
     if (!ok) {
       // 运行时不提供任何退出入口时，明确告知用户改用系统手势，避免"点了没反应"
       var prompt = require("@system.prompt")
-      prompt.showToast({ message: "请用系统手势退出应用" })
+      prompt.showToast({ message: this.t.exitHint })
     }
   },
 
