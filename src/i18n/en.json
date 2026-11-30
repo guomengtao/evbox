@@ -71,6 +71,44 @@
         "quote": "Daily line",
         "answer": "Just ask"
       }
+    },
+    "tools": {
+      "title": "Tools",
+      "grp": {
+        "pick": "Pick",
+        "time": "Time",
+        "util": "Utility",
+        "debug": "Diagnose"
+      },
+      "names": {
+        "decide": "Decide",
+        "decide-food": "Eat what?",
+        "decide-combo": "Combo",
+        "pin-decide": "Pin decide",
+        "countdown": "Countdown",
+        "lunar": "Lunar",
+        "calculator": "Calculator",
+        "quote": "Quote",
+        "answer": "Answers",
+        "qrcode": "QR code",
+        "vibrate": "Vibrate",
+        "device-info": "Device info",
+        "device-id": "Device ID",
+        "black-screen": "Screen test"
+      },
+      "sum": {
+        "decide": "Random pick",
+        "decide-food": "Pick a dish",
+        "decide-combo": "Make a meal",
+        "pin-decide": "Add two to home",
+        "countdown": "Event countdown",
+        "lunar": "Almanac & terms",
+        "calculator": "Math & units",
+        "quote": "Daily line",
+        "answer": "Just ask",
+        "qrcode": "Generate & share",
+        "vibrate": "Try a buzz"
+      }
     }
   }
 }

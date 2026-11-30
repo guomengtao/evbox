@@ -4,7 +4,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">工具</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -24,18 +24,18 @@
       <!-- 诊断单独一段：靠组标题与间距分组，不写「调试」「API测试」这类文字徽标，不画分隔线 -->
       <div class="tool-list debug-list">
         <div class="grp-head" style="height: 32px; margin-bottom: 4px">
-          <text class="grp-text" style="color: {{ theme.textSecondary }}">诊断</text>
+          <text class="grp-text" style="color: {{ theme.textSecondary }}">{{ t.grp.debug }}</text>
         </div>
         <div class="tool-row debug-row" onclick="openDeviceInfo" style="background-color: {{ theme.cardLight }}">
-          <text class="tool-name" style="color: {{ theme.text }}">设备信息</text>
+          <text class="tool-name" style="color: {{ theme.text }}">{{ nInfo }}</text>
           <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
         <div class="tool-row debug-row" onclick="openDeviceIdDiagnosis" style="background-color: {{ theme.cardLight }}">
-          <text class="tool-name" style="color: {{ theme.text }}">设备ID诊断</text>
+          <text class="tool-name" style="color: {{ theme.text }}">{{ nDevId }}</text>
           <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
         <div class="tool-row debug-row" onclick="openBlackScreenCheck" style="background-color: {{ theme.cardLight }}">
-          <text class="tool-name" style="color: {{ theme.text }}">黑屏检测</text>
+          <text class="tool-name" style="color: {{ theme.text }}">{{ nScreen }}</text>
           <text class="tool-chevron" style="color: {{ theme.textMuted }}">›</text>
         </div>
       </div>
@@ -48,44 +48,49 @@ import router from "@system.router"
 const store = require("../../data/store.js")
 var toolSummaries = require("../index/modules/tool-summaries.js")
 var textFit = require("../../common/text-fit.js")
+var I18N = require("../../common/i18n.js")
 
-// 工具全集：名称 ≤2 字（返回键 + 标题共存时 30px 只容得下 2 字，超出会被裁）
-// 2026-11-16 分组重构：原先是 11 项长度相同、无分组的平铺长列表，Tom 反馈
-// “上下布局一用就乱套”——最常用的抉择 4 个入口被排到第 8–11 位，进页面看不见。
-// 改为「抽选 → 时间 → 实用」三组，抽选置首；每组前插一条 {grp} 标记行，
-// 模板用 height/display 过滤（本文件原有的 display 三元写法，已验证可用）。
-var TOOLS = [
-  { grp: "抽选" },
-  { id: "decide", name: "抉择", uri: "/pages/decide" },
-  { id: "decide-food", name: "吃什么", uri: "/pages/decide?deck=food" },
-  { id: "decide-combo", name: "搭配抽", uri: "/pages/decide?mode=combo" },
-  { id: "pin-decide", name: "钉抉择", uri: "pin:decide" },
-  { grp: "时间" },
-  { id: "countdown", name: "倒数日", uri: "/pages/countdown-manage" },
-  { id: "lunar", name: "农历", uri: "/pages/lunar-calendar" },
-  { grp: "实用" },
-  { id: "calculator", name: "计算器", uri: "/pages/calculator" },
-  { id: "quote", name: "一言", uri: "/pages/daily-quote" },
-  { id: "answer", name: "答案", uri: "/pages/answer-book" },
-  { id: "qrcode", name: "二维码", uri: "/pages/qrcode-generator" },
-  { id: "vibrate", name: "震动", uri: "/pages/vibration-lab" }
-]
-
-// 静态定位兜底：实时摘要取不到（系统接口未就绪、无数据）时用它，
-// 保证每行都有完整副标题，不出现空行也不出现残句。≤6P。
-var FALLBACK = {
-  countdown: "纪念日倒数",
-  lunar: "宜忌与节气",
-  calculator: "四则与换算",
-  quote: "每日一句",
-  answer: "想问就问",
-  qrcode: "生成与分享",
-  vibrate: "震动试试",
-  decide: "随机抽签",
-  "decide-food": "抽一道菜",
-  "decide-combo": "配一顿饭",
-  "pin-decide": "首页加两个"
+/* 词表按当前语言刷新（与首页 syncLang 同款约定）。首次进页就同步取，
+   不等 storage 回调——设置页切完语言返回工具页必须立刻是新材料。 */
+var L10N = I18N.getT("zh-CN").tools
+function syncLang() {
+  L10N = I18N.forPref(I18N.getPref() || "auto").tools
+  return L10N
 }
+
+/* 一次性把模板用到的词条写进页面私有状态。诊断段是写死的三行（不走 tools 循环），
+   单独起扁平字段，避免模板里出现 di.names['device-info'] 这类下标索引。 */
+function applyLang(page) {
+  var d = syncLang()
+  page.t = d
+  page.nInfo = d.names["device-info"]
+  page.nDevId = d.names["device-id"]
+  page.nScreen = d.names["black-screen"]
+  return d
+}
+
+// 工具全集：名称走词表（中文 ≤2 字 / 英文 ≤11 字符 / 日文 ≤5 全角字，
+// 见 i18n.js TOOLS_LOCALE 注释），此处只留 id，不再存中文名。
+// 2026-11-16 分组重构：原先 11 项平铺、无分组，Tom 反馈「一用就乱套」——
+// 最常用的抉择 4 个入口被排到第 8–11 位，进页面看不见。
+// 改为「抽选 → 时间 → 实用」三组，抽选置首；每组前插一条 {grp} 标记行，
+// 模板用 display 过滤（本文件原有的三元写法，已验证可用）。
+var TOOLS = [
+  { grp: "pick" },
+  { id: "decide", uri: "/pages/decide" },
+  { id: "decide-food", uri: "/pages/decide?deck=food" },
+  { id: "decide-combo", uri: "/pages/decide?mode=combo" },
+  { id: "pin-decide", uri: "pin:decide" },
+  { grp: "time" },
+  { id: "countdown", uri: "/pages/countdown-manage" },
+  { id: "lunar", uri: "/pages/lunar-calendar" },
+  { grp: "util" },
+  { id: "calculator", uri: "/pages/calculator" },
+  { id: "quote", uri: "/pages/daily-quote" },
+  { id: "answer", uri: "/pages/answer-book" },
+  { id: "qrcode", uri: "/pages/qrcode-generator" },
+  { id: "vibrate", uri: "/pages/vibration-lab" }
+]
 
 export default {
   // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
@@ -114,7 +119,12 @@ export default {
       progressOngoing: 'rgba(126,200,227,0.2)',
       progressDone: 'rgba(74,138,154,0.25)'
     },
-    tools: TOOLS
+    tools: TOOLS,
+    // 首帧兜底：onInit 之前模板就会求值，先用简中词表占位，buildRows 里立刻被实际语言覆盖
+    t: I18N.getT("zh-CN").tools,
+    nInfo: "设备信息",
+    nDevId: "设备ID",
+    nScreen: "黑屏检测"
   },
 
   onInit() {
@@ -143,23 +153,24 @@ export default {
    * 同一套口径来自 text-fit.js（≤6P 完整语义），装不下就整段不要，绝不出现残句。
    */
   buildRows(map) {
+    applyLang(this)
     var out = []
     for (var i = 0; i < TOOLS.length; i++) {
       var t = TOOLS[i]
-      // 分组标记行：只带 grp 文案，模板把它渲染成组标题，行体隐藏
+      // 分组标记行：只带当前语言的组名，模板把它渲染成组标题，行体隐藏
       if (t.grp) {
-        out.push({ grp: t.grp, id: "", name: "", uri: "", summary: "" })
+        out.push({ grp: (L10N.grp && L10N.grp[t.grp]) || "", id: "", name: "", uri: "", summary: "" })
         continue
       }
       var live = ""
       if (map && map[t.id]) live = map[t.id]
       var summary = ""
       try {
-        summary = textFit.fitSummary(live) || textFit.fitSummary(FALLBACK[t.id] || "")
+        summary = textFit.fitSummary(live) || textFit.fitSummary((L10N.sum && L10N.sum[t.id]) || "")
       } catch (e) {
         summary = ""
       }
-      out.push({ grp: "", id: t.id, name: t.name, uri: t.uri, summary: summary })
+      out.push({ grp: "", id: t.id, name: (L10N.names && L10N.names[t.id]) || t.id, uri: t.uri, summary: summary })
     }
     return out
   },

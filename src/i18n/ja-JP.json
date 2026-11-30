@@ -71,6 +71,44 @@
         "quote": "今日の一言",
         "answer": "聞けば分かる"
       }
+    },
+    "tools": {
+      "title": "ツール",
+      "grp": {
+        "pick": "抽選",
+        "time": "時間",
+        "util": "実用",
+        "debug": "診断"
+      },
+      "names": {
+        "decide": "くじ引き",
+        "decide-food": "何食べる",
+        "decide-combo": "組み合わせ",
+        "pin-decide": "ホーム追加",
+        "countdown": "残り日数",
+        "lunar": "旧暦",
+        "calculator": "電卓",
+        "quote": "一言",
+        "answer": "答えの書",
+        "qrcode": "QRコード",
+        "vibrate": "振動",
+        "device-info": "端末情報",
+        "device-id": "端末ID",
+        "black-screen": "画面テスト"
+      },
+      "sum": {
+        "decide": "くじを引く",
+        "decide-food": "料理を選ぶ",
+        "decide-combo": "献立を決める",
+        "pin-decide": "ホームに2つ",
+        "countdown": "記念日まで",
+        "lunar": "暦と節気",
+        "calculator": "計算と換算",
+        "quote": "今日の一言",
+        "answer": "聞けば分かる",
+        "qrcode": "作成と共有",
+        "vibrate": "振動テスト"
+      }
     }
   }
 }

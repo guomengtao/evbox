@@ -71,6 +71,44 @@
         "quote": "每日一句",
         "answer": "想問就問"
       }
+    },
+    "tools": {
+      "title": "工具",
+      "grp": {
+        "pick": "抽選",
+        "time": "時間",
+        "util": "實用",
+        "debug": "診斷"
+      },
+      "names": {
+        "decide": "抉擇",
+        "decide-food": "吃什麼",
+        "decide-combo": "搭配抽",
+        "pin-decide": "釘抉擇",
+        "countdown": "倒數日",
+        "lunar": "農曆",
+        "calculator": "計算機",
+        "quote": "一言",
+        "answer": "答案",
+        "qrcode": "二維碼",
+        "vibrate": "震動",
+        "device-info": "設備資訊",
+        "device-id": "設備ID",
+        "black-screen": "黑屏檢測"
+      },
+      "sum": {
+        "decide": "隨機抽籤",
+        "decide-food": "抽一道菜",
+        "decide-combo": "配一頓飯",
+        "pin-decide": "首頁加兩個",
+        "countdown": "紀念日倒數",
+        "lunar": "宜忌與節氣",
+        "calculator": "四則與換算",
+        "quote": "每日一句",
+        "answer": "想問就問",
+        "qrcode": "生成與分享",
+        "vibrate": "震動試試"
+      }
     }
   }
 }

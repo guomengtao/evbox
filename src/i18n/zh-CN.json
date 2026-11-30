@@ -71,6 +71,44 @@
         "quote": "每日一句",
         "answer": "想问就问"
       }
+    },
+    "tools": {
+      "title": "工具",
+      "grp": {
+        "pick": "抽选",
+        "time": "时间",
+        "util": "实用",
+        "debug": "诊断"
+      },
+      "names": {
+        "decide": "抉择",
+        "decide-food": "吃什么",
+        "decide-combo": "搭配抽",
+        "pin-decide": "钉抉择",
+        "countdown": "倒数日",
+        "lunar": "农历",
+        "calculator": "计算器",
+        "quote": "一言",
+        "answer": "答案",
+        "qrcode": "二维码",
+        "vibrate": "震动",
+        "device-info": "设备信息",
+        "device-id": "设备ID",
+        "black-screen": "黑屏检测"
+      },
+      "sum": {
+        "decide": "随机抽签",
+        "decide-food": "抽一道菜",
+        "decide-combo": "配一顿饭",
+        "pin-decide": "首页加两个",
+        "countdown": "纪念日倒数",
+        "lunar": "宜忌与节气",
+        "calculator": "四则与换算",
+        "quote": "每日一句",
+        "answer": "想问就问",
+        "qrcode": "生成与分享",
+        "vibrate": "震动试试"
+      }
     }
   }
 }
