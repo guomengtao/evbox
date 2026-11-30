@@ -859,6 +859,92 @@ for (const _loc in DN_LOCALE) {
   if (DICT[_loc]) DICT[_loc].dn = DN_LOCALE[_loc]
 }
 
+/* 激活页词表。按钮与步骤标题在胶囊屏 24-28px，en 一律短词；
+   状态串（高级版/标准版）原本来自 authStore.displayStatus 的中文常量，
+   改由本页按布尔自己生成，避免外部数据源把中文漏进其它语言。 */
+const AC_LOCALE = {
+  'zh-CN': {
+    acTitle: '高级版', acValidPre: '有效期 ', acActivate: '激活软件',
+    acStepBuy: '购买', acAfdian: '爱发电', acQrBuy: '扫码购买',
+    acStepCode: '获取激活码', acGetCode: '扫码获取', acDeviceId: '设备ID',
+    acQrRedeem: '扫码兑换', acQrLoading: '正在生成二维码',
+    acStepInput: '输入激活码', acInputTip: '输入激活码', acVerify: '验证',
+    acResult: '验证结果', acHistory: '历史', acCodePre: '激活码: ', acRedeemPre: '兑换码: ',
+    acNoRecord: '无记录', acInfo: '信息', acInstall: '安装', acExpire: '到期',
+    acLoading: '加载中...', acGetting: '获取中...', acPremium: '高级版', acStandard: '标准版',
+    acForever: '永久有效', acStOk: '成功', acStFail: '失败',
+    acNeed18: '请输入完整的18位激活码', acNoDevice: '无法获取设备ID',
+    acOkPre: '激活成功 - ', acDaySuf: ' 天', acSuccess: '激活成功', acFail: '激活失败',
+    acSaveFail: '保存激活状态失败，请重试', acSaveToast: '保存失败，请重试',
+    acStillValid: '您的授权仍在有效期内，无需使用万能码', acInvalid: '无效的激活码',
+    acMismatch: '设备ID不匹配', acCodeDevPre: '激活码设备ID: ', acLocalLastPre: ' | 本机设备ID后4位: ',
+    acRedeemUsed: '兑换码已被使用', acRedeemUsedDetail: '兑换码 ', acRedeemUsedSuf: ' 已被使用过，每个兑换码只能兑换一次',
+    acRedeemToast: '该兑换码已被使用',
+    acPermanent: '永久', acMonthSuf: ' 个月', acPermanentPro: '永久高级版 ✓', acValidColon: '有效期: '
+  },
+  'zh-TW': {
+    acTitle: '高級版', acValidPre: '有效期 ', acActivate: '啟用軟體',
+    acStepBuy: '購買', acAfdian: '愛發電', acQrBuy: '掃碼購買',
+    acStepCode: '取得啟用碼', acGetCode: '掃碼取得', acDeviceId: '裝置ID',
+    acQrRedeem: '掃碼兌換', acQrLoading: '正在產生二維碼',
+    acStepInput: '輸入啟用碼', acInputTip: '輸入啟用碼', acVerify: '驗證',
+    acResult: '驗證結果', acHistory: '歷史', acCodePre: '啟用碼: ', acRedeemPre: '兌換碼: ',
+    acNoRecord: '無記錄', acInfo: '資訊', acInstall: '安裝', acExpire: '到期',
+    acLoading: '載入中...', acGetting: '取得中...', acPremium: '高級版', acStandard: '標準版',
+    acForever: '永久有效', acStOk: '成功', acStFail: '失敗',
+    acNeed18: '請輸入完整的18位啟用碼', acNoDevice: '無法取得裝置ID',
+    acOkPre: '啟用成功 - ', acDaySuf: ' 天', acSuccess: '啟用成功', acFail: '啟用失敗',
+    acSaveFail: '儲存啟用狀態失敗，請重試', acSaveToast: '儲存失敗，請重試',
+    acStillValid: '您的授權仍在有效期內，無需使用萬能碼', acInvalid: '無效的啟用碼',
+    acMismatch: '裝置ID不符', acCodeDevPre: '啟用碼裝置ID: ', acLocalLastPre: ' | 本機裝置ID後4位: ',
+    acRedeemUsed: '兌換碼已被使用', acRedeemUsedDetail: '兌換碼 ', acRedeemUsedSuf: ' 已被使用過，每個兌換碼只能兌換一次',
+    acRedeemToast: '該兌換碼已被使用',
+    acPermanent: '永久', acMonthSuf: ' 個月', acPermanentPro: '永久高級版 ✓', acValidColon: '有效期: '
+  },
+  en: {
+    acTitle: 'Premium', acValidPre: 'Valid until ', acActivate: 'Activate',
+    acStepBuy: 'Buy', acAfdian: 'Afdian', acQrBuy: 'Scan to buy',
+    acStepCode: 'Get code', acGetCode: 'Scan to get', acDeviceId: 'Device ID',
+    acQrRedeem: 'Scan to redeem', acQrLoading: 'Building QR',
+    acStepInput: 'Enter code', acInputTip: 'Enter code', acVerify: 'Verify',
+    acResult: 'Result', acHistory: 'History', acCodePre: 'Code: ', acRedeemPre: 'Redeem: ',
+    acNoRecord: 'No records', acInfo: 'Info', acInstall: 'Installed', acExpire: 'Expires',
+    acLoading: 'Loading...', acGetting: 'Getting...', acPremium: 'Premium', acStandard: 'Free',
+    acForever: 'Lifetime', acStOk: 'Done', acStFail: 'Failed',
+    acNeed18: 'Enter the full 18-digit code', acNoDevice: 'Cannot read device ID',
+    acOkPre: 'Activated - ', acDaySuf: ' days', acSuccess: 'Activated', acFail: 'Activation failed',
+    acSaveFail: 'Cannot save state, try again', acSaveToast: 'Save failed, retry',
+    acStillValid: 'License still valid, master code not needed', acInvalid: 'Invalid code',
+    acMismatch: 'Device ID mismatch', acCodeDevPre: 'Code device: ', acLocalLastPre: ' | Local last4: ',
+    acRedeemUsed: 'Redeem code used', acRedeemUsedDetail: 'Code ', acRedeemUsedSuf: ' already used, one use each',
+    acRedeemToast: 'This code was used',
+    acPermanent: 'Lifetime', acMonthSuf: ' months', acPermanentPro: 'Lifetime Pro ✓', acValidColon: 'Valid: '
+  },
+  'ja-JP': {
+    acTitle: 'プレミアム', acValidPre: '有効期限 ', acActivate: 'ライセンス認証',
+    acStepBuy: '購入', acAfdian: 'Afdian', acQrBuy: 'QRで購入',
+    acStepCode: 'コード取得', acGetCode: 'QRで取得', acDeviceId: '端末ID',
+    acQrRedeem: 'QRで交換', acQrLoading: 'QR生成中',
+    acStepInput: 'コード入力', acInputTip: 'コードを入力', acVerify: '認証',
+    acResult: '結果', acHistory: '履歴', acCodePre: 'コード: ', acRedeemPre: '引換: ',
+    acNoRecord: '記録なし', acInfo: '情報', acInstall: '導入', acExpire: '期限',
+    acLoading: '読込中...', acGetting: '取得中...', acPremium: 'プレミアム', acStandard: '無料版',
+    acForever: '永久有効', acStOk: '成功', acStFail: '失敗',
+    acNeed18: '18桁のコードを入力', acNoDevice: '端末IDを取得できません',
+    acOkPre: '認証成功 - ', acDaySuf: ' 日', acSuccess: '認証成功', acFail: '認証失敗',
+    acSaveFail: '保存に失敗。再試行を', acSaveToast: '保存失敗。再試行',
+    acStillValid: '有効期限内のためマスターコード不要', acInvalid: 'コードが無効',
+    acMismatch: '端末ID不一致', acCodeDevPre: 'コード端末: ', acLocalLastPre: ' | 本機下4桁: ',
+    acRedeemUsed: '引換済み', acRedeemUsedDetail: 'コード ', acRedeemUsedSuf: ' は使用済み（各1回のみ）',
+    acRedeemToast: 'このコードは使用済み',
+    acPermanent: '永久', acMonthSuf: ' か月', acPermanentPro: '永久プレミアム ✓', acValidColon: '有効期限: '
+  }
+}
+
+for (const _loc in AC_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].ac = AC_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']

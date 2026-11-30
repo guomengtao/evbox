@@ -5,57 +5,57 @@
         <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-        <text class="header-title" style="color: {{ theme.text }}">高级版</text>
+        <text class="header-title" style="color: {{ theme.text }}">{{ t.acTitle }}</text>
       <div class="header-placeholder"></div>
       </div>
       <div class="status-card" style="background-color: {{ theme.card }}">
         <text class="status-main" style="color: {{ statusColor }}">{{ statusText }}</text>
-        <text class="status-expiry" show="{{ expireTimeText }}" style="color: {{ theme.textSecondary }}">有效期 {{ expireTimeText }}</text>
+        <text class="status-expiry" show="{{ expireTimeText }}" style="color: {{ theme.textSecondary }}">{{ t.acValidPre }}{{ expireTimeText }}</text>
         <text class="status-version" style="color: {{ theme.textSecondary }}">v{{ versionText }}</text>
         <div class="status-details" if="{{ statusDetail }}">
           <text class="status-detail-line" style="color: {{ theme.textMuted }}">{{ statusDetail }}</text>
         </div>
       </div>
 
-      <text class="section-title" style="color: {{ theme.text }}">激活软件</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ t.acActivate }}</text>
 
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <text class="step-title" style="color: {{ theme.text }}">购买</text>
+          <text class="step-title" style="color: {{ theme.text }}">{{ t.acStepBuy }}</text>
         </div>
-        <text class="step-desc" style="color: {{ theme.textSecondary }}">爱发电</text>
+        <text class="step-desc" style="color: {{ theme.textSecondary }}">{{ t.acAfdian }}</text>
       </div>
 
       <div class="qr-section qr-section-full">
         <qrcode class="qr-code" value="{{ afdianUrl }}" style="color: #000000; background-color: #ffffff;"></qrcode>
-        <text class="qr-label" style="color: {{ theme.textSecondary }}">扫码购买</text>
+        <text class="qr-label" style="color: {{ theme.textSecondary }}">{{ t.acQrBuy }}</text>
       </div>
 
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <text class="step-title" style="color: {{ theme.text }}">获取激活码</text>
+          <text class="step-title" style="color: {{ theme.text }}">{{ t.acStepCode }}</text>
         </div>
-        <text class="step-desc" style="color: {{ theme.textSecondary }}">扫码获取</text>
+        <text class="step-desc" style="color: {{ theme.textSecondary }}">{{ t.acGetCode }}</text>
         <div class="device-row">
-          <text class="device-label" style="color: {{ theme.textSecondary }}">设备ID</text>
+          <text class="device-label" style="color: {{ theme.textSecondary }}">{{ t.acDeviceId }}</text>
           <text class="device-value" style="color: {{ theme.accent }}">{{ deviceIdDisplay }}</text>
         </div>
       </div>
 
       <div class="qr-section qr-section-full" if="{{ qrText }}">
         <qrcode class="qr-code" value="{{ qrText }}" style="color: #000000; background-color: #ffffff;"></qrcode>
-        <text class="qr-label" style="color: {{ theme.textSecondary }}">扫码兑换</text>
+        <text class="qr-label" style="color: {{ theme.textSecondary }}">{{ t.acQrRedeem }}</text>
       </div>
 
       <div class="qr-section" if="{{ !qrText }}">
-        <text class="qr-loading" style="color: {{ theme.textMuted }}">正在生成二维码</text>
+        <text class="qr-loading" style="color: {{ theme.textMuted }}">{{ t.acQrLoading }}</text>
       </div>
 
       <div class="step-card" style="background-color: {{ theme.card }}">
         <div class="step-header">
-          <text class="step-title" style="color: {{ theme.text }}">输入激活码</text>
+          <text class="step-title" style="color: {{ theme.text }}">{{ t.acStepInput }}</text>
         </div>
-        <text class="step-desc" style="color: {{ theme.textSecondary }}">输入激活码</text>
+        <text class="step-desc" style="color: {{ theme.textSecondary }}">{{ t.acInputTip }}</text>
 
         <div class="cells-grid" style="background-color: {{ theme.card }}">
           <div class="cells-row">
@@ -168,50 +168,50 @@
         </div>
 
         <div class="verify-btn" onclick="doVerify" style="background-color: {{ theme.accent }}">
-          <text class="verify-btn-text" style="color: {{ theme.bg }}">验证</text>
+          <text class="verify-btn-text" style="color: {{ theme.bg }}">{{ t.acVerify }}</text>
         </div>
 
         <div class="result-box" show="{{ verifyResult }}" style="background-color: {{ theme.bg }}; border-color: {{ verifySuccess ? theme.accent : '#e74c3c' }}">
-          <text class="result-label" style="color: {{ theme.textSecondary }}">验证结果</text>
+          <text class="result-label" style="color: {{ theme.textSecondary }}">{{ t.acResult }}</text>
           <text class="result-code" style="color: {{ verifySuccess ? theme.accent : '#e74c3c' }}">{{ verifyResult }}</text>
           <text class="result-detail" show="{{ verifyDetail }}" style="color: {{ theme.textSecondary }}">{{ verifyDetail }}</text>
         </div>
       </div>
 
-      <text class="section-title" style="color: {{ theme.text }}">历史</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ t.acHistory }}</text>
       <div class="history-list" style="background-color: {{ theme.card }}">
         <div for="{{ historyList }}" class="history-item">
           <div class="history-row">
             <div class="history-left">
               <text class="history-date" style="color: {{ theme.textSecondary }}">{{ $item.date }}</text>
               <text class="history-type" style="color: {{ theme.text }}">{{ $item.type }}</text>
-              <text class="history-code" if="{{ $item.activationCode }}" style="font-size:24px; color: {{ theme.textMuted }}">激活码: {{ $item.activationCode }}</text>
-              <text class="history-code" if="{{ $item.redeemCode }}" style="font-size:24px; color: {{ theme.textMuted }}">兑换码: {{ $item.redeemCode }}</text>
+              <text class="history-code" if="{{ $item.activationCode }}" style="font-size:24px; color: {{ theme.textMuted }}">{{ t.acCodePre }}{{ $item.activationCode }}</text>
+              <text class="history-code" if="{{ $item.redeemCode }}" style="font-size:24px; color: {{ theme.textMuted }}">{{ t.acRedeemPre }}{{ $item.redeemCode }}</text>
             </div>
             <div class="history-right">
               <text class="history-duration" style="color: {{ theme.accent }}">{{ $item.duration }}</text>
-              <text class="history-status" style="color: {{ $item.status === '成功' ? '#27ae60' : '#e74c3c' }}">{{ $item.status }}</text>
+              <text class="history-status" style="color: {{ $item.status === '成功' ? '#27ae60' : '#e74c3c' }}">{{ $item.status === '成功' ? t.acStOk : t.acStFail }}</text>
             </div>
           </div>
           <div class="history-divider"></div>
         </div>
         <div class="history-empty" if="{{ historyList.length === 0 }}">
-          <text class="history-empty-text" style="color: {{ theme.textMuted }}">无记录</text>
+          <text class="history-empty-text" style="color: {{ theme.textMuted }}">{{ t.acNoRecord }}</text>
         </div>
       </div>
 
-      <text class="section-title" style="color: {{ theme.text }}">信息</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ t.acInfo }}</text>
       <div class="device-card" style="background-color: {{ theme.card }}">
         <div class="device-info-row">
-          <text class="device-info-label" style="color: {{ theme.textSecondary }}">设备ID</text>
+          <text class="device-info-label" style="color: {{ theme.textSecondary }}">{{ t.acDeviceId }}</text>
           <text class="device-info-value" style="color: {{ theme.accent }}">{{ deviceIdDisplay }}</text>
         </div>
         <div class="device-info-row">
-          <text class="device-info-label" style="color: {{ theme.textSecondary }}">安装</text>
+          <text class="device-info-label" style="color: {{ theme.textSecondary }}">{{ t.acInstall }}</text>
           <text class="device-info-value" style="color: {{ theme.text }}">{{ installTimeText }}</text>
         </div>
         <div class="device-info-row" if="{{ expireTimeText }}">
-          <text class="device-info-label" style="color: {{ theme.textSecondary }}">到期</text>
+          <text class="device-info-label" style="color: {{ theme.textSecondary }}">{{ t.acExpire }}</text>
           <text class="device-info-value" style="color: {{ theme.text }}">{{ expireTimeText }}</text>
         </div>
       </div>
@@ -235,6 +235,23 @@ const store = require("../../data/store.js")
 const authStore = require("../../data/auth-store.js")
 const version = require("../../data/version.js")
 const crypto = require("../../lib/crypto.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。
+   状态串/到期串是 loadStatus 算好的字符串，语言变了要重算。 */
+var L10N = I18N.getT("zh-CN").ac
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    var lang = I18N.langFromPref(pref, "")
+    L10N = I18N.getT(lang).ac
+    page.t = L10N
+    if (!page.deviceId) page.deviceIdDisplay = L10N.acGetting
+    if (page._lang !== lang) {
+      page._lang = lang
+      if (page.loadStatus) page.loadStatus()
+    }
+  })
+}
 
 var ACTIVATION_URL = "https://app-auth.gudq.com/activate.html?deviceId="
 var AFDIAN_REDIRECT_URL = "https://app-auth.gudq.com/go/ev-timetable?deviceId="
@@ -280,7 +297,7 @@ export default {
       border: '#0f3460',
       borderLight: '#2a2a5a'
     },
-    statusText: '加载中...',
+    statusText: L10N.acLoading,
     statusColor: '#888899',
     statusDetail: '',
     historyList: [],
@@ -288,7 +305,7 @@ export default {
     expireTimeText: '',
     afdianUrl: '',
     deviceId: '',
-    deviceIdDisplay: '获取中...',
+    deviceIdDisplay: L10N.acGetting,
     qrText: '',
     cell0: null, cell1: null, cell2: null, cell3: null,
     cell4: null, cell5: null, cell6: null, cell7: null,
@@ -298,6 +315,8 @@ export default {
     cursor: 0,
     verifyResult: '',
     verifyDetail: '',
+    t: L10N,
+    _lang: '',
     verifySuccess: false,
     versionText: '',
     deviceInfoParams: '',
@@ -305,6 +324,7 @@ export default {
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -317,6 +337,7 @@ export default {
   },
 
   onShow() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -332,23 +353,23 @@ export default {
     var self = this
     try {
       authStore.getFullStatus(function(status) {
-        self.statusText = status.displayStatus || status.text
+        // 状态文案由本页按布尔生成，不用外部数据源的中文串
         self.statusColor = status.color
 
         if (status.isPermanent) {
-          self.statusText = '高级版'
+          self.statusText = L10N.acPremium
           self.statusColor = 'green'
         } else if (status.isActivated && status.isExpired) {
-          self.statusText = '高级版'
+          self.statusText = L10N.acPremium
           self.statusColor = 'red'
         } else if (status.isActivated && status.isExpiring) {
-          self.statusText = '高级版'
+          self.statusText = L10N.acPremium
           self.statusColor = '#e67e22'
         } else if (status.isActivated) {
-          self.statusText = '高级版'
+          self.statusText = L10N.acPremium
           self.statusColor = 'green'
         } else {
-          self.statusText = '标准版'
+          self.statusText = L10N.acStandard
           self.statusColor = 'gray'
         }
 
@@ -358,7 +379,7 @@ export default {
           self.installTimeText = formatDate(status.installTime)
         }
         if (status.isPermanent) {
-          self.expireTimeText = '永久有效'
+          self.expireTimeText = L10N.acForever
         } else if (status.expireAt) {
           self.expireTimeText = formatDate(status.expireAt)
         } else {
@@ -450,7 +471,7 @@ export default {
 
   updateQrText() {
     var self = this
-    if (self.deviceId && self.deviceId !== '获取中...') {
+    if (self.deviceId) {
       var qr = ACTIVATION_URL + encodeURIComponent(self.deviceId)
       if (self.deviceInfoParams) {
         qr = qr + '&' + self.deviceInfoParams
@@ -531,9 +552,9 @@ export default {
       var val = this['cell' + i]
       if (val === null || val === undefined) {
         this.verifySuccess = false
-        this.verifyResult = '请输入完整的18位激活码'
+        this.verifyResult = L10N.acNeed18
         this.verifyDetail = ''
-        prompt.showToast({ message: '请输入完整的18位激活码' })
+        prompt.showToast({ message: L10N.acNeed18 })
         return
       }
       code += val
@@ -541,11 +562,11 @@ export default {
 
     var deviceId = this.deviceId
 
-    if (!deviceId || deviceId.indexOf('获取失败') >= 0 || deviceId.indexOf('未知') >= 0 || deviceId.indexOf('不可用') >= 0) {
+    if (!deviceId) {
       this.verifySuccess = false
-      this.verifyResult = '无法获取设备ID'
+      this.verifyResult = L10N.acNoDevice
       this.verifyDetail = ''
-      prompt.showToast({ message: '无法获取设备ID' })
+      prompt.showToast({ message: L10N.acNoDevice })
       return
     }
 
@@ -554,19 +575,19 @@ export default {
     authStore.verifyMasterCode(code, deviceId, function(masterResult) {
       if (masterResult.success) {
         self.verifySuccess = true
-        self.verifyResult = '激活成功 - ' + masterResult.duration + ' 天'
+        self.verifyResult = L10N.acOkPre + masterResult.duration + L10N.acDaySuf
         self.verifyDetail = ''
 
         authStore.markActivated(masterResult.duration, code, '', function(success) {
           if (success) {
-            prompt.showToast({ message: masterResult.message || '激活成功' })
+            prompt.showToast({ message: masterResult.message || L10N.acSuccess })
             self.loadStatus()
             self.loadHistory()
           } else {
             self.verifySuccess = false
-            self.verifyResult = '激活失败'
-            self.verifyDetail = '保存激活状态失败，请重试'
-            prompt.showToast({ message: '保存失败，请重试' })
+            self.verifyResult = L10N.acFail
+            self.verifyDetail = L10N.acSaveFail
+            prompt.showToast({ message: L10N.acSaveToast })
           }
         })
         return
@@ -575,7 +596,7 @@ export default {
       if (masterResult.blockReason === 'not_expired') {
         self.verifySuccess = false
         self.verifyResult = masterResult.reason
-        self.verifyDetail = '您的授权仍在有效期内，无需使用万能码'
+        self.verifyDetail = L10N.acStillValid
         prompt.showToast({ message: masterResult.reason })
         return
       }
@@ -591,9 +612,9 @@ export default {
       var decrypted = crypto.decryptActivationCode(code)
       if (!decrypted || !decrypted.valid) {
         self.verifySuccess = false
-        self.verifyResult = decrypted ? decrypted.reason : '无效的激活码'
+        self.verifyResult = decrypted ? decrypted.reason : L10N.acInvalid
         self.verifyDetail = ''
-        prompt.showToast({ message: '无效的激活码' })
+        prompt.showToast({ message: L10N.acInvalid })
         return
       }
 
@@ -602,18 +623,18 @@ export default {
       // 生成端若做过大写归一，同一台设备会被判成他人设备。
       if (String(decrypted.deviceId).toUpperCase() !== String(deviceIdLast4).toUpperCase()) {
         self.verifySuccess = false
-        self.verifyResult = '设备ID不匹配'
-        self.verifyDetail = '激活码设备ID: ' + decrypted.deviceId + ' | 本机设备ID后4位: ' + deviceIdLast4
-        prompt.showToast({ message: '设备ID不匹配' })
+        self.verifyResult = L10N.acMismatch
+        self.verifyDetail = L10N.acCodeDevPre + decrypted.deviceId + L10N.acLocalLastPre + deviceIdLast4
+        prompt.showToast({ message: L10N.acMismatch })
         return
       }
 
       authStore.loadUsedRedeemCodes(function(usedRedeemList) {
         if (usedRedeemList.indexOf(decrypted.redeemCode) !== -1) {
           self.verifySuccess = false
-          self.verifyResult = '兑换码已被使用'
-          self.verifyDetail = '兑换码 ' + decrypted.redeemCode + ' 已被使用过，每个兑换码只能兑换一次'
-          prompt.showToast({ message: '该兑换码已被使用' })
+          self.verifyResult = L10N.acRedeemUsed
+          self.verifyDetail = L10N.acRedeemUsedDetail + decrypted.redeemCode + L10N.acRedeemUsedSuf
+          prompt.showToast({ message: L10N.acRedeemToast })
           return
         }
 
@@ -621,24 +642,24 @@ export default {
 
         var isPermanent = months === 99
         var days = isPermanent ? -1 : months * 30
-        var durationLabel = isPermanent ? '永久' : (months + ' 个月')
+        var durationLabel = isPermanent ? L10N.acPermanent : (months + L10N.acMonthSuf)
 
         self.verifySuccess = true
-        self.verifyResult = '激活成功 - ' + (isPermanent ? '永久高级版 ✓' : (months + ' 个月'))
-        self.verifyDetail = isPermanent ? '' : ('有效期: ' + months + ' 个月')
+        self.verifyResult = L10N.acOkPre + (isPermanent ? L10N.acPermanentPro : (months + L10N.acMonthSuf))
+        self.verifyDetail = isPermanent ? '' : (L10N.acValidColon + months + L10N.acMonthSuf)
 
         authStore.markActivated(days, code, decrypted.redeemCode, function(success) {
           if (success) {
             authStore.saveUsedCode(code)
             authStore.saveUsedRedeemCode(decrypted.redeemCode)
-            prompt.showToast({ message: '激活成功，' + durationLabel })
+            prompt.showToast({ message: L10N.acSuccess + ' ' + durationLabel })
             self.loadStatus()
             self.loadHistory()
           } else {
             self.verifySuccess = false
-            self.verifyResult = '激活失败'
-            self.verifyDetail = '保存激活状态失败，请重试'
-            prompt.showToast({ message: '保存失败，请重试' })
+            self.verifyResult = L10N.acFail
+            self.verifyDetail = L10N.acSaveFail
+            prompt.showToast({ message: L10N.acSaveToast })
           }
         })
       })
