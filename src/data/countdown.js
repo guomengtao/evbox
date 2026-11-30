@@ -559,7 +559,14 @@ function statusOf(item) {
  *   ev-six 禁「还有」「已经」这类要占整行的引导词，数字 + 单位两个词就带了方向：
  *     天后 = 未来（倒数）  天前 = 过去（正计时 / 已过期）  今天 = 当天
  */
-function decorateItem(item, today) {
+function decorateItem(item, today, L) {
+  // L（可选）：当前语言的单位口径，来自 i18n 的 COUNTDOWN_LOCALE。
+  // 不传则回落中文，保证既有调用方（编辑页 / 首页 hero）行为不变。
+  var LB = L || {}
+  var wToday = LB.today || "今天"
+  var wFuture = LB.unitFuture || "天后"
+  var wPast = LB.unitPast || "天前"
+  var wOverdue = LB.overdue || "已过"
   var next = nextOccurrence(item, today)
   var daysLeft = next ? next.daysLeft : 0
   var isToday = daysLeft === 0
@@ -582,10 +589,10 @@ function decorateItem(item, today) {
     daysLeft: daysLeft,
     isToday: isToday,
     isPast: daysLeft < 0,
-    numText: isToday ? "今天" : "" + abs,
-    unitText: isToday ? "" : (daysLeft > 0 ? "天后" : "天前"),
+    numText: isToday ? wToday : "" + abs,
+    unitText: isToday ? "" : (daysLeft > 0 ? wFuture : wPast),
     daysText: isToday ? "就是今天" : (daysLeft > 0 ? "还有 " + abs + " 天" : "已过 " + abs + " 天"),
-    badgeText: daysLeft >= 0 ? (daysLeft > 999 ? "999+" : "" + daysLeft) : "已过",
+    badgeText: daysLeft >= 0 ? (daysLeft > 999 ? "999+" : "" + daysLeft) : wOverdue,
     progressPct: p < 0 ? -1 : Math.round(p * 100),
     dateText: "",
     nextText: "",

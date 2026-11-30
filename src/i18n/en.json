@@ -135,7 +135,11 @@
       "emptySub": "Add one below",
       "add": "Add",
       "byTime": "By date",
-      "byName": "By name"
+      "byName": "By name",
+      "today": "Today",
+      "unitFuture": "D left",
+      "unitPast": "D ago",
+      "overdue": "Past"
     }
   }
 }

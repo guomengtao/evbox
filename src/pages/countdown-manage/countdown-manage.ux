@@ -14,7 +14,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">倒数</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -38,17 +38,17 @@
       </div>
 
       <div class="cd-empty" style="display: {{ list.length ? 'none' : 'flex' }}">
-        <text class="cd-empty-t" style="color: {{ theme.textSecondary }}">还没有倒数日</text>
-        <text class="cd-empty-s" style="color: {{ theme.textMuted }}">点下方添加一个</text>
+        <text class="cd-empty-t" style="color: {{ theme.textSecondary }}">{{ t.emptyTitle }}</text>
+        <text class="cd-empty-s" style="color: {{ theme.textMuted }}">{{ t.emptySub }}</text>
       </div>
     </scroll>
 
     <div class="bottom-bar">
       <div class="add-btn" onclick="startAdd" style="background-color: {{ theme.accent }}">
-        <text class="add-t" style="color: {{ theme.bg }}">添加</text>
+        <text class="add-t" style="color: {{ theme.bg }}">{{ t.add }}</text>
       </div>
       <div class="sort-btn" onclick="toggleSort" style="background-color: {{ theme.cardLight }}">
-        <text class="sort-t" style="color: {{ theme.text }}">{{ sortRecent ? '按时间' : '按名称' }}</text>
+        <text class="sort-t" style="color: {{ theme.text }}">{{ sortRecent ? t.byTime : t.byName }}</text>
       </div>
     </div>
   </div>
@@ -60,6 +60,16 @@ var storage = require("@system.storage")
 const store = require("../../data/store.js")
 const countdown = require("../../data/countdown.js")
 const textFit = require("../../common/text-fit.js")
+const I18N = require("../../common/i18n.js")
+
+// 当前语言词表（首帧用简中占位，避免模板取到空串）
+var L10N = I18N.getT("zh-CN").countdown
+function applyLang(page) {
+  I18N.readPref(function (pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).countdown
+    page.t = L10N
+  })
+}
 
 var EDIT_ID_KEY = "cd_edit_id"
 var SORT_KEY = "cd_sort_name"
@@ -95,18 +105,23 @@ export default {
       borderLight: '#2a2a5a'
     },
     list: [],
-    sortRecent: true
+    sortRecent: true,
+    t: I18N.getT("zh-CN").countdown
   },
 
   onInit() {
-    this.applyTheme()
-    this.loadSortThenRead()
+    var self = this
+    applyLang(self)
+    self.applyTheme()
+    self.loadSortThenRead()
   },
 
   onShow() {
     // 从编辑页返回必须重排：新增、改名、改日期、删除都要立刻可见
-    this.applyTheme()
-    this.loadSortThenRead()
+    var self = this
+    applyLang(self)
+    self.applyTheme()
+    self.loadSortThenRead()
   },
 
   applyTheme() {
@@ -140,7 +155,7 @@ export default {
       var sorted = countdown.sortList(items, self.sortRecent ? "recent" : "name")
       var out = []
       for (var i = 0; i < sorted.length; i++) {
-        var d = countdown.decorateItem(sorted[i])
+        var d = countdown.decorateItem(sorted[i], undefined, L10N)
         d.titleFit = textFit.clampP(d.title, TITLE_MAX_P)
         // 停用（首页不显示）仍是列表里的条目，只是不上首页 —— 用次级色降权，不写标签
         d.titleColor = d.enabled ? self.theme.text : self.theme.textSecondary

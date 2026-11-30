@@ -135,7 +135,11 @@
       "emptySub": "下から追加",
       "add": "追加",
       "byTime": "日付順",
-      "byName": "名前順"
+      "byName": "名前順",
+      "today": "今日",
+      "unitFuture": "日後",
+      "unitPast": "日前",
+      "overdue": "経過"
     }
   }
 }

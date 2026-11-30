@@ -135,7 +135,11 @@
       "emptySub": "点下方添加一个",
       "add": "添加",
       "byTime": "按时间",
-      "byName": "按名称"
+      "byName": "按名称",
+      "today": "今天",
+      "unitFuture": "天后",
+      "unitPast": "天前",
+      "overdue": "已过"
     }
   }
 }

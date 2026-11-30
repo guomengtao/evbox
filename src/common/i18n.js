@@ -396,11 +396,13 @@ for (const _loc in WELCOME_LOCALE) {
 
 /* 倒数日列表（countdown-manage）词条。byTime / byName 是排序按钮的两种态，
    按钮宽约 90px、24px 字 → 中文 ≤3 字、英文 ≤8 字符、日文 ≤3 全角字。 */
+/* 倒数日词表。后四项是数据层 decorateItem 的单位口径（ev-six：只留数字 + 方向单位，
+   不写「还有 / 已经」）。en 用 D 表示天距（in 3D），ja 用「日後 / 日前」。 */
 const COUNTDOWN_LOCALE = {
-  'zh-CN': { title: '倒数', emptyTitle: '还没有倒数日', emptySub: '点下方添加一个', add: '添加', byTime: '按时间', byName: '按名称' },
-  'zh-TW': { title: '倒數', emptyTitle: '還沒有倒數日', emptySub: '點下方新增一個', add: '新增', byTime: '按時間', byName: '按名稱' },
-  en: { title: 'Countdown', emptyTitle: 'No countdowns yet', emptySub: 'Add one below', add: 'Add', byTime: 'By date', byName: 'By name' },
-  'ja-JP': { title: '残り日数', emptyTitle: 'まだありません', emptySub: '下から追加', add: '追加', byTime: '日付順', byName: '名前順' }
+  'zh-CN': { title: '倒数', emptyTitle: '还没有倒数日', emptySub: '点下方添加一个', add: '添加', byTime: '按时间', byName: '按名称', today: '今天', unitFuture: '天后', unitPast: '天前', overdue: '已过' },
+  'zh-TW': { title: '倒數', emptyTitle: '還沒有倒數日', emptySub: '點下方新增一個', add: '新增', byTime: '按時間', byName: '按名稱', today: '今天', unitFuture: '天後', unitPast: '天前', overdue: '已過' },
+  en: { title: 'Countdown', emptyTitle: 'No countdowns yet', emptySub: 'Add one below', add: 'Add', byTime: 'By date', byName: 'By name', today: 'Today', unitFuture: 'D left', unitPast: 'D ago', overdue: 'Past' },
+  'ja-JP': { title: '残り日数', emptyTitle: 'まだありません', emptySub: '下から追加', add: '追加', byTime: '日付順', byName: '名前順', today: '今日', unitFuture: '日後', unitPast: '日前', overdue: '経過' }
 }
 
 for (const _loc in COUNTDOWN_LOCALE) {
