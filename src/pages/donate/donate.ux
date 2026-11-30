@@ -5,7 +5,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">打赏支持</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.dnTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -17,13 +17,13 @@
           <qrcode value="{{ $item.url }}"
                   style="width: {{ qrSize }}px; height: {{ qrSize }}px; color: #000000; background-color: #ffffff;"></qrcode>
         </div>
-        <text class="scan-hint" style="color: {{ theme.textSecondary }}">请使用 {{ $item.name }} 扫码</text>
+        <text class="scan-hint" style="color: {{ theme.textSecondary }}">{{ t.dnScanPre }}{{ $item.name }}{{ t.dnScanSuf }}</text>
       </div>
     </scroll>
 
     <div class="thanks-section">
       <text class="thanks-icon" style="color: {{ theme.accent }}">♥</text>
-      <text class="thanks-text" style="color: {{ theme.textSecondary }}">感谢您的支持</text>
+      <text class="thanks-text" style="color: {{ theme.textSecondary }}">{{ t.dnThanks }}</text>
     </div>
 
   </div>
@@ -38,11 +38,31 @@ var WECHAT_URL = "wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEn
 var ALIPAY_URL = "https://qr.alipay.com/fkx11582syvbdeymczggr3c"
 var AFDIAN_URL = "https://ifdian.net/a/peipeijin/plan"
 
+/* 渠道名随语言（en 用 WeChat/Alipay/Afdian），这里只留词条键。 */
+var I18N = require("../../common/i18n.js")
+var L10N = I18N.getT("zh-CN").dn
+
 var PLATFORMS = [
-  { name: "微信",   color: "#07C160", url: WECHAT_URL },
-  { name: "支付宝", color: "#1677FF", url: ALIPAY_URL },
-  { name: "爱发电", color: "#FF6B35", url: AFDIAN_URL }
+  { key: "dnWx",  color: "#07C160", url: WECHAT_URL },
+  { key: "dnAli", color: "#1677FF", url: ALIPAY_URL },
+  { key: "dnAfd", color: "#FF6B35", url: AFDIAN_URL }
 ]
+
+function buildPlatforms() {
+  var out = []
+  for (var i = 0; i < PLATFORMS.length; i++) {
+    out.push({ name: L10N[PLATFORMS[i].key], color: PLATFORMS[i].color, url: PLATFORMS[i].url })
+  }
+  return out
+}
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).dn
+    page.t = L10N
+    page.platforms = buildPlatforms()
+  })
+}
 
 var QR_PADDINGS = {
   capsule: { sum: 0, max: 200 },
@@ -70,11 +90,13 @@ export default {
       text: "#ffffff",
       textSecondary: "#9a9ab0"
     },
-    platforms: PLATFORMS,
-    qrSize: 120
+    platforms: buildPlatforms(),
+    qrSize: 120,
+    t: L10N
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function (t, themeName) {
       self.theme = t

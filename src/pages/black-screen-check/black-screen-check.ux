@@ -4,11 +4,11 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">黑屏检测</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ t.bsTitle }}</text>
       <div class="header-placeholder"></div>
     </div>
 
-    <text class="hint" style="color: {{ theme.textSecondary }}">逐个测试，返回后观察是否黑屏。已测项目会变灰标记。</text>
+    <text class="hint" style="color: {{ theme.textSecondary }}">{{ t.bsHint }}</text>
 
     <div class="items">
       <div class="item" style="background-color: {{ testedItems['bs-demo1'] ? theme.cardLight : theme.card }}"
@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <input class="reset-btn" type="button" value="重置标记" onclick="resetAll"
+    <input class="reset-btn" type="button" value="{{ t.bsReset }}" onclick="resetAll"
            style="background-color: {{ theme.borderLight }}; color: {{ theme.textSecondary }}" />
   </div>
 </template>
@@ -65,6 +65,16 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。 */
+var L10N = I18N.getT("zh-CN").bs
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).bs
+    page.t = L10N
+  })
+}
 
 export default {
   // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
@@ -100,6 +110,7 @@ export default {
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
   },

@@ -26,7 +26,7 @@
     </div>
 
     <div class="done-row">
-      <input class="done-btn" type="button" value="完成" onclick="confirmInput" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
+      <input class="done-btn" type="button" value="{{ t.ciDone }}" onclick="confirmInput" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
     </div>
 
     <!-- 键盘区：下展面板已移除，不再存在「scroll 套 list」的嵌套滚动冲突，恢复原有 scroll 包裹 -->
@@ -48,6 +48,19 @@
 import router from "@system.router"
 import device from "@system.device"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 标题与占位由调用方经 storage 传入（各页已本地化），这里只兜底「调用方没传」。
+   用 _customTitle/_customHint 标记，避免异步覆盖调用方给的标题。 */
+var L10N = I18N.getT("zh-CN").ci
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.langFromPref(pref, "")).ci
+    page.t = L10N
+    if (!page._customTitle) page.pageTitle = L10N.ciTitle
+    if (!page._customHint) page.placeholder = L10N.ciHint
+  })
+}
 
 export default {
   // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
@@ -63,6 +76,9 @@ export default {
   private: {
     pageTitle: "输入",
     placeholder: "请输入",
+    t: L10N,
+    _customTitle: false,
+    _customHint: false,
     inputText: "",
     maxlen: "10",
     returnKey: "chinese_input_result",
@@ -83,6 +99,7 @@ export default {
   },
 
   onInit() {
+    applyLang(this)
     var self = this
     store.getTheme(function(t) { self.theme = t })
     store.getThemeName(function(name) {
@@ -112,10 +129,10 @@ export default {
     var self = this
     var storage = require("@system.storage")
     storage.get({ key: "chinese_input_title", success: function(data) {
-      if (data) self.pageTitle = data
+      if (data) { self.pageTitle = data; self._customTitle = true }
     }, fail: function() {} })
     storage.get({ key: "chinese_input_placeholder", success: function(data) {
-      if (data) self.placeholder = data
+      if (data) { self.placeholder = data; self._customHint = true }
     }, fail: function() {} })
     storage.get({ key: "chinese_input_value", success: function(data) {
       if (data) self.inputText = data

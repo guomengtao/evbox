@@ -796,6 +796,69 @@ for (const _loc in TPL_LOCALE) {
   if (DICT[_loc]) DICT[_loc].tp = TPL_LOCALE[_loc]
 }
 
+/* 中文输入页词表。页面标题与占位由调用方经 storage 传入（各页已本地化），
+   这里只兜底调用方没传时的默认值 + 「完成」按钮。 */
+const CI_LOCALE = {
+  'zh-CN': { ciDone: '完成', ciTitle: '输入', ciHint: '请输入' },
+  'zh-TW': { ciDone: '完成', ciTitle: '輸入', ciHint: '請輸入' },
+  en: { ciDone: 'Done', ciTitle: 'Input', ciHint: 'Type here' },
+  'ja-JP': { ciDone: '完了', ciTitle: '入力', ciHint: '入力してください' }
+}
+
+for (const _loc in CI_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].ci = CI_LOCALE[_loc]
+}
+
+/* 黑屏检测页词表。5 个检测项名是代码标识 + 中文修饰（min-height 塌缩 等），
+   属开发者自测用语，保留原文不翻，只翻标题/说明/重置按钮。 */
+const BS_LOCALE = {
+  'zh-CN': {
+    bsTitle: '黑屏检测', bsReset: '重置标记',
+    bsHint: '逐个测试，返回后观察是否黑屏。已测项目会变灰标记。'
+  },
+  'zh-TW': {
+    bsTitle: '黑屏檢測', bsReset: '重置標記',
+    bsHint: '逐個測試，返回後觀察是否黑屏。已測項目會變灰標記。'
+  },
+  en: {
+    bsTitle: 'Black screen', bsReset: 'Reset',
+    bsHint: 'Test one by one, go back and watch for a black screen. Tested items turn grey.'
+  },
+  'ja-JP': {
+    bsTitle: '黒画面テスト', bsReset: 'リセット',
+    bsHint: '1つずつ試し、戻って黒画面を確認。実施済みは灰色になります。'
+  }
+}
+
+for (const _loc in BS_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].bs = BS_LOCALE[_loc]
+}
+
+/* 打赏页词表。扫码提示按「前缀+渠道名+后缀」拼，因为三种语言的语序不同
+   （en: Scan with WeChat / ja: WeChat でスキャン）。渠道名本身也随语言。 */
+const DN_LOCALE = {
+  'zh-CN': {
+    dnTitle: '打赏支持', dnScanPre: '请使用 ', dnScanSuf: ' 扫码', dnThanks: '感谢您的支持',
+    dnWx: '微信', dnAli: '支付宝', dnAfd: '爱发电'
+  },
+  'zh-TW': {
+    dnTitle: '打賞支持', dnScanPre: '請使用 ', dnScanSuf: ' 掃碼', dnThanks: '感謝您的支持',
+    dnWx: '微信', dnAli: '支付寶', dnAfd: '愛發電'
+  },
+  en: {
+    dnTitle: 'Support', dnScanPre: 'Scan with ', dnScanSuf: '', dnThanks: 'Thanks for your support',
+    dnWx: 'WeChat', dnAli: 'Alipay', dnAfd: 'Afdian'
+  },
+  'ja-JP': {
+    dnTitle: '支援', dnScanPre: '', dnScanSuf: ' でスキャン', dnThanks: 'ご支援ありがとうございます',
+    dnWx: 'WeChat', dnAli: 'Alipay', dnAfd: 'Afdian'
+  }
+}
+
+for (const _loc in DN_LOCALE) {
+  if (DICT[_loc]) DICT[_loc].dn = DN_LOCALE[_loc]
+}
+
 // 只按字面量取属性
 function getT(lang) {
   return DICT[lang] || DICT['zh-CN']
