@@ -28,6 +28,7 @@ const DICT = {
       'ja-JP': '日本語'
     },
     settings: {
+      grpPerson: '个人', grpFeature: '功能', grpData: '数据', grpAbout: '关于', exitApp: '退出应用', exitConfirm: '再点退出', unset: '未设置',
       title: '设置',
       nickname: '昵称',
       nicknameHint: '点击设置',
@@ -71,6 +72,7 @@ const DICT = {
       'ja-JP': '日本語'
     },
     settings: {
+      grpPerson: '個人', grpFeature: '功能', grpData: '資料', grpAbout: '關於', exitApp: '結束應用', exitConfirm: '再點一次', unset: '未設定',
       title: '設定',
       nickname: '暱稱',
       nicknameHint: '點選設定',
@@ -114,6 +116,7 @@ const DICT = {
       'ja-JP': '日本語'
     },
     settings: {
+      grpPerson: 'Personal', grpFeature: 'Features', grpData: 'Data', grpAbout: 'About', exitApp: 'Exit App', exitConfirm: 'Tap to Exit', unset: 'Not set',
       title: 'Settings',
       nickname: 'Nickname',
       nicknameHint: 'Tap to set',
@@ -157,6 +160,7 @@ const DICT = {
       'ja-JP': '日本語'
     },
     settings: {
+      grpPerson: '個人', grpFeature: '機能', grpData: 'データ', grpAbout: '情報', exitApp: 'アプリ終了', exitConfirm: 'もう一度', unset: '未設定',
       title: '設定',
       nickname: '名前',
       nicknameHint: '設定する',
@@ -880,7 +884,10 @@ const AC_LOCALE = {
     acMismatch: '设备ID不匹配', acCodeDevPre: '激活码设备ID: ', acLocalLastPre: ' | 本机设备ID后4位: ',
     acRedeemUsed: '兑换码已被使用', acRedeemUsedDetail: '兑换码 ', acRedeemUsedSuf: ' 已被使用过，每个兑换码只能兑换一次',
     acRedeemToast: '该兑换码已被使用',
-    acPermanent: '永久', acMonthSuf: ' 个月', acPermanentPro: '永久高级版 ✓', acValidColon: '有效期: '
+    acPermanent: '永久', acMonthSuf: ' 个月', acPermanentPro: '永久高级版 ✓', acValidColon: '有效期: ',
+    acBuyTitle: '购买兑换码', acBuySub: '手机扫码付', acRedeemTitle: '兑换码激活', acRedeemSub: '已有码',
+    acScanTitle: '扫码激活', acInfoEntry: '历史与设备信息', acHdrBuy: '购买', acHdrRedeem: '激活码',
+    acHdrScan: '扫码激活', acScanHint: '手机扫码获取激活码', acStandardHint: '当前：标准版'
   },
   'zh-TW': {
     acTitle: '高級版', acValidPre: '有效期 ', acActivate: '啟用軟體',
@@ -899,7 +906,10 @@ const AC_LOCALE = {
     acMismatch: '裝置ID不符', acCodeDevPre: '啟用碼裝置ID: ', acLocalLastPre: ' | 本機裝置ID後4位: ',
     acRedeemUsed: '兌換碼已被使用', acRedeemUsedDetail: '兌換碼 ', acRedeemUsedSuf: ' 已被使用過，每個兌換碼只能兌換一次',
     acRedeemToast: '該兌換碼已被使用',
-    acPermanent: '永久', acMonthSuf: ' 個月', acPermanentPro: '永久高級版 ✓', acValidColon: '有效期: '
+    acPermanent: '永久', acMonthSuf: ' 個月', acPermanentPro: '永久高級版 ✓', acValidColon: '有效期: ',
+    acBuyTitle: '購買兌換碼', acBuySub: '手機掃碼付', acRedeemTitle: '兌換碼啟用', acRedeemSub: '已有碼',
+    acScanTitle: '掃碼啟用', acInfoEntry: '歷史與裝置資訊', acHdrBuy: '購買', acHdrRedeem: '啟用碼',
+    acHdrScan: '掃碼啟用', acScanHint: '手機掃碼取得啟用碼', acStandardHint: '目前：標準版'
   },
   en: {
     acTitle: 'Premium', acValidPre: 'Valid until ', acActivate: 'Activate',
@@ -918,7 +928,10 @@ const AC_LOCALE = {
     acMismatch: 'Device ID mismatch', acCodeDevPre: 'Code device: ', acLocalLastPre: ' | Local last4: ',
     acRedeemUsed: 'Redeem code used', acRedeemUsedDetail: 'Code ', acRedeemUsedSuf: ' already used, one use each',
     acRedeemToast: 'This code was used',
-    acPermanent: 'Lifetime', acMonthSuf: ' months', acPermanentPro: 'Lifetime Pro ✓', acValidColon: 'Valid: '
+    acPermanent: 'Lifetime', acMonthSuf: ' months', acPermanentPro: 'Lifetime Pro ✓', acValidColon: 'Valid: ',
+    acBuyTitle: 'Buy Code', acBuySub: 'Scan to pay', acRedeemTitle: 'Use Code', acRedeemSub: 'Have one',
+    acScanTitle: 'Scan QR', acInfoEntry: 'History & ID', acHdrBuy: 'Buy', acHdrRedeem: 'Code',
+    acHdrScan: 'Scan', acScanHint: 'Scan with phone for code', acStandardHint: 'Current: Free'
   },
   'ja-JP': {
     acTitle: 'プレミアム', acValidPre: '有効期限 ', acActivate: 'ライセンス認証',
@@ -937,7 +950,10 @@ const AC_LOCALE = {
     acMismatch: '端末ID不一致', acCodeDevPre: 'コード端末: ', acLocalLastPre: ' | 本機下4桁: ',
     acRedeemUsed: '引換済み', acRedeemUsedDetail: 'コード ', acRedeemUsedSuf: ' は使用済み（各1回のみ）',
     acRedeemToast: 'このコードは使用済み',
-    acPermanent: '永久', acMonthSuf: ' か月', acPermanentPro: '永久プレミアム ✓', acValidColon: '有効期限: '
+    acPermanent: '永久', acMonthSuf: ' か月', acPermanentPro: '永久プレミアム ✓', acValidColon: '有効期限: ',
+    acBuyTitle: '購入コード', acBuySub: 'スマホ決済', acRedeemTitle: 'コード認証', acRedeemSub: '所持済み',
+    acScanTitle: 'QR認証', acInfoEntry: '履歴と端末', acHdrBuy: '購入', acHdrRedeem: 'コード',
+    acHdrScan: 'QR認証', acScanHint: 'スマホでQR読取', acStandardHint: '現在：無料版'
   }
 }
 

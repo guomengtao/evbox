@@ -1,0 +1,856 @@
+<!-- Ev工具箱 高级版子页：设备 ID 二维码（扫码激活）（2026-12-28 自 activation.ux 拆出，页头改 .hdr 胶囊对齐 Ev课程表） -->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.acHdrScan }}</text>
+      </div>
+    </div>
+    <scroll class="page-scroll" scroll-y="{{true}}">
+      <div class="step-card" style="background-color: {{ theme.card }}">
+        <div class="step-header">
+          <text class="step-title" style="color: {{ theme.text }}">{{ t.acStepCode }}</text>
+        </div>
+        <text class="step-desc" style="color: {{ theme.textSecondary }}">{{ t.acGetCode }}</text>
+        <div class="device-row">
+          <text class="device-label" style="color: {{ theme.textSecondary }}">{{ t.acDeviceId }}</text>
+          <text class="device-value" style="color: {{ theme.accent }}">{{ deviceIdDisplay }}</text>
+        </div>
+      </div>
+
+      <div class="qr-section qr-section-full" if="{{ qrText }}">
+        <qrcode class="qr-code" value="{{ qrText }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+        <text class="qr-label" style="color: {{ theme.textSecondary }}">{{ t.acQrRedeem }}</text>
+      </div>
+
+      <div class="qr-section" if="{{ !qrText }}">
+        <text class="qr-loading" style="color: {{ theme.textMuted }}">{{ t.acQrLoading }}</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from "@system.router"
+import prompt from "@system.prompt"
+
+// 日志开关：发布态关闭，避免手环上字符串拼接与 IPC 开销
+var DEBUG = false
+function dlog() {
+  if (DEBUG) console.log.apply(console, arguments)
+}
+import vibrator from "@system.vibrator"
+const store = require("../../../data/store.js")
+const authStore = require("../../../data/auth-store.js")
+const version = require("../../../data/version.js")
+const crypto = require("../../../lib/crypto.js")
+var I18N = require("../../../common/i18n.js")
+
+/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块缓存跨页不共享。
+   状态串/到期串是 loadStatus 算好的字符串，语言变了要重算。 */
+var L10N = I18N.getT("zh-CN").ac
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    var lang = I18N.langFromPref(pref, "")
+    L10N = I18N.getT(lang).ac
+    page.t = L10N
+    if (!page.deviceId) page.deviceIdDisplay = L10N.acGetting
+    if (page._lang !== lang) {
+      page._lang = lang
+      if (page.loadStatus) page.loadStatus()
+    }
+  })
+}
+
+var ACTIVATION_URL = "https://app-auth.gudq.com/activate.html?deviceId="
+// 2026-12-28：EvBox 工具箱高级版商品直链（产品ID 02）。
+// 与 Ev课程表 v2 购买页同口径：二维码用短直链，避免带 deviceId 后 QR 密度过高、
+// 手环小屏扫码失败；订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 02 识别。
+var AFDIAN_DIRECT_URL = "https://ifdian.net/item/95fce392026a11f29a6b52540083324c"
+// app-auth 激活产品 ID（产品 02 ↔ 上面购买链接一一对应；发布闸门按此常量核验激活页归属，
+// 短跳转 https://app-auth.gudq.com/go/evbox 也归属本产品）。
+var PRODUCT_ID = "02"
+var ACTIVATION_GO_URL = "https://app-auth.gudq.com/go/evbox"
+
+function doVibrate() {
+  try {
+    vibrator.vibrate({ mode: "short" })
+  } catch (e) {}
+}
+
+function formatDate(ts) {
+  if (!ts) return ''
+  var d = new Date(ts)
+  var y = d.getFullYear()
+  var m = String(d.getMonth() + 1)
+  if (m.length < 2) m = '0' + m
+  var day = String(d.getDate())
+  if (day.length < 2) day = '0' + day
+  return y + '-' + m + '-' + day
+}
+
+export default {
+  // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
+  // Ev工具箱首页，与「返回上一层」的预期不符（2026-11-15 Tom 反馈）。
+  // 各页头部返回按钮本来就是 router.back()，这里与之保持一致。
+  onBackPress() {
+    try {
+      router.back()
+    } catch (e) {}
+    return true
+  },
+
+  private: {
+    iconTheme: "dark",
+    theme: {
+      bg: '#1a1a2e',
+      card: '#16213e',
+      cardLight: '#0f3460',
+      accent: '#7ec8e3',
+      text: '#ffffff',
+      textSecondary: '#888899',
+      textMuted: '#555566',
+      border: '#0f3460',
+      borderLight: '#2a2a5a'
+    },
+    statusText: L10N.acLoading,
+    statusColor: '#888899',
+    statusDetail: '',
+    historyList: [],
+    installTimeText: '',
+    expireTimeText: '',
+    afdianUrl: AFDIAN_DIRECT_URL,
+    activationGoUrl: ACTIVATION_GO_URL,
+    deviceId: '',
+    deviceIdDisplay: L10N.acGetting,
+    qrText: '',
+    cell0: null, cell1: null, cell2: null, cell3: null,
+    cell4: null, cell5: null, cell6: null, cell7: null,
+    cell8: null, cell9: null, cell10: null, cell11: null,
+    cell12: null, cell13: null, cell14: null, cell15: null,
+    cell16: null, cell17: null,
+    cursor: 0,
+    verifyResult: '',
+    verifyDetail: '',
+    t: L10N,
+    _lang: '',
+    verifySuccess: false,
+    versionText: '',
+    deviceInfoParams: '',
+    channelParam: version.channel || ''
+  },
+
+  onInit() {
+    applyLang(this)
+    var self = this
+    store.getTheme(function(t, themeName) {
+      self.theme = t
+      self.updateIconSrc(themeName)
+    })
+    self.versionText = version.versionName
+    self.fetchDeviceId()
+    self.loadStatus()
+    self.loadHistory()
+  },
+
+  onShow() {
+    applyLang(this)
+    var self = this
+    store.getTheme(function(t, themeName) {
+      self.theme = t
+      self.updateIconSrc(themeName)
+    })
+  },
+
+  updateIconSrc: function(themeName) {
+    this.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"
+  },
+
+  loadStatus() {
+    var self = this
+    try {
+      authStore.getFullStatus(function(status) {
+        // 状态文案由本页按布尔生成，不用外部数据源的中文串
+        self.statusColor = status.color
+
+        if (status.isPermanent) {
+          self.statusText = L10N.acPremium
+          self.statusColor = 'green'
+        } else if (status.isActivated && status.isExpired) {
+          self.statusText = L10N.acPremium
+          self.statusColor = 'red'
+        } else if (status.isActivated && status.isExpiring) {
+          self.statusText = L10N.acPremium
+          self.statusColor = '#e67e22'
+        } else if (status.isActivated) {
+          self.statusText = L10N.acPremium
+          self.statusColor = 'green'
+        } else {
+          self.statusText = L10N.acStandard
+          self.statusColor = 'gray'
+        }
+
+        self.statusDetail = status.expireText || ''
+
+        if (status.installTime) {
+          self.installTimeText = formatDate(status.installTime)
+        }
+        if (status.isPermanent) {
+          self.expireTimeText = L10N.acForever
+        } else if (status.expireAt) {
+          self.expireTimeText = formatDate(status.expireAt)
+        } else {
+          self.expireTimeText = ''
+        }
+      })
+    } catch (e) {
+      dlog('[ACTIVATION] loadStatus error: ' + e)
+    }
+  },
+
+  loadHistory() {
+    var self = this
+    try {
+      authStore.getHistory(function(history) {
+        self.historyList = history || []
+      })
+    } catch (e) {
+      dlog('[ACTIVATION] loadHistory error: ' + e)
+    }
+  },
+
+  fetchDeviceId() {
+    var self = this
+    try {
+      var device = require("@system.device")
+      device.getDeviceId({
+        success: function(data) {
+          var raw = data.deviceId || ''
+          if (!raw || raw === 'NA' || raw === 'unknown' || raw === 'null') {
+            self._fallbackToLocalUUID()
+          } else {
+            self.deviceId = raw
+            self.deviceIdDisplay = raw.slice(-6)
+            self.updateQrText()
+            self.fetchDeviceInfo()
+          }
+        },
+        fail: function() {
+          self._fallbackToLocalUUID()
+        }
+      })
+    } catch (e) {
+      self._fallbackToLocalUUID()
+    }
+  },
+
+  _fallbackToLocalUUID() {
+    var self = this
+    var deviceUuid = require("../../../utils/device-uuid.js")
+    deviceUuid.getLocalDeviceId(function(id) {
+      self.deviceId = id
+      self.deviceIdDisplay = id.slice(-6)
+      self.updateQrText()
+      self.fetchDeviceInfo()
+    })
+  },
+
+  fetchDeviceInfo() {
+    var self = this
+    try {
+      var device = require("@system.device")
+      device.getInfo({
+        success: function(ret) {
+          var params = []
+          if (ret.model) params.push('m=' + encodeURIComponent(ret.model))
+          if (ret.product) params.push('p=' + encodeURIComponent(ret.product))
+          if (ret.osVersionCode != null) params.push('o=' + ret.osVersionCode)
+          if (ret.platformVersionCode != null) params.push('v=' + ret.platformVersionCode)
+          if (ret.deviceType) params.push('t=' + encodeURIComponent(ret.deviceType))
+          if (ret.screenShape) params.push('s=' + encodeURIComponent(ret.screenShape))
+          if (ret.screenWidth != null) params.push('w=' + ret.screenWidth)
+          if (ret.screenHeight != null) params.push('h=' + ret.screenHeight)
+          if (ret.APILevel != null) params.push('a=' + ret.APILevel)
+          if (ret.language) params.push('l=' + encodeURIComponent(ret.language))
+          self.deviceInfoParams = params.join('&')
+          self.updateQrText()
+        },
+        fail: function() {
+          self.deviceInfoParams = ''
+          self.updateQrText()
+        }
+      })
+    } catch (e) {
+      self.deviceInfoParams = ''
+      self.updateQrText()
+    }
+  },
+
+  updateQrText() {
+    var self = this
+    if (self.deviceId) {
+      var qr = ACTIVATION_URL + encodeURIComponent(self.deviceId)
+      if (self.deviceInfoParams) {
+        qr = qr + '&' + self.deviceInfoParams
+      }
+      if (self.versionText) {
+        qr = qr + '&r=' + encodeURIComponent(self.versionText)
+      }
+      if (self.channelParam) {
+        qr = qr + '&c=' + encodeURIComponent(self.channelParam)
+      }
+      if (qr.length > 200 && self.channelParam) {
+        qr = ACTIVATION_URL + encodeURIComponent(self.deviceId) + '&c=' + encodeURIComponent(self.channelParam)
+        if (self.versionText) {
+          var tmp = qr + '&r=' + encodeURIComponent(self.versionText)
+          if (tmp.length <= 200) qr = tmp
+        }
+      }
+      self.qrText = qr
+
+      self.afdianUrl = AFDIAN_DIRECT_URL
+    }
+  },
+
+  goBack() {
+    router.back()
+  },
+
+  onCellClick(index) {
+    doVibrate()
+    this.cursor = index
+  },
+
+  onKeyPress(digit) {
+    doVibrate()
+    var idx = this.cursor
+    this['cell' + idx] = digit
+    if (this.cursor < 17) {
+      this.cursor = this.cursor + 1
+    }
+  },
+
+  onDelete() {
+    doVibrate()
+    var idx = this.cursor
+    if (this['cell' + idx] === null || this['cell' + idx] === undefined) {
+      if (this.cursor > 0) {
+        this.cursor = this.cursor - 1
+        idx = this.cursor
+      }
+    }
+    this['cell' + idx] = null
+    if (this.cursor > 0) {
+      this.cursor = this.cursor - 1
+    }
+  },
+
+  onClear() {
+    doVibrate()
+    for (var i = 0; i < 18; i++) {
+      this['cell' + i] = null
+    }
+    this.cursor = 0
+  },
+
+  doVerify() {
+    var code = ''
+    for (var i = 0; i < 18; i++) {
+      var val = this['cell' + i]
+      if (val === null || val === undefined) {
+        this.verifySuccess = false
+        this.verifyResult = L10N.acNeed18
+        this.verifyDetail = ''
+        prompt.showToast({ message: L10N.acNeed18 })
+        return
+      }
+      code += val
+    }
+
+    var deviceId = this.deviceId
+
+    if (!deviceId) {
+      this.verifySuccess = false
+      this.verifyResult = L10N.acNoDevice
+      this.verifyDetail = ''
+      prompt.showToast({ message: L10N.acNoDevice })
+      return
+    }
+
+    var self = this
+
+    authStore.verifyMasterCode(code, deviceId, function(masterResult) {
+      if (masterResult.success) {
+        self.verifySuccess = true
+        self.verifyResult = L10N.acOkPre + masterResult.duration + L10N.acDaySuf
+        self.verifyDetail = ''
+
+        authStore.markActivated(masterResult.duration, code, '', function(success) {
+          if (success) {
+            prompt.showToast({ message: masterResult.message || L10N.acSuccess })
+            self.loadStatus()
+            self.loadHistory()
+          } else {
+            self.verifySuccess = false
+            self.verifyResult = L10N.acFail
+            self.verifyDetail = L10N.acSaveFail
+            prompt.showToast({ message: L10N.acSaveToast })
+          }
+        })
+        return
+      }
+
+      if (masterResult.blockReason === 'not_expired') {
+        self.verifySuccess = false
+        self.verifyResult = masterResult.reason
+        self.verifyDetail = L10N.acStillValid
+        prompt.showToast({ message: masterResult.reason })
+        return
+      }
+
+      if (masterResult.blockReason === 'limit_reached') {
+        self.verifySuccess = false
+        self.verifyResult = masterResult.reason
+        self.verifyDetail = ''
+        prompt.showToast({ message: masterResult.reason })
+        return
+      }
+
+      var decrypted = crypto.decryptActivationCode(code)
+      if (!decrypted || !decrypted.valid) {
+        self.verifySuccess = false
+        self.verifyResult = decrypted ? decrypted.reason : L10N.acInvalid
+        self.verifyDetail = ''
+        prompt.showToast({ message: L10N.acInvalid })
+        return
+      }
+
+      var deviceIdLast4 = deviceId.substring(deviceId.length - 4)
+      // 大小写不敏感：DEVICE_CHARSET 中 A-Z 与 a-z 是两组不同字符，设备端 UUID 只生成小写，
+      // 生成端若做过大写归一，同一台设备会被判成他人设备。
+      if (String(decrypted.deviceId).toUpperCase() !== String(deviceIdLast4).toUpperCase()) {
+        self.verifySuccess = false
+        self.verifyResult = L10N.acMismatch
+        self.verifyDetail = L10N.acCodeDevPre + decrypted.deviceId + L10N.acLocalLastPre + deviceIdLast4
+        prompt.showToast({ message: L10N.acMismatch })
+        return
+      }
+
+      authStore.loadUsedRedeemCodes(function(usedRedeemList) {
+        if (usedRedeemList.indexOf(decrypted.redeemCode) !== -1) {
+          self.verifySuccess = false
+          self.verifyResult = L10N.acRedeemUsed
+          self.verifyDetail = L10N.acRedeemUsedDetail + decrypted.redeemCode + L10N.acRedeemUsedSuf
+          prompt.showToast({ message: L10N.acRedeemToast })
+          return
+        }
+
+        var months = parseInt(decrypted.months, 10)
+
+        var isPermanent = months === 99
+        var days = isPermanent ? -1 : months * 30
+        var durationLabel = isPermanent ? L10N.acPermanent : (months + L10N.acMonthSuf)
+
+        self.verifySuccess = true
+        self.verifyResult = L10N.acOkPre + (isPermanent ? L10N.acPermanentPro : (months + L10N.acMonthSuf))
+        self.verifyDetail = isPermanent ? '' : (L10N.acValidColon + months + L10N.acMonthSuf)
+
+        authStore.markActivated(days, code, decrypted.redeemCode, function(success) {
+          if (success) {
+            authStore.saveUsedCode(code)
+            authStore.saveUsedRedeemCode(decrypted.redeemCode)
+            prompt.showToast({ message: L10N.acSuccess + ' ' + durationLabel })
+            self.loadStatus()
+            self.loadHistory()
+          } else {
+            self.verifySuccess = false
+            self.verifyResult = L10N.acFail
+            self.verifyDetail = L10N.acSaveFail
+            prompt.showToast({ message: L10N.acSaveToast })
+          }
+        })
+      })
+    })
+  }
+}
+</script>
+
+
+<style>
+@import '../../../common/header.css';
+
+/* 与 Ev课程表子页同一骨架：.hdr 胶囊页头 + 可滚动主体（192px 宽）。 */
+.page {
+  flex-direction: column;
+  padding: 32px 12px 16px 12px;
+  width: 100%;
+  height: 100%;
+}
+
+.header-title {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.page-scroll {
+  flex: 1;
+  flex-direction: column;
+}
+
+.status-card {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 22px 14px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.status-main {
+  font-size: 44px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.status-expiry {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.status-version {
+  font-size: 24px;
+}
+
+.status-details {
+  flex-direction: column;
+  padding-left: 0;
+  margin-top: 6px;
+}
+
+.status-detail-line {
+  font-size: 28px;
+  margin-bottom: 2px;
+}
+
+.status-actions {
+  flex-direction: row;
+  width: 100%;
+  padding-left: 12px;
+}
+
+.renew-btn {
+  width: 80px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 24px; line-height: 34px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.history-list {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 14px 14px;
+  margin-bottom: 14px;
+}
+
+.history-item {
+  flex-direction: column;
+  padding: 10px 0;
+}
+
+.history-row {
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-divider {
+  height: 1px;
+  background-color: rgba(255,255,255,0.05);
+  margin-top: 10px;
+  width: 100%;
+}
+
+.history-left {
+  flex-direction: column;
+}
+
+.history-date {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.history-type {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.history-right {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.history-duration {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.history-status {
+  font-size: 24px;
+}
+
+.history-empty {
+  padding: 20px 12px;
+  align-items: center;
+}
+
+.history-empty-text {
+  font-size: 28px;
+}
+
+.device-card {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 18px 14px;
+  margin-bottom: 14px;
+}
+
+.device-info-row {
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.device-info-label {
+  font-size: 28px;
+}
+
+.device-info-value {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.step-card {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 18px 14px;
+  margin-bottom: 8px;
+}
+
+.step-header {
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.step-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 10px;
+}
+
+.step-badge-text {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.step-title {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.step-desc {
+  font-size: 28px;
+  line-height: 38px;
+  margin-bottom: 14px;
+}
+
+.step-arrow {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.device-row {
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  padding: 10px 0;
+  margin-bottom: 10px;
+}
+
+.device-label {
+  font-size: 28px;
+  width: 80px;
+}
+
+.device-value {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.qr-section {
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.qr-section-full {
+  width: 100%;
+}
+
+.qr-code {
+  width: 100%;
+  height: auto;
+}
+
+.qr-label {
+  font-size: 24px;
+  margin-top: 8px;
+}
+
+.qr-loading {
+  font-size: 28px;
+  padding: 20px 0;
+}
+
+.cells-grid {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 0px;
+  margin-bottom: 12px;
+}
+
+.cells-row {
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.cell {
+  flex: 1;
+  height: 50px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+  margin: 0px;
+  justify-content: center;
+  align-items: center;
+}
+
+.cell-active {
+  border-width: 2px;
+}
+
+.cell-text {
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 40px;
+}
+
+.keypad {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.keypad-row {
+  flex-direction: row;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.keypad-btn {
+  width: 75px;
+  height: 50px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+  justify-content: center;
+  align-items: center;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.keypad-text {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.verify-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+}
+
+.verify-btn-text {
+  font-size: 30px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.result-box {
+  flex-direction: column;
+  border-radius: 8px;
+  border-width: 2px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.result-label {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.result-code {
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.result-detail {
+  font-size: 24px;
+}
+
+.bottom-spacer {
+  height: 30px;
+}
+
+@media (shape: pill-shaped) {
+  .page {
+    padding: 26px 12px 18px 12px;
+  }
+}
+
+@media (shape: circle) {
+  .page {
+    padding: 44px 36px 44px 36px;
+  }
+}
+
+@media (shape: rect) {
+  .page {
+    padding: 8px 8px 10px 8px;
+  }
+}
+</style>

@@ -1,138 +1,122 @@
+<!-- 设置页
+     2026-12-28 改版：结构与视觉骨架对齐 Ev课程表 settings.ux
+     （common/header.css 的 .hdr 胶囊页头 → 分组卡片 .group/.group-title → 行 .row/.info-row → 页脚版本号+退出按钮）。
+     功能与文案沿用 Ev工具箱自有：昵称 / 语言 / 主题配色 / 字号 / 首页设置 / 工具 / 同步器留言 / 同步通道 /
+     数据备份 / 高级版 / 打赏支持 / 欢迎页。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24 -->
 <import name="unlock-dialog" src="../../components/unlock-dialog"></import>
 <template>
-  <div class="settings-page" style="background-color: {{ theme.bg }}">
-    <div class="back-header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-      </div>
-      <text class="header-title" style="color: {{ theme.text }}">{{ t.title }}</text>
-      <div class="header-placeholder"></div>
-    </div>
-
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row nickname-row" onclick="openNicknameEdit">
-        <text class="row-label nickname-label" style="color: {{ theme.text }}">{{ t.nickname }}</text>
-        <div class="row-right nickname-value-wrap">
-          <text class="row-value nickname-value" if="{{ nickname }}" style="color: {{ theme.accent }}">{{ nickname }}</text>
-          <text class="row-hint" if="{{ !nickname }}" style="color: {{ theme.textMuted }}">{{ t.nicknameHint }}</text>
-        </div>
-      </div>
-    </div>
-
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row lang-row" onclick="cycleLang">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.language }}</text>
-        <div class="row-right">
-          <text class="row-value" style="color: {{ theme.accent }}">{{ langLabel }}</text>
-        </div>
-      </div>
-    </div>
-
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="group-title-row" onclick="toggleTheme">
-        <text class="group-title" style="color: {{ theme.text }}">{{ t.theme }}</text>
-        <div class="row-right">
-        </div>
-      </div>
-      <div if="{{ showTheme }}" style="flex-direction: column">
-        <div style="flex-direction: row; justify-content: center">
-          <div for="{{ themesRow1 }}" class="theme-item {{ currentThemeKey === $item.key ? 'active' : '' }}" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
-            <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <scroll class="settings-scroll" scroll-y="{{true}}">
+      <div class="page-body">
+        <div class="hdr">
+          <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+            <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+            <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
           </div>
         </div>
-        <div style="flex-direction: row; justify-content: center">
-          <div for="{{ themesRow2 }}" class="theme-item {{ currentThemeKey === $item.key ? 'active' : '' }}" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
-            <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+
+        <!-- 个人 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpPerson }}</text>
+          <div class="row info-row" onclick="openNicknameEdit">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.nickname }}</text>
+            <text class="info-value" style="color: {{ nickname ? theme.text : theme.textMuted }}">{{ nickname ? nickname : t.unset }}</text>
+          </div>
+          <div class="row info-row" onclick="cycleLang">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.language }}</text>
+            <text class="info-value" style="color: {{ theme.text }}">{{ langLabel }}</text>
+          </div>
+          <div class="row" onclick="toggleTheme">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.theme }}</text>
+          </div>
+          <div if="{{ showTheme }}" class="theme-panel">
+            <div class="theme-row">
+              <div for="{{ themesRow1 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
+                <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
+                <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+              </div>
+            </div>
+            <div class="theme-row">
+              <div for="{{ themesRow2 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
+                <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
+                <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+              </div>
+            </div>
+          </div>
+          <div class="row" onclick="toggleFontSize">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
+            <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
+          </div>
+          <div if="{{ showFontSize }}" class="font-size-body">
+            <div class="scale-row">
+              <input class="scale-btn" type="button" value="−" onclick="decreaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
+              <text class="scale-value" style="color: {{ theme.accent }}">{{ displaySize }}px</text>
+              <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
+            </div>
+            <div class="preview-box" style="background-color: {{ theme.bg }}">
+              <text class="preview-text" style="font-size: {{ previewDisplaySize }}px; color: {{ theme.text }}">{{ t.sample }}</text>
+            </div>
+            <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ t.fontScope }}</text>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="group-title-row lang-row" onclick="toggleFontSize">
-        <text class="group-title" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
-        <div class="row-right">
-          <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
+        <!-- 功能 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpFeature }}</text>
+          <div class="row" onclick="openHomepageSettings">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
+          </div>
+          <div class="row" onclick="openTools">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
+          </div>
+          <div class="row info-row" onclick="openSyncChat">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.syncChat }}</text>
+            <text class="info-value" style="color: {{ theme.text }}">{{ chatHint }}</text>
+          </div>
+          <div class="row">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChannel }}</text>
+            <div class="switch-track" style="background-color: {{ syncEnabled ? theme.accent : theme.border }}" onclick="toggleSyncChannel">
+              <div class="switch-thumb" style="left: {{ syncEnabled ? '20px' : '2px' }}; background-color: {{ theme.bg }}"></div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div if="{{ showFontSize }}" class="font-size-body">
-        <div class="scale-row">
-          <input class="scale-btn" type="button" value="−" onclick="decreaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
-          <text class="scale-value" style="color: {{ theme.accent }}">{{ displaySize }}px</text>
-          <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
-        </div>
-        <div class="preview-box" style="background-color: {{ theme.cardLight }}">
-          <text class="preview-text" style="font-size: {{ previewDisplaySize }}px; color: {{ theme.text }}">{{ t.sample }}</text>
-        </div>
-        <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ t.fontScope }}</text>
-      </div>
-    </div>
 
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row row-hint-below" onclick="openHomepageSettings">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.homeSettingsHint }}</text>
+        <!-- 数据 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpData }}</text>
+          <div class="row" onclick="openBackupRestore">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row row-hint-below" onclick="openTools">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.toolsHint }}</text>
+        <!-- 关于 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpAbout }}</text>
+          <div class="row" onclick="openActivation">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
+          </div>
+          <div class="row" onclick="openDonate">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
+          </div>
+          <div class="row" onclick="goToWelcome">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.welcome }}</text>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row row-hint-below" onclick="openSyncChat">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChat }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ chatHint }}</text>
+        <div class="settings-footer">
+          <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }} ({{ versionCode }})</text>
+          <input class="exit-app-btn" type="button"
+                 value="{{ exitConfirm ? t.exitConfirm : t.exitApp }}"
+                 onclick="quitApp"
+                 style="background-color: {{ theme.card }}; color: {{ exitConfirm ? theme.deleteText : theme.text }}" />
         </div>
       </div>
-      <div class="divider" style="background-color: {{ theme.border }}"></div>
-      <div class="row">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChannel }}</text>
-        <div class="switch-track" style="background-color: {{ syncEnabled ? theme.accent : theme.border }}" onclick="toggleSyncChannel">
-          <div class="switch-thumb" style="left: {{ syncEnabled ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="group" style="background-color: {{ theme.card }}">
-      <div class="row row-hint-below" onclick="openBackupRestore">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.backupHint }}</text>
-        </div>
-      </div>
-      <div class="divider" style="background-color: {{ theme.border }}"></div>
-      <div class="row row-hint-below" onclick="openActivation">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.unlock }}</text>
-        </div>
-      </div>
-      <div class="divider" style="background-color: {{ theme.border }}"></div>
-      <div class="row row-hint-below" onclick="openDonate">
-        <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
-        <div class="row-right">
-          <text class="row-hint" style="color: {{ theme.textMuted }}">{{ t.donateHint }}</text>
-        </div>
-      </div>
-    </div>
-
-    <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }}  #{{ versionCode }}</text>
-    <text class="welcome-link" onclick="goToWelcome" style="color: {{ theme.accent }}">{{ t.welcome }}</text>
+    </scroll>
 
     <unlock-dialog id="unlockDialog"></unlock-dialog>
 
-    <div class="overlay-modal" if="{{ showPremiumDialog }}" onclick="dismissPremiumDialog">
+    <div class="overlay-modal" if="{{ showPremiumDialog }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="dismissPremiumDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
         <text class="modal-title" style="color: {{ theme.accent }}">{{ t.premiumDialogTitle }}</text>
         <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.premiumDialogDesc }}</text>
@@ -148,6 +132,8 @@
 <script>
 import router from "@system.router"
 import prompt from "@system.prompt"
+import app from "@system.app"
+import storage from "@system.storage"
 const store = require("../../data/store.js")
 const version = require("../../data/version.js")
 var syncChannel = require("../../data/sync-channel.js")
@@ -155,11 +141,12 @@ var chat = require("../../data/sync-chat.js")
 var I18N = require("../../common/i18n.js")
 
 const sizeLevels = [20, 28, 36, 48, 62, 76]
+/* 退出应用的三秒确认窗口落 storage：本机实测页面 this 与模块变量均不可靠地跨事件保留（2026-11-03 探针）。 */
+const EXIT_KEY = 'evbox_exit_arm'
 
 export default {
   // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
   // Ev工具箱首页，与「返回上一层」的预期不符（2026-11-15 Tom 反馈）。
-  // 各页头部返回按钮本来就是 router.back()，这里与之保持一致。
   onBackPress() {
     try {
       router.back()
@@ -206,7 +193,8 @@ export default {
     versionCode: 0,
     showPremiumDialog: false,
     showFontSize: false,
-    showTheme: false
+    showTheme: false,
+    exitConfirm: false
   },
 
   onInit() {
@@ -254,9 +242,7 @@ export default {
     })
   },
 
-  /* 语言偏好：Auto → 简体 → 繁體 → English → 日本語 五态循环。
-     偏好值统一走 norm 归一，旧版落盘的 'zh' / 'zh_TW' 自动升级，无需迁移代码。
-     storage.set 带 success/fail 双回调，写盘失败保持原显示，避免「界面切了没落盘」假成功。 */
+  /* 语言偏好：Auto → 简体 → 繁體 → English → 日本語 五态循环。 */
   loadLocale() {
     const self = this
     const apply = function(pref) {
@@ -264,8 +250,6 @@ export default {
       const clean = I18N.LOCALES.indexOf(n) >= 0 ? n : "auto"
       I18N.setPref(clean)
       self.pref = clean
-      // forPref 返回整本字典（app/lang/settings 三层），模板用的是平铺 t.xxx，
-      // 必须取 .settings 这一层；语言标签另从 dict.lang 取，别混用。
       const dict = I18N.forPref(clean)
       self.t = dict.settings
       self.langLabel = dict.lang[clean] || "Auto"
@@ -274,7 +258,6 @@ export default {
     const mem = I18N.getPref()
     if (mem !== null && mem !== undefined) apply(mem)
     try {
-      const storage = require("@system.storage")
       storage.get({
         key: "evbox_locale",
         success: function(v) { apply(v || "auto") },
@@ -290,12 +273,11 @@ export default {
     const cur = I18N.LOCALES.indexOf(this.pref) >= 0 ? this.pref : "auto"
     const next = I18N.LOCALES[(I18N.LOCALES.indexOf(cur) + 1) % I18N.LOCALES.length]
     try {
-      const storage = require("@system.storage")
       storage.set({
         key: "evbox_locale",
         value: next,
         success: function() { self.loadLocale() },
-        fail: function() { /* 写盘失败保持原显示，不误报切换成功 */ }
+        fail: function() {}
       })
     } catch (e) {}
   },
@@ -305,10 +287,7 @@ export default {
     var next = !this.syncEnabled
     syncChannel.setEnabled(next, function() {
       self.syncEnabled = next
-      // 通道在 app.ux 的 onCreate 建立，改开关需重启应用才生效
-      prompt.showToast({
-        message: next ? self.t.syncOn : self.t.syncOff
-      })
+      prompt.showToast({ message: next ? self.t.syncOn : self.t.syncOff })
     })
   },
 
@@ -321,7 +300,6 @@ export default {
   },
 
   updatePreviews() {
-    // Use same formula as index.ux computeFontSizes to preview actual homepage size
     var norm = Math.round(this.displaySize * 32 / 48)
     if (norm < 20) norm = 20
     if (norm > 40) norm = 40
@@ -335,8 +313,6 @@ export default {
     store.setBaseFontSize(size)
     this.updatePreviews()
   },
-
-  set20() { this.setSize(20) },
 
   decreaseFont() {
     for (var i = sizeLevels.length - 1; i >= 0; i--) {
@@ -384,7 +360,6 @@ export default {
 
   loadNickname() {
     var self = this
-    var storage = require("@system.storage")
     storage.get({
       key: "chinese_input_nickname_result",
       success: function(data) {
@@ -413,7 +388,6 @@ export default {
   },
 
   openNicknameEdit() {
-    var storage = require("@system.storage")
     storage.set({ key: "chinese_input_title", value: this.t.nickname, success: function() {} })
     storage.set({ key: "chinese_input_placeholder", value: this.t.nicknameHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.nickname, success: function() {} })
@@ -459,6 +433,36 @@ export default {
     router.push({ uri: "/pages/welcome" })
   },
 
+  /* 退出应用：3 秒二次确认口径（storage 记时，跨事件可靠） */
+  quitApp() {
+    var self = this
+    var now = Date.now()
+    function arm() {
+      storage.set({ key: EXIT_KEY, value: String(now), success: function() {} })
+      self.exitConfirm = true
+      setTimeout(function() {
+        self.exitConfirm = false
+      }, 3000)
+    }
+    storage.get({
+      key: EXIT_KEY,
+      success: function(v) {
+        var at = parseInt(v, 10) || 0
+        if (at && now - at < 3000) {
+          storage.delete({ key: EXIT_KEY, fail: function() {} })
+          try {
+            app.terminate()
+          } catch (e) {}
+          return
+        }
+        arm()
+      },
+      fail: function() {
+        arm()
+      }
+    })
+  },
+
   goBack() {
     router.back()
   }
@@ -466,182 +470,149 @@ export default {
 </script>
 
 <style>
-.settings-page {
-  flex-direction: column;
+@import '../../common/header.css';
+
+/* 与 Ev课程表 settings.ux 同一骨架与尺寸预算（192px 宽：页面 padding 12，卡片内 8）。 */
+.page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
-  
-  padding: 44px 10px 12px 10px;
-  position: relative;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
-.back-header {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  margin-bottom: 14px;
-  padding: 0 4px;
-}
-
-.back-btn-wrapper {
-  width: 48px;
-  height: 40px;
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.back-btn-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.header-title {
+.settings-scroll {
   flex: 1;
-  font-size: 30px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 40px;
-  lines: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.header-placeholder {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
+.page-body {
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 12px 12px 12px;
+  box-sizing: border-box;
 }
 
+/* ---- 分组卡片 ---- */
 .group {
   flex-direction: column;
-  border-radius: 12px;
-  padding: 18px 14px;
-  margin-bottom: 14px;
+  width: 100%;
+  border-radius: 14px;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
 }
 
 .group-title {
   font-size: 28px;
   font-weight: bold;
-  opacity: 0.8;
   line-height: 38px;
-}
-
-.group-title-row {
-  flex-direction: row;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.font-size-body {
-  flex-direction: column;
+  padding-left: 2px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
 }
 
 .row {
   flex-direction: row;
-  width: 100%;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-}
-
-/* ev-six P1：标签+提示同行的译文合计常超 7P（如「同步器留言/與同步器溝通」11P），
-   统一改为标签上行、提示下行；字号仍守 24/28 两档，不靠缩字号换空间。 */
-.row-hint-below {
-  flex-direction: column;
-  align-items: flex-start;
-}
-.row-hint-below .row-hint {
-  margin-right: 0;
-  margin-top: 2px;
   width: 100%;
-  max-lines: 1;
-  text-overflow: ellipsis;
+  padding: 4px 0;
+  min-height: 46px;
+  box-sizing: border-box;
 }
 
 .row-label {
-  font-size: 30px;
+  font-size: 28px;
+  line-height: 38px;
   flex-shrink: 0;
-  line-height: 40px;
 }
 
-.row-right {
-  flex-direction: row;
-  align-items: center;
-  flex-shrink: 1;
-  /* 右值区必须自适应剩余宽度，不能给 width:100% —— 那会占满整行把左侧
-     「字号」标签挤出去，导致「字号」与「48px」重叠（2026-10-02 用户反馈）。 */
-  min-width: 0;
-  overflow: hidden;
+/* 信息行竖排：标签 24px 灰在上 / 值 28px 粗体在下（与课程表一致） */
+.info-row {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-.row-value {
-  font-size: 28px;
-  margin-right: 6px;
-  line-height: 38px;
-}
-
-.row-hint {
-  font-size: 28px;
-  margin-right: 6px;
-  max-lines: 1;
-  min-width: 0;
-  line-height: 38px;
-}
-
-.size-indicator {
+.info-label {
   font-size: 24px;
-  margin-right: 6px;
-  max-lines: 1;
-  min-width: 0;
-  line-height: 32px;
+  line-height: 34px;
   flex-shrink: 0;
 }
 
-.divider {
-  height: 1px;
-  margin: 6px 0;
+.info-value {
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: bold;
+  width: 100%;
+  lines: 2;
 }
 
+/* ---- 开关 ---- */
 .switch-track {
-  width: 44px;
-  height: 24px;
-  border-radius: 12px;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
   flex-shrink: 0;
   position: relative;
 }
 
 .switch-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
   position: absolute;
   top: 2px;
+}
+
+/* ---- 主题色板（与课程表抽屉同一视觉 token，内联展开在分组卡下） ---- */
+.theme-panel {
+  flex-direction: column;
+  width: 100%;
+}
+
+.theme-row {
+  flex-direction: row;
+  width: 100%;
 }
 
 .theme-item {
   flex-direction: column;
   align-items: center;
   flex: 1;
-  padding: 12px 0;
-  border-radius: 8px;
+  padding: 8px 0;
+  border-radius: 10px;
   border: 2px solid transparent;
 }
 
 .theme-dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
 }
 
 .theme-name {
-  font-size: 28px;
-  margin-top: 4px;
+  font-size: 24px;
+  margin-top: 2px;
   text-align: center;
-  line-height: 38px;
+  line-height: 34px;
+}
+
+.size-indicator {
+  font-size: 24px;
+  line-height: 34px;
+  flex-shrink: 0;
+}
+
+.font-size-body {
+  flex-direction: column;
+  width: 100%;
 }
 
 .scale-row {
@@ -649,7 +620,7 @@ export default {
   width: 100%;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .scale-btn {
@@ -672,7 +643,7 @@ export default {
 
 .preview-box {
   border-radius: 8px;
-  padding: 12px;
+  padding: 10px;
   align-items: center;
   justify-content: center;
 }
@@ -682,355 +653,128 @@ export default {
   text-align: center;
 }
 
-/* 作用范围说明：ev-six 字号四档下限 24px，行高取 1.33 倍 */
 .scope-hint {
   font-size: 24px;
   line-height: 32px;
   text-align: center;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
-.toggle-btn {
-  width: 60px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 36px;
+/* ---- 页脚 ---- */
+.settings-footer {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .version-text {
   font-size: 24px;
+  line-height: 34px;
   text-align: center;
-  padding-top: 14px;
-  padding-bottom: 8px;
-  line-height: 32px;
+  width: 100%;
+  padding: 2px 0 10px 0;
 }
 
-.welcome-link {
+.exit-app-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
   font-size: 28px;
   text-align: center;
-  padding-bottom: 20px;
-  line-height: 38px;
+  border-width: 0;
+  line-height: 46px;
 }
 
+/* ---- 高级版弹窗 ---- */
 .overlay-modal {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.6);
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  z-index: 1100;
 }
 
 .modal-card {
-  width: 80%;
+  width: 92%;
   border-radius: 16px;
-  padding: 20px 18px;
+  padding: 16px 10px;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .modal-title {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: bold;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   text-align: center;
-  line-height: 40px;
+  line-height: 38px;
 }
 
 .modal-desc {
   font-size: 24px;
   text-align: center;
-  margin-bottom: 18px;
-  line-height: 32px;
+  margin-bottom: 12px;
+  line-height: 34px;
 }
 
 .modal-btn-primary {
   width: 100%;
-  height: 42px;
-  border-radius: 21px;
+  height: 46px;
+  border-radius: 23px;
   font-size: 28px;
   font-weight: bold;
   margin-bottom: 8px;
-  line-height: 42px;
+  line-height: 46px;
 }
 
 .modal-btn-secondary {
   width: 100%;
-  height: 36px;
-  border-radius: 18px;
+  height: 46px;
+  border-radius: 23px;
   font-size: 28px;
-  line-height: 36px;
+  line-height: 46px;
 }
 
-@media (shape: circle) {
-  .settings-page {
-    padding: 44px 36px 44px 36px;
+@media screen and (shape: rect) {
+  .page-body {
+    padding: 0px 20px 16px 20px;
   }
-  .back-header {
-    margin-bottom: 8px;
-    padding: 0 20px;
-    justify-content: center;
-  }
-  .back-btn-wrapper {
-    width: 52px;
-    height: 40px;
-  }
-  .header-title {
+
+  .row-label {
     font-size: 30px;
     line-height: 40px;
-  }
-  .row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .row-right {
-    margin-top: 6px;
-  }
-  .row-label {
-    font-size: 28px;
-    line-height: 38px;
-  }
-  .row-hint {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  .toggle-btn {
-    width: 52px;
-    height: 38px;
-    font-size: 24px;
-    line-height: 38px;
-  }
-  .version-text {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  .overlay-bottom-sheet {
-    padding: 44px 36px 44px 36px;
-  }
-}
-
-@media (shape: capsule), (shape: pill-shaped) {
-  .settings-page {
-    padding: 30px 16px 30px 16px;
-  }
-
-  /* 2026-10-02 按用户反馈：栏目二级解释文案（灰色小字）在胶囊屏 192px 上
-     放不下，且与左侧主标题抢空间，直接隐藏。 */
-  .row-hint,
-  .scope-hint {
-    display: none;
-  }
-
-  /* 主标题与值同步收紧，保证单行不省略 */
-  .row-label {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  .row-value {
-    font-size: 24px;
-    line-height: 32px;
-  }
-
-  .back-header {
-    height: 48px;
-    margin-bottom: 8px;
-    flex-direction: row;
-    width: 100%;
-    align-items: center;
-  }
-  .back-btn-wrapper {
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-    flex-shrink: 0;
-  }
-  /* 占位块本用于 rect 屏标题居中；capsule 192px 下它白占 40px，
-     与 back 40 + padding 32 叠加后仅剩约 80px，Settings 被截成 Se...。隐藏后让标题独占。 */
-  .header-placeholder {
-    display: none;
-  }
-  .header-title {
-    font-size: 24px;
-    line-height: 32px;
-    text-align: center;
-    flex: 1;
-    min-width: 0;
-    lines: 1;
-    text-overflow: ellipsis;
-    margin: 0;
-  }
-
-  .row {
-    padding: 14px 0;
-  }
-
-  .nickname-row {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 14px 0;
-  }
-
-  .nickname-label {
-    font-size: 28px;
-    line-height: 36px;
-    margin-bottom: 2px;
-  }
-
-  .nickname-value-wrap {
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-  }
-
-  .nickname-value {
-    font-size: 28px;
-    line-height: 38px;
-    flex: 1;
-    lines: 1;
-    min-width: 0;
-    text-overflow: ellipsis;
-  }
-
-  /* ev-six 四档下限 24px：30px 下 Language(8字母) 与右侧值合计超 160px 可用宽，
-     实测断成 Languag/e 且值被挤出屏幕；改 24px 并把语言行值移到下一行。 */
-  .row-label {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  .lang-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .lang-row .row-right {
-    margin-top: 2px;
-  }
-
-  .row-hint {
-    display: none;
-  }
-
-    .modal-card {
-    width: 90%;
-    border-radius: 12px;
-    padding: 18px 16px;
-  }
-
-  .modal-title {
-    font-size: 24px;
-    margin-bottom: 10px;
-    line-height: 32px;
-  }
-
-  .modal-desc {
-    font-size: 24px;
-    margin-bottom: 14px;
-    line-height: 32px;
-  }
-
-  .modal-btn-primary {
-    height: 48px;
-    border-radius: 24px;
-    font-size: 24px;
-    margin-bottom: 8px;
-    line-height: 48px;
-  }
-
-  .modal-btn-secondary {
-    height: 44px;
-    border-radius: 22px;
-    font-size: 24px;
-    line-height: 44px;
-  }
-
-  .theme-name {
-    display: none;
-  }
-
-  .toggle-btn {
-    width: 80px;
-    height: 46px;
-    border-radius: 12px;
-    font-size: 30px;
-    line-height: 46px;
-  }
-
-  .group-title-row {
-    margin-bottom: 10px;
   }
 
   .group-title {
-    font-size: 28px;
-    line-height: 36px;
-  }
-
-  .font-size-body {
-    margin-top: 0;
-  }
-
-  .scale-row {
-    margin-bottom: 12px;
-  }
-
-  .scale-btn {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    font-size: 24px;
-    line-height: 48px;
-  }
-
-  .scale-value {
-    font-size: 28px;
-    width: 80px;
-    line-height: 38px;
-  }
-
-  .preview-box {
-    border-radius: 10px;
-    padding: 14px;
-  }
-
-  .scope-hint {
-    font-size: 24px;
-    line-height: 32px;
-    margin-top: 6px;
-  }
-}
-
-@media (shape: rect) {
-  .settings-page {
-    padding: 6px 6px 6px 6px;
-  }
-  .back-header {
-    margin-bottom: 6px;
-  }
-  .back-btn-wrapper {
-    width: 50px;
-    height: 48px;
-  }
-  .header-title {
     font-size: 30px;
     line-height: 40px;
   }
+
+  .info-value {
+    font-size: 30px;
+    line-height: 40px;
+  }
+}
+
+@media screen and (shape: circle) {
+  .page-body {
+    padding: 56px 40px 32px 40px;
+  }
+
   .row-label {
-    font-size: 28px;
-    line-height: 38px;
+    font-size: 30px;
+    line-height: 40px;
   }
-  .row-hint {
-    font-size: 24px;
-    line-height: 32px;
+
+  .group-title {
+    font-size: 30px;
+    line-height: 40px;
   }
-  .toggle-btn {
-    width: 52px;
-    height: 48px;
-    font-size: 24px;
-    line-height: 48px;
+
+  .info-value {
+    font-size: 30px;
+    line-height: 40px;
   }
 }
 </style>

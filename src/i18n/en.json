@@ -39,7 +39,14 @@
       "unlockNow": "Unlock now",
       "cancel": "Cancel",
       "welcome": "Welcome",
-      "language": "Language"
+      "language": "Language",
+      "grpPerson": "Personal",
+      "grpFeature": "Features",
+      "grpData": "Data",
+      "grpAbout": "About",
+      "exitApp": "Exit App",
+      "exitConfirm": "Tap to Exit",
+      "unset": "Not set"
     },
     "home": {
       "brand": "Ev Toolbox",

@@ -39,7 +39,14 @@
       "unlockNow": "立即解锁",
       "cancel": "取消",
       "welcome": "欢迎页",
-      "language": "语言"
+      "language": "语言",
+      "grpPerson": "个人",
+      "grpFeature": "功能",
+      "grpData": "数据",
+      "grpAbout": "关于",
+      "exitApp": "退出应用",
+      "exitConfirm": "再点退出",
+      "unset": "未设置"
     },
     "home": {
       "brand": "Ev工具箱",

@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evbox",
   "name": "Ev工具箱",
-  "versionName": "1.0.145",
-  "versionCode": 146,
+  "versionName": "1.0.148",
+  "versionCode": 149,
   "minPlatformVersion": 1050,
   "icon": "/logo.png",
   "deviceTypeList": [
@@ -164,6 +164,18 @@
         "component": "activation",
         "group": "设置与系统",
         "name_cn": "激活"
+      },
+      "pages/activation/purchase": {
+        "component": "purchase"
+      },
+      "pages/activation/redeem": {
+        "component": "redeem"
+      },
+      "pages/activation/scan": {
+        "component": "scan"
+      },
+      "pages/activation/info": {
+        "component": "info"
       },
       "pages/device-info": {
         "component": "device-info",

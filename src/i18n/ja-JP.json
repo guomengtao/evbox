@@ -39,7 +39,14 @@
       "unlockNow": "今すぐ解除",
       "cancel": "キャンセル",
       "welcome": "ようこそ",
-      "language": "言語"
+      "language": "言語",
+      "grpPerson": "個人",
+      "grpFeature": "機能",
+      "grpData": "データ",
+      "grpAbout": "情報",
+      "exitApp": "アプリ終了",
+      "exitConfirm": "もう一度",
+      "unset": "未設定"
     },
     "home": {
       "brand": "Ev工具箱",
