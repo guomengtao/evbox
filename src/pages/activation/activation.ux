@@ -254,7 +254,10 @@ function applyLang(page) {
 }
 
 var ACTIVATION_URL = "https://app-auth.gudq.com/activate.html?deviceId="
-var AFDIAN_REDIRECT_URL = "https://app-auth.gudq.com/go/ev-timetable?deviceId="
+// 2026-12-28：EvBox 工具箱高级版商品直链（产品ID 02）。
+// 与 Ev课程表 v2 购买页同口径：二维码用短直链，避免带 deviceId 后 QR 密度过高、
+// 手环小屏扫码失败；订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 02 识别。
+var AFDIAN_DIRECT_URL = "https://ifdian.net/item/95fce392026a11f29a6b52540083324c"
 
 function doVibrate() {
   try {
@@ -303,7 +306,7 @@ export default {
     historyList: [],
     installTimeText: '',
     expireTimeText: '',
-    afdianUrl: '',
+    afdianUrl: AFDIAN_DIRECT_URL,
     deviceId: '',
     deviceIdDisplay: L10N.acGetting,
     qrText: '',
@@ -491,17 +494,7 @@ export default {
       }
       self.qrText = qr
 
-      var afd = AFDIAN_REDIRECT_URL + encodeURIComponent(self.deviceId)
-      if (self.deviceInfoParams) {
-        afd = afd + '&' + self.deviceInfoParams
-      }
-      if (self.versionText) {
-        afd = afd + '&r=' + encodeURIComponent(self.versionText)
-      }
-      if (self.channelParam) {
-        afd = afd + '&c=' + encodeURIComponent(self.channelParam)
-      }
-      self.afdianUrl = afd
+      self.afdianUrl = AFDIAN_DIRECT_URL
     }
   },
 
