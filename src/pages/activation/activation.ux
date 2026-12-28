@@ -258,6 +258,10 @@ var ACTIVATION_URL = "https://app-auth.gudq.com/activate.html?deviceId="
 // 与 Ev课程表 v2 购买页同口径：二维码用短直链，避免带 deviceId 后 QR 密度过高、
 // 手环小屏扫码失败；订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 02 识别。
 var AFDIAN_DIRECT_URL = "https://ifdian.net/item/95fce392026a11f29a6b52540083324c"
+// app-auth 激活产品 ID（产品 02 ↔ 上面购买链接一一对应；发布闸门按此常量核验激活页归属，
+// 短跳转 https://app-auth.gudq.com/go/evbox 也归属本产品）。
+var PRODUCT_ID = "02"
+var ACTIVATION_GO_URL = "https://app-auth.gudq.com/go/evbox"
 
 function doVibrate() {
   try {
@@ -307,6 +311,7 @@ export default {
     installTimeText: '',
     expireTimeText: '',
     afdianUrl: AFDIAN_DIRECT_URL,
+    activationGoUrl: ACTIVATION_GO_URL,
     deviceId: '',
     deviceIdDisplay: L10N.acGetting,
     qrText: '',
