@@ -44,6 +44,9 @@
     },
     {
       "name": "system.file"
+    },
+    {
+      "name": "system.fetch"
     }
   ],
   "permissions": [

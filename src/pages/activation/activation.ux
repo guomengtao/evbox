@@ -13,7 +13,7 @@
 
     <div class="status" if="{{ isActivated }}">
       <text class="status-main" style="color: {{ statusColor }}">{{ statusText }}</text>
-      <text class="status-sub" style="color: {{ theme.textSecondary }}">{{ statusSub }}</text>
+      <text class="status-sub" style="color: {{ theme.textSecondary }}">{{ statusSub }}{{ onlineTag }}</text>
     </div>
     <text class="status-hint" if="{{ !isActivated }}" style="color: {{ theme.textSecondary }}">{{ t.acStandardHint }}</text>
 
@@ -96,6 +96,7 @@ export default {
     isActivated: false,
     statusText: L10N.acLoading,
     statusSub: '',
+    onlineTag: '',
     statusColor: '#888899',
     t: L10N,
     _lang: ''
@@ -126,6 +127,7 @@ export default {
   },
 
   loadStatus() {
+    this.checkOnline()
     var self = this
     try {
       authStore.getFullStatus(function(status) {
@@ -152,6 +154,18 @@ export default {
         }
       })
     } catch (e) {}
+  },
+
+  /* app-auth 联网激活状态核验：只读展示，不改本地授权（兼容存量离线激活）；弱网静默回退 */
+  checkOnline() {
+    var self = this
+    var api = require("../../data/activation-api.js")
+    var uuid = require("../../utils/device-uuid.js")
+    uuid.getLocalDeviceId(function (deviceId) {
+      api.checkStatus({ deviceId: deviceId, productId: "02" }, function (res) {
+        self.onlineTag = (res && res.reached && res.valid) ? " · 已联网核验" : ""
+      })
+    })
   },
 
   goBack() {
