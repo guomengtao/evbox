@@ -1,0 +1,246 @@
+/* ====== Shared Header Styles ====== */
+/* Import this in each page: <import src="../../common/header.css"></import> */
+
+.header {
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  height: 44px;
+  margin-bottom: 10px;
+}
+
+.header-back {
+  width: 40px;
+  height: 30px;
+  border-radius: 15px;
+  font-size: 20px;
+  line-height: 30px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* 标题字号全项目统一 28px（2026-10-24 二次调整：24px 在真机上偏小、显得小气，
+ * 抬到四档表里的 28 档）。手环可读性的绝对下限仍是 24，不允许任何页面再写 18/20/22。
+ * 大屏（rect / circle）在下方媒体查询里保持 30px。
+ *
+ * 4 字预算（192×490 实测，汉字实宽 ≈0.96×font-size）：
+ *   28px × 4 字 ≈ 107px，可用宽 = 192 − 侧 padding×2 − 30(返回) − 30(占位)。
+ *   ⇒ 侧 padding ≤12 时可用 ≥108px，刚好放下；padding 14 的页面会被切掉半个字
+ *     （「更多首页」显示成 3.5 字就是这个原因），必须把页面 padding 收到 ≤10。
+ * 不加 text-overflow: ellipsis —— ev-six 禁「…」，超长标题应改文案而非省略。 */
+.header-title {
+  flex: 1;
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 36px;
+  lines: 1;
+}
+
+/* 返回键 30×30 / 占位 30×30：两者必须等宽，否则标题偏心。
+ * 2026-10-24 由 36→32→30 收敛：省下的 12px 全部让给标题字号（24→28），
+ * 这样 padding 10~12 的页面也能放下 4 字标题（192 − 20 − 60 = 112 ≥ 107）。 */
+.header-placeholder {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.back-btn-wrapper {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.back-btn-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* ====== Rect Screen (336x480) ====== */
+@media screen and (shape: rect) {
+  .header {
+    height: 48px;
+    margin-bottom: 14px;
+  }
+
+  .header-back {
+    width: 44px;
+    height: 34px;
+    border-radius: 17px;
+    font-size: 22px;
+    line-height: 34px;
+  }
+
+  .header-title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .header-placeholder {
+    width: 48px;
+    height: 48px;
+  }
+
+  .back-btn-wrapper {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ====== Circular Screen (466x466) ====== */
+@media screen and (shape: circle) {
+  .header {
+    height: 48px;
+    margin-bottom: 14px;
+  }
+
+  .header-back {
+    width: 44px;
+    height: 34px;
+    border-radius: 17px;
+    font-size: 22px;
+    line-height: 34px;
+  }
+
+  .header-title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .header-placeholder {
+    width: 48px;
+    height: 48px;
+  }
+
+  .back-btn-wrapper {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ====== Capsule Screen (192px width) ====== */
+/* 标题可用宽 = 192 − 侧 padding×2 − 返回键 30 − 占位 30 = 132 − padding×2
+ * 28px × 4 汉字 ≈ 107px，侧 padding ≤10 时放得下（padding 12 → 只剩 104px，切掉半个字）
+ * 所以：标题 ≤4 字、28px；页面侧 padding ≤10；返回键与占位必须等宽，否则标题偏心
+ *
+ * 坑：页面自己写的 `.header-placeholder { width: 48px }` 会盖掉这里的单类规则
+ * （同特异性，页面后加载）。quickapp 不支持 !important，复合选择器在 1.9.23/1.9.24
+ * 实测会把进页搞黑屏，所以只能逐页把页面里的 48 改成 32。 */
+@media screen and (shape: pill-shaped) {
+  .header-title {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .header-placeholder {
+    width: 30px;
+  }
+}
+
+/* ====== 页头胶囊返回按钮（2026-11-01 新增，settings 页首用）======
+ *
+ * 形态：「‹ 标题」一颗整体胶囊，顶部水平居中，整块可点返回。
+ * 与上面 .header/.back-btn-wrapper 旧骨架**并存但不共用类名**：
+ *   - 旧类仍服务 56 个未迁移页面，一处不动；
+ *   - 新页面只用 .hdr 系列，迁移一页就干净一页，随时可停在中间态。
+ *
+ * 为什么不复用旧类名：见 docs/统一返回按钮-方案分析.md §4 —— 公共文件与页面本地
+ * 定义同名类时，同特异性下「页面后加载」会静默赢（本文件第 130 行就记着这个坑），
+ * 且 quickapp 不支持 !important，复合选择器实测会把进页搞黑屏。新命名空间是唯一
+ * 能保证「接入即生效」的做法。
+ *
+ * 尺寸依据（192×490，页面侧 padding 12 → 可用 168）：
+ *   胶囊宽 = 内距 14×2 + 箭头 20 + 间距 4 + 标题（24px×0.96/字）
+ *   2 字 = 98（58%）· 3 字 = 121（72%）· 4 字 = 144（86%）· 5 字 = 167（99% 临界）
+ *   ⇒ 标题字数上限 4 字，超长改文案，不要缩字号硬塞。
+ *
+ * 兜底原则（与 index.ux 2026-11-01 改造同一条）：基础值即手环正确形态，
+ * @media 只负责在大屏放大。真机上媒体查询若整条不命中，最坏只是字小一圈，
+ * 不会出现形态错乱。
+ */
+.hdr {
+  flex-direction: row;
+  justify-content: center; /* 居中在这里做，不再靠「返回键+等宽占位」凑对称 */
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+  /* 键盘弹起时页头会被压成 0 高，这是「返回键消失」的历史坑，必须留 */
+  flex-shrink: 0;
+}
+
+.hdr-pill {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.hdr-pill-ic {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  object-fit: contain;
+}
+
+.hdr-pill-t {
+  /* 2026-11-01 加大：24 → 28。胶囊高 40，28px 字 + 34 行高，上下各余 3px，
+     视觉上刚好「顶满但不挤」。宽度账（192 屏，可用 168）：52 固定 + 2 字 ×26.8
+     = 106，占 63%，仍留白充足。 */
+  font-size: 28px;
+  line-height: 34px;
+  lines: 1;
+}
+
+/* 长标题降档：5 字是 192 屏的硬上限 ——
+ * 可用正文宽 = 168 −（内距 14×2 + 图标 20 + 间距 4）= 116px，
+ * 中文字宽实测 0.958em，故 5 × 0.958 × F ≤ 116 ⇒ F ≤ 24.2 ⇒ 24px。
+ * 即「5 个汉字最多支持 24px」，再大就必须缩内距或砍文案。
+ * 4 字时按公式可到 30.2，但取 28 与短标题统一，避免同屏字号跳档。 */
+.hdr-pill-t-long {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+/* 面板页「根态」用：当面板被固定到首页、作为根页进入时（isRoot=true），
+ * 没有「上一页」可返回，胶囊整颗隐藏，只留一行居中裸标题（方案 A，2026-12-10）。
+ * 与 .hdr-pill 并存于同一 .hdr 容器内，靠 display 绑定二选一，
+ * 不用 if —— 事故案例 11：多兄弟节点 if 会整页白屏。 */
+.hdr-plain {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 34px;
+  lines: 1;
+  text-align: center;
+}
+
+/* 大屏放大：命中则更舒展，不命中也只是按手环档显示，可用性不受影响 */
+@media screen and (shape: rect), (shape: circle) {
+  .hdr-pill {
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 24px;
+  }
+
+  .hdr-pill-ic {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+  }
+
+  .hdr-pill-t {
+    font-size: 34px;
+    line-height: 42px;
+  }
+
+  .hdr-pill-t-long {
+    font-size: 30px;
+    line-height: 38px;
+  }
+}
