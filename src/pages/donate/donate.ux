@@ -1,12 +1,11 @@
 <template>
   <div class="page-root" style="background-color: {{ theme.bg }}">
 
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">打赏</text>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">{{ t.dnTitle }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <!-- 二维码放大到可用宽度 100% 后，三张卡片总高远超屏幕，需要纵向滚动才能全部看到 -->
@@ -17,13 +16,13 @@
           <qrcode value="{{ $item.url }}"
                   style="width: {{ qrSize }}px; height: {{ qrSize }}px; color: #000000; background-color: #ffffff;"></qrcode>
         </div>
-        <text class="scan-hint" style="color: {{ theme.textSecondary }}">{{ t.dnScanPre }}{{ $item.name }}{{ t.dnScanSuf }}</text>
+        <text class="scan-hint" style="color: {{ theme.textSecondary }}">请使用 {{ $item.name }} 扫码</text>
       </div>
     </scroll>
 
     <div class="thanks-section">
       <text class="thanks-icon" style="color: {{ theme.accent }}">♥</text>
-      <text class="thanks-text" style="color: {{ theme.textSecondary }}">{{ t.dnThanks }}</text>
+      <text class="thanks-text" style="color: {{ theme.textSecondary }}">感谢您的支持</text>
     </div>
 
   </div>
@@ -38,31 +37,11 @@ var WECHAT_URL = "wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEn
 var ALIPAY_URL = "https://qr.alipay.com/fkx11582syvbdeymczggr3c"
 var AFDIAN_URL = "https://ifdian.net/a/peipeijin/plan"
 
-/* 渠道名随语言（en 用 WeChat/Alipay/Afdian），这里只留词条键。 */
-var I18N = require("../../common/i18n.js")
-var L10N = I18N.getT("zh-CN").dn
-
 var PLATFORMS = [
-  { key: "dnWx",  color: "#07C160", url: WECHAT_URL },
-  { key: "dnAli", color: "#1677FF", url: ALIPAY_URL },
-  { key: "dnAfd", color: "#FF6B35", url: AFDIAN_URL }
+  { name: "微信",   color: "#07C160", url: WECHAT_URL },
+  { name: "支付宝", color: "#1677FF", url: ALIPAY_URL },
+  { name: "爱发电", color: "#FF6B35", url: AFDIAN_URL }
 ]
-
-function buildPlatforms() {
-  var out = []
-  for (var i = 0; i < PLATFORMS.length; i++) {
-    out.push({ name: L10N[PLATFORMS[i].key], color: PLATFORMS[i].color, url: PLATFORMS[i].url })
-  }
-  return out
-}
-
-function applyLang(page) {
-  I18N.readPref(function(pref) {
-    L10N = I18N.getT(I18N.langFromPref(pref, "")).dn
-    page.t = L10N
-    page.platforms = buildPlatforms()
-  })
-}
 
 var QR_PADDINGS = {
   capsule: { sum: 0, max: 200 },
@@ -71,16 +50,6 @@ var QR_PADDINGS = {
 }
 
 export default {
-  // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
-  // Ev工具箱首页，与「返回上一层」的预期不符（2026-11-15 Tom 反馈）。
-  // 各页头部返回按钮本来就是 router.back()，这里与之保持一致。
-  onBackPress() {
-    try {
-      router.back()
-    } catch (e) {}
-    return true
-  },
-
   private: {
     iconTheme: "dark",
     theme: {
@@ -90,13 +59,11 @@ export default {
       text: "#ffffff",
       textSecondary: "#9a9ab0"
     },
-    platforms: buildPlatforms(),
-    qrSize: 120,
-    t: L10N
+    platforms: PLATFORMS,
+    qrSize: 120
   },
 
   onInit() {
-    applyLang(this)
     var self = this
     store.getTheme(function (t, themeName) {
       self.theme = t
@@ -164,14 +131,6 @@ export default {
 <style>
 @import '../../common/header.css';
 
-.header-title {
-  font-size: 30px;
-  font-weight: bold;
-  line-height: 40px;
-  lines: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
 
 .page-root {
   flex-direction: column;
@@ -195,11 +154,10 @@ export default {
 }
 
 .platform-name {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: bold;
-  line-height: 38px;
+  line-height: 34px;
   lines: 1;
-  min-width: 0;
   margin-bottom: 10px;
 }
 
@@ -211,16 +169,14 @@ export default {
 }
 
 .scan-hint {
-  font-size: 24px;
-  line-height: 34px;
+  font-size: 20px;
+  line-height: 28px;
   text-align: center;
   lines: 1;
-  min-width: 0;
 }
 
 .thanks-section {
   flex-direction: row;
-  width: 100%;
   align-items: center;
   justify-content: center;
   height: 28px;
@@ -229,25 +185,23 @@ export default {
 }
 
 .thanks-icon {
-  font-size: 24px;
-  line-height: 34px;
+  font-size: 20px;
+  line-height: 28px;
   margin-right: 6px;
 }
 
 .thanks-text {
-  font-size: 24px;
-  line-height: 34px;
+  font-size: 20px;
+  line-height: 28px;
   lines: 1;
-  min-width: 0;
 }
 
-@media (shape: capsule), (shape: pill-shaped) {
+@media (shape: pill-shaped) {
   .header-title {
     font-size: 24px;
     font-weight: bold;
-    line-height: 34px;
+    line-height: 32px;
     lines: 1;
-    min-width: 0;
     text-overflow: ellipsis;
   }
 
@@ -266,8 +220,8 @@ export default {
     align-items: center;
   }
   .platform-name {
-    font-size: 28px;
-    line-height: 38px;
+    font-size: 26px;
+    line-height: 34px;
   }
   .qr-wrapper {
     padding: 0;
@@ -277,30 +231,29 @@ export default {
     justify-content: center;
   }
   .scan-hint {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
   .thanks-section {
     height: 28px;
     margin-top: 6px;
   }
   .thanks-icon {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
   .thanks-text {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 
 @media (shape: rect) {
   .header-title {
-    font-size: 30px;
+    font-size: 32px;
     font-weight: bold;
-    line-height: 40px;
+    line-height: 42px;
     lines: 1;
-    min-width: 0;
     text-overflow: ellipsis;
   }
 
@@ -321,30 +274,29 @@ export default {
     border-radius: 14px;
   }
   .scan-hint {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 22px;
+    line-height: 30px;
   }
   .thanks-section {
     height: 32px;
     margin-top: 8px;
   }
   .thanks-icon {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 22px;
+    line-height: 32px;
   }
   .thanks-text {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 22px;
+    line-height: 32px;
   }
 }
 
 @media (shape: circle) {
   .header-title {
-    font-size: 30px;
+    font-size: 34px;
     font-weight: bold;
-    line-height: 40px;
+    line-height: 44px;
     lines: 1;
-    min-width: 0;
     text-overflow: ellipsis;
   }
 
@@ -358,27 +310,27 @@ export default {
   }
   .platform-name {
     font-size: 24px;
-    line-height: 34px;
+    line-height: 32px;
   }
   .qr-wrapper {
     padding: 5px;
     border-radius: 10px;
   }
   .scan-hint {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
   .thanks-section {
     height: 28px;
     margin-top: 4px;
   }
   .thanks-icon {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
   .thanks-text {
-    font-size: 24px;
-    line-height: 34px;
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 </style>
