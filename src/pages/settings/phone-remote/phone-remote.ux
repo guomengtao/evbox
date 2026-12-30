@@ -15,6 +15,8 @@
 <script>
 import router from "@system.router"
 const store = require("../../../data/store.js")
+const I18N = require("../../../common/i18n.js")
+const NOTICE = require("../../../data/notice-i18n.js")
 
 var FALLBACK = {
   bg: "#1a1a2e", card: "#16213e", accent: "#7ec8e3",
@@ -30,6 +32,15 @@ export default {
   },
   onInit() {
     var self = this
+    /* 占位页文案按当前语言偏好刷新（四语） */
+    var zhTitle = self.title
+    try {
+      I18N.readPref(function (pref) {
+        var d = NOTICE.get(I18N.resolveLang(pref), zhTitle)
+        self.title = d.title
+        self.desc = d.desc
+      })
+    } catch (e) {}
     store.getTheme(function (t, name) {
       self.theme = t || FALLBACK
       self.iconTheme = (name === "light" || name === "warm") ? "light" : "dark"
