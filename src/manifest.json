@@ -63,7 +63,7 @@
     "_groups": {
       "核心主流程": "welcome, index, tools",
       "实用工具": "countdown-manage, countdown-edit, lunar-calendar, calculator, daily-quote, answer-book, qrcode-generator, vibration-lab, vibration-lab-v2, chinese-input",
-      "设置与系统": "settings, homepage-settings, pinned-pages, sync-chat, backup-restore, activation, device-info, template-picker",
+      "设置与系统": "settings, homepage-settings, pinned-pages, sync-chat, backup-restore, activation, device-info, template-picker, feedback, reset-data, schedule-panel, watch-face-list, phone-remote",
       "实验室工具": "device-id-diagnosis, black-screen-check",
       "其他": "donate"
     },
@@ -207,6 +207,31 @@
       },
       "pages/activation/activation-info": {
         "component": "activation-info"
+      },
+      "pages/feedback": {
+        "component": "feedback",
+        "group": "设置与系统",
+        "name_cn": "意见反馈"
+      },
+      "pages/reset-data": {
+        "component": "reset-data",
+        "group": "设置与系统",
+        "name_cn": "重置数据"
+      },
+      "pages/schedule-panel": {
+        "component": "schedule-panel",
+        "group": "设置与系统",
+        "name_cn": "更多首页"
+      },
+      "pages/watch-face-list": {
+        "component": "watch-face-list",
+        "group": "设置与系统",
+        "name_cn": "表盘样式"
+      },
+      "pages/settings/phone-remote": {
+        "component": "phone-remote",
+        "group": "设置与系统",
+        "name_cn": "手机遥控"
       }
     }
   }

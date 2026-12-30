@@ -1054,3 +1054,36 @@ module.exports = {
   getPref: getPref,
   readPref: readPref
 }
+
+/* ---- __settings_compat__ 设置页对齐 Ev课程表（2026-12-30）：补 st 词表 + LOCALES/readPref/writePref ---- */
+var __ST = require("../data/settings-st.js")
+var __getTBase = getT
+getT = function (lang) {
+  var d = __getTBase(lang)
+  if (d && !d.st) d.st = __ST.getSt(lang)
+  return d
+}
+module.exports.getT = getT
+module.exports.LOCALES = module.exports.LOCALES || ["auto", "zh-CN", "zh-TW", "en", "ja-JP"]
+if (!module.exports.readPref) {
+  module.exports.readPref = function (cb) {
+    try {
+      require("@system.storage").get({
+        key: "evbox_locale",
+        success: function (v) { if (typeof cb === "function") cb(v || "auto") },
+        fail: function () { if (typeof cb === "function") cb("auto") }
+      })
+    } catch (e) { if (typeof cb === "function") cb("auto") }
+  }
+}
+module.exports.writePref = function (code, cb) {
+  try {
+    if (typeof setPref === "function") setPref(code)
+    require("@system.storage").set({
+      key: "evbox_locale",
+      value: code,
+      success: function () { if (typeof cb === "function") cb() },
+      fail: function () { if (typeof cb === "function") cb() }
+    })
+  } catch (e) { if (typeof cb === "function") cb() }
+}

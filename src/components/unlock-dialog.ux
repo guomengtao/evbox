@@ -1,5 +1,6 @@
 <template>
-  <div class="dialog-overlay" show="{{ visible }}" onclick="doCancel">
+  <div class="dialog-overlay" show="{{ visible }}" onclick="doCancel"
+       style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
     <div class="dialog-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
       <text class="dialog-title" style="color: {{ theme.accent }}">{{ title }}</text>
       <text class="dialog-desc" style="color: {{ theme.textSecondary }}">{{ description }}</text>
@@ -30,7 +31,7 @@ export default {
     visible: false,
     title: "解锁高级功能",
     description: "一次性解锁，永久使用全部高级功能",
-    benefits: ["全部工具", "数据备份与恢复", "首页自定义", "多套主题"],
+    benefits: ["多课表管理", "数据备份与恢复", "首页自定义", "多套主题"],
     cancelText: "继续使用标准版",
     feature: "",
     onSuccess: null,
@@ -65,7 +66,7 @@ export default {
     options = options || {}
     this.title = options.title || "解锁高级功能"
     this.description = options.description || "一次性解锁，永久使用全部高级功能"
-    this.benefits = options.benefits || ["全部工具", "数据备份与恢复", "首页自定义", "多套主题"]
+    this.benefits = options.benefits || ["多课表管理", "数据备份与恢复", "首页自定义", "多套主题"]
     this.cancelText = options.cancelText || "继续使用标准版"
     this.feature = options.feature || ""
     this.onSuccess = options.onSuccess || null
@@ -135,7 +136,6 @@ export default {
 
 .benefit-row {
   flex-direction: row;
-  width: 100%;
   align-items: center;
   margin-bottom: 6px;
 }
@@ -174,9 +174,9 @@ export default {
   font-size: 26px;
 }
 
-@media (shape: capsule), (shape: pill-shaped) {
+@media screen and (shape: pill-shaped) {
   .dialog-card {
-    width: 90%;
+    width: 100%;
     border-radius: 12px;
     padding: 18px 16px;
   }
@@ -223,6 +223,75 @@ export default {
     height: 48px;
     border-radius: 24px;
     font-size: 22px;
+  }
+}
+/* ===== 胶囊屏（192px）统一适配：解锁弹窗（本组件被 statistics/settings/schedule-qrcode/vibration-lab 等引用）=====
+   背景：`.dialog-card` 80% + 标题 34px，在 192×490 上文字被挤爆（同 .modal-card 一族，2026-09-27 实测）。 */
+@media screen and (shape: pill-shaped) {
+  .dialog-overlay {
+    padding: 40px 16px;
+  }
+
+  .dialog-card {
+    width: 100%;
+    border-radius: 14px;
+    padding: 14px 10px;
+  }
+
+  .dialog-title {
+    font-size: 24px;
+    line-height: 30px;
+    margin-bottom: 8px;
+    lines: 2;
+    text-overflow: ellipsis;
+  }
+
+  .dialog-desc {
+    font-size: 18px;
+    line-height: 25px;
+    margin-bottom: 10px;
+  }
+
+  .benefits {
+    width: 100%;
+    padding-left: 0;
+    margin-bottom: 10px;
+  }
+
+  .benefit-row {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .benefit-icon {
+    width: 20px;
+    font-size: 18px;
+    margin-right: 4px;
+  }
+
+  .benefit-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    line-height: 25px;
+    lines: 1;
+    text-overflow: ellipsis;
+  }
+
+  .unlock-btn {
+    height: 40px;
+    border-radius: 20px;
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .cancel-btn {
+    height: 34px;
+    border-radius: 17px;
+    font-size: 20px;
+    line-height: 26px;
   }
 }
 </style>

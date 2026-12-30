@@ -1,128 +1,163 @@
-<!-- 设置页
-     2026-12-28 改版：结构与视觉骨架对齐 Ev课程表 settings.ux
-     （common/header.css 的 .hdr 胶囊页头 → 分组卡片 .group/.group-title → 行 .row/.info-row → 页脚版本号+退出按钮）。
-     功能与文案沿用 Ev工具箱自有：昵称 / 语言 / 主题配色 / 字号 / 首页设置 / 工具 / 同步器留言 / 同步通道 /
-     数据备份 / 高级版 / 打赏支持 / 欢迎页。
-     字号只走 ev-six 四档：44 / 30 / 28 / 24 -->
 <import name="unlock-dialog" src="../../components/unlock-dialog"></import>
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <scroll class="settings-scroll" scroll-y="{{true}}">
-      <div class="page-body">
-        <div class="hdr">
-          <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
-            <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-            <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
-          </div>
-        </div>
+    <div class="page-body">
 
-        <!-- 个人 -->
-        <div class="group" style="background-color: {{ theme.card }}">
-          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpPerson }}</text>
-          <div class="row info-row" onclick="openNicknameEdit">
-            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.nickname }}</text>
-            <text class="info-value" style="color: {{ nickname ? theme.text : theme.textMuted }}">{{ nickname ? nickname : t.unset }}</text>
-          </div>
-          <div class="row info-row" onclick="cycleLang">
-            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.language }}</text>
-            <text class="info-value" style="color: {{ theme.text }}">{{ langLabel }}</text>
-          </div>
-          <div class="row" onclick="toggleTheme">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.theme }}</text>
-          </div>
-          <div if="{{ showTheme }}" class="theme-panel">
-            <div class="theme-row">
-              <div for="{{ themesRow1 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
-                <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-                <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
-              </div>
-            </div>
-            <div class="theme-row">
-              <div for="{{ themesRow2 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
-                <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-                <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
-              </div>
-            </div>
-          </div>
-          <div class="row" onclick="toggleFontSize">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.fontSize }}</text>
-            <text class="size-indicator" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
-          </div>
-          <div if="{{ showFontSize }}" class="font-size-body">
-            <div class="scale-row">
-              <input class="scale-btn" type="button" value="−" onclick="decreaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
-              <text class="scale-value" style="color: {{ theme.accent }}">{{ displaySize }}px</text>
-              <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
-            </div>
-            <div class="preview-box" style="background-color: {{ theme.bg }}">
-              <text class="preview-text" style="font-size: {{ previewDisplaySize }}px; color: {{ theme.text }}">{{ t.sample }}</text>
-            </div>
-            <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ t.fontScope }}</text>
-          </div>
-        </div>
+    <!-- 页头（2026-11-01 试点：统一返回按钮）——「‹ 设置」一颗整体胶囊，
+         箭头与标题合成一个按钮、整块可点返回，取代原来的三段式
+         「方块返回键 30 + flex:1 居中标题 + 等高占位 30」。
+         样式在 common/header.css 的 .hdr 一节（新命名空间，不碰旧类）。
+         goBack 原样保留：本页返回前要先 clearExitConfirmTimer，不能被替换。
+         （更早一版这里是自造的双套 header：胶囊屏「返回键独占一行、标题在下方」，
+         多吃 88px 垂直预算，2026-10 已删。） -->
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
+      </div>
+    </div>
 
-        <!-- 功能 -->
-        <div class="group" style="background-color: {{ theme.card }}">
-          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpFeature }}</text>
-          <div class="row" onclick="openHomepageSettings">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
-          </div>
-          <div class="row" onclick="openTools">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
-          </div>
-          <div class="row info-row" onclick="openSyncChat">
-            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.syncChat }}</text>
-            <text class="info-value" style="color: {{ theme.text }}">{{ chatHint }}</text>
-          </div>
-          <div class="row">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.syncChannel }}</text>
-            <div class="switch-track" style="background-color: {{ syncEnabled ? theme.accent : theme.border }}" onclick="toggleSyncChannel">
-              <div class="switch-thumb" style="left: {{ syncEnabled ? '20px' : '2px' }}; background-color: {{ theme.bg }}"></div>
-            </div>
-          </div>
-        </div>
+    <!-- 个人 -->
+    <div class="group" style="background-color: {{ theme.card }}">
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpPerson }}</text>
+      <div class="row info-row" onclick="openNicknameEdit">
+        <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.nickname }}</text>
+        <text class="info-value" style="color: {{ nickname ? theme.text : theme.textMuted }}">{{ nickname ? nickname : t.unset }}</text>
+      </div>
+      <div class="row" onclick="toggleTheme">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.theme }}</text>
+      </div>
+      <!-- 应用内语言切换：默认「跟随系统」，选中即落盘 cs_locale，
+           各页 onShow 从 storage 读回，无需重启应用 -->
+      <div class="row info-row" onclick="openLangDrawer">
+        <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.lang }}</text>
+        <text class="info-value" style="color: {{ theme.text }}">{{ langLabel }}</text>
+      </div>
+      <!-- 课程字号已迁至「首页设置」（pages/homepage-settings），本页不再持有字号入口，
+           避免同一份 baseFontSize 出现两处可改（2026-10-23） -->
+    </div>
 
-        <!-- 数据 -->
-        <div class="group" style="background-color: {{ theme.card }}">
-          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpData }}</text>
-          <div class="row" onclick="openBackupRestore">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
-          </div>
-        </div>
-
-        <!-- 关于 -->
-        <div class="group" style="background-color: {{ theme.card }}">
-          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpAbout }}</text>
-          <div class="row" onclick="openActivation">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
-          </div>
-          <div class="row" onclick="openDonate">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
-          </div>
-          <div class="row" onclick="goToWelcome">
-            <text class="row-label" style="color: {{ theme.text }}">{{ t.welcome }}</text>
-          </div>
-        </div>
-
-        <div class="settings-footer">
-          <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }} ({{ versionCode }})</text>
-          <input class="exit-app-btn" type="button"
-                 value="{{ exitConfirm ? t.exitConfirm : t.exitApp }}"
-                 onclick="quitApp"
-                 style="background-color: {{ theme.card }}; color: {{ exitConfirm ? theme.deleteText : theme.text }}" />
+    <!-- 课表 -->
+    <div class="group" style="background-color: {{ theme.card }}">
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpSchedule }}</text>
+      <div class="row" onclick="openHomepageSettings">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
+      </div>
+      <div class="row" onclick="openSchedulePanel">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.moreHome }}</text>
+      </div>
+      <div class="row" onclick="toggleHideWeekend">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.weekend }}</text>
+        <!-- 开关亮 = 显示周末课程（hideWeekend 为 true 时开关灭） -->
+        <div class="switch-track" style="background-color: {{ hideWeekend ? theme.border : theme.accent }}">
+          <div class="switch-thumb" style="left: {{ hideWeekend ? '2px' : '20px' }}; background-color: {{ theme.bg }}"></div>
         </div>
       </div>
+    </div>
+
+    <!-- 工具：旧版把「表盘 / 工具 / 手机遥控」塞进一张无标题的卡片，
+         和上面的分组混在一起看不出归属，这里补上分组标题 -->
+    <div class="group" style="background-color: {{ theme.card }}">
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpTool }}</text>
+      <div class="row" onclick="openWatchFaceList">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.watchFace }}</text>
+      </div>
+      <div class="row" onclick="openTools">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
+      </div>
+      <div class="row" onclick="openPhoneRemote">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.phoneRemote }}</text>
+      </div>
+    </div>
+
+    <!-- 数据 -->
+    <div class="group" style="background-color: {{ theme.card }}">
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpData }}</text>
+      <div class="row" onclick="openBackupRestore">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
+      </div>
+      <div class="row" onclick="openResetData">
+        <text class="row-label" style="color: {{ theme.deleteText }}">{{ t.reset }}</text>
+      </div>
+    </div>
+
+    <!-- 关于 -->
+    <div class="group" style="background-color: {{ theme.card }}">
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpAbout }}</text>
+      <div class="row" onclick="openActivation">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
+      </div>
+      <div class="row" onclick="openFeedback">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.feedback }}</text>
+      </div>
+      <div class="row" onclick="openDonate">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
+      </div>
+      <div class="row" onclick="goToWelcome">
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.welcome }}</text>
+      </div>
+    </div>
+
+    <div class="settings-footer">
+      <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }}</text>
+      <input class="exit-app-btn" type="button"
+             value="{{ exitConfirm ? t.exitConfirm : t.exitApp }}"
+             onclick="handleExitApp"
+             style="background-color: {{ theme.card }}; color: {{ exitConfirm ? theme.deleteText : theme.text }}" />
+    </div>
+    </div>
     </scroll>
 
     <unlock-dialog id="unlockDialog"></unlock-dialog>
 
+    <!-- 显隐一律用 if（与重构前一致，真机验证过可用）。
+         2026-10-23 那次重构把它改成 display:none→flex，手环上点「主题配色」就不弹了：
+         Vela 真机对隐藏节点的 un-hide 不重绘。此处禁止改回 display / top 位移方案
+         （top:100% 挪出屏幕在模拟器上直接失效，实测被当成 0 处理）。 -->
     <div class="overlay-modal" if="{{ showPremiumDialog }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="dismissPremiumDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.premiumDialogTitle }}</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.premiumDialogDesc }}</text>
-        <input class="modal-btn-primary" type="button" value="{{ t.unlockNow }}" onclick="goToPremium"
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.unlockTitle }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.unlockDesc }}</text>
+        <input class="modal-btn-primary" type="button" value="{{ t.unlockBtn }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
         <input class="modal-btn-secondary" type="button" value="{{ t.cancel }}" onclick="dismissPremiumDialog"
+               style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+      </div>
+    </div>
+
+    <div class="theme-drawer" if="{{ showTheme }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="closeThemeDrawer">
+      <div class="theme-drawer-panel" style="position: absolute; left: 0; bottom: 0; width: 100%; background-color: {{ theme.card }}" onclick="stopBubble">
+        <div class="drawer-handle" style="background-color: {{ theme.border }}"></div>
+        <text class="drawer-title" style="color: {{ theme.text }}">{{ t.theme }}</text>
+        <div class="theme-row">
+          <div for="{{ themesRow1 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
+            <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
+            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.dispName }}</text>
+          </div>
+        </div>
+        <div class="theme-row">
+          <div for="{{ themesRow2 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
+            <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
+            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.dispName }}</text>
+          </div>
+        </div>
+        <input class="drawer-done" type="button" value="{{ t.done }}" onclick="closeThemeDrawer"
+               style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+      </div>
+    </div>
+
+    <div class="lang-drawer" if="{{ showLang }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="closeLangDrawer">
+      <div class="theme-drawer-panel" style="position: absolute; left: 0; bottom: 0; width: 100%; background-color: {{ theme.card }}" onclick="stopBubble">
+        <div class="drawer-handle" style="background-color: {{ theme.border }}"></div>
+        <text class="drawer-title" style="color: {{ theme.text }}">{{ t.lang }}</text>
+        <div class="lang-list">
+          <div for="{{ langOptions }}" class="lang-item" onclick="selectLang($item.code)">
+            <text class="lang-name" style="color: {{ $item.selected ? theme.accent : theme.text }}">{{ $item.label }}</text>
+            <text class="lang-check" if="{{ $item.selected }}" style="color: {{ theme.accent }}">✓</text>
+          </div>
+        </div>
+        <input class="drawer-done" type="button" value="{{ t.done }}" onclick="closeLangDrawer"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -131,39 +166,72 @@
 
 <script>
 import router from "@system.router"
-import prompt from "@system.prompt"
-import app from "@system.app"
-import storage from "@system.storage"
 const store = require("../../data/store.js")
-const version = require("../../data/version.js")
-var syncChannel = require("../../data/sync-channel.js")
-var chat = require("../../data/sync-chat.js")
 var I18N = require("../../common/i18n.js")
 
-const sizeLevels = [20, 28, 36, 48, 62, 76]
-/* 退出应用的三秒确认窗口落 storage：本机实测页面 this 与模块变量均不可靠地跨事件保留（2026-11-03 探针）。 */
-const EXIT_KEY = 'evbox_exit_arm'
+/* 词表按落盘偏好刷新。Vela 按页面目录分包，模块实例跨页不共享，
+   所以每次 onShow 都从 storage 重新读 cs_locale。
+   auto 走 I18N.resolveLang 内部读系统语言（不能在页面里传空串兜底，
+   否则 auto 会永远落成简体中文）。 */
+var L10N = I18N.getT("zh-CN").st
+
+/* 主题名存在 store 的 THEMES 常量里（中文），抽屉里渲染的是
+   构建好的数组，故语言变化必须重建行，不能只换词表。 */
+function themeName(key) {
+  return L10N["th_" + key] || key
+}
+
+/* 语言名一律用各自语言的自称（简体中文 / 繁體中文 / English / 日本語），
+   不随界面语言翻译 —— 否则界面切到英文后「日本語」变成 "Japanese"，
+   用户反而找不到自己的母语。auto 项用当前词表的 langAuto。 */
+var LANG_LABELS = { "zh-CN": "简体中文", "zh-TW": "繁體中文", "en": "English", "ja-JP": "日本語" }
+
+function buildLangOptions(page, pref) {
+  var list = []
+  for (var i = 0; i < I18N.LOCALES.length; i++) {
+    var code = I18N.LOCALES[i]
+    list.push({
+      code: code,
+      label: code === "auto" ? (L10N.langAuto || "Auto") : (LANG_LABELS[code] || code),
+      selected: code === pref
+    })
+  }
+  page.langOptions = list
+  page.langPref = pref
+  page.langLabel = pref === "auto" ? (L10N.langAuto || "Auto") : (LANG_LABELS[pref] || pref)
+}
+
+function buildThemeRows(page) {
+  var src = []
+  for (var i = 0; i < page.themes.length; i++) {
+    var it = page.themes[i]
+    src.push({
+      key: it.key, name: it.name, icon: it.icon,
+      accent: it.accent, bg: it.bg, card: it.card,
+      dispName: themeName(it.key)
+    })
+  }
+  var mid = Math.ceil(src.length / 2)
+  page.themesRow1 = src.slice(0, mid)
+  page.themesRow2 = src.slice(mid)
+}
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.resolveLang(pref)).st
+    page.t = L10N
+    buildLangOptions(page, pref)
+    buildThemeRows(page)
+  })
+}
+const version = require("../../data/version.js")
+
+var exitConfirmTimer = null
 
 export default {
-  // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
-  // Ev工具箱首页，与「返回上一层」的预期不符（2026-11-15 Tom 反馈）。
-  onBackPress() {
-    try {
-      router.back()
-    } catch (e) {}
-    return true
-  },
-
   private: {
-    t: I18N.getT("zh-CN").settings,
-    pref: "auto",
-    langLabel: "Auto",
     nickname: "",
-    syncEnabled: false,
-    chatHint: "与同步器沟通",
-    displaySize: 48,
-    previewClassSize: 48,
-    previewDisplaySize: 32,
+    hideWeekend: true,
     theme: {
       bg: '#1a1a2e',
       card: '#16213e',
@@ -192,17 +260,20 @@ export default {
     versionText: "",
     versionCode: 0,
     showPremiumDialog: false,
-    showFontSize: false,
     showTheme: false,
-    exitConfirm: false
+    showLang: false,
+    langPref: "auto",
+    langLabel: "",
+    langOptions: [],
+    exitConfirm: false,
+    t: L10N
   },
 
   onInit() {
     var self = this
+    applyLang(this)
     this.themes = store.getAvailableThemes ? store.getAvailableThemes() : []
-    var mid = Math.ceil(this.themes.length / 2)
-    this.themesRow1 = this.themes.slice(0, mid)
-    this.themesRow2 = this.themes.slice(mid)
+    buildThemeRows(this)
 
     store.getTheme(function(t, name) {
       self.theme = t
@@ -210,135 +281,29 @@ export default {
       self.updateIconSrc(name)
     })
 
-    store.getBaseFontSize(function(size) {
-      self.displaySize = size
-      self.updatePreviews()
-    }, true)
-    this.loadLocale()
     this.loadNickname()
-    this.loadSyncState()
+    this.loadHideWeekend()
     this.versionText = version.versionName
     this.versionCode = version.versionCode
   },
 
   onShow() {
-    this.loadLocale()
+    applyLang(this)
     this.loadNickname()
-    this.loadSyncState()
     var self = this
     store.getTheme(function(t, themeName) {
       self.updateIconSrc(themeName)
     })
   },
 
-  // 同步通道开关状态 + 留言未读数
-  loadSyncState() {
-    var self = this
-    syncChannel.isEnabled(function(on) {
-      self.syncEnabled = on
-    })
-    chat.unreadCount(function(n) {
-      self.chatHint = n > 0 ? self.t.unread.replace("{n}", n) : self.t.syncChatDefault
-    })
-  },
-
-  /* 语言偏好：Auto → 简体 → 繁體 → English → 日本語 五态循环。 */
-  loadLocale() {
-    const self = this
-    const apply = function(pref) {
-      const n = I18N.norm(pref)
-      const clean = I18N.LOCALES.indexOf(n) >= 0 ? n : "auto"
-      I18N.setPref(clean)
-      self.pref = clean
-      const dict = I18N.forPref(clean)
-      self.t = dict.settings
-      self.langLabel = dict.lang[clean] || "Auto"
-      self.chatHint = self.t.syncChatDefault
-    }
-    const mem = I18N.getPref()
-    if (mem !== null && mem !== undefined) apply(mem)
-    try {
-      storage.get({
-        key: "evbox_locale",
-        success: function(v) { apply(v || "auto") },
-        fail: function() { apply("auto") }
-      })
-    } catch (e) {
-      apply("auto")
-    }
-  },
-
-  cycleLang() {
-    const self = this
-    const cur = I18N.LOCALES.indexOf(this.pref) >= 0 ? this.pref : "auto"
-    const next = I18N.LOCALES[(I18N.LOCALES.indexOf(cur) + 1) % I18N.LOCALES.length]
-    try {
-      storage.set({
-        key: "evbox_locale",
-        value: next,
-        success: function() { self.loadLocale() },
-        fail: function() {}
-      })
-    } catch (e) {}
-  },
-
-  toggleSyncChannel() {
-    var self = this
-    var next = !this.syncEnabled
-    syncChannel.setEnabled(next, function() {
-      self.syncEnabled = next
-      prompt.showToast({ message: next ? self.t.syncOn : self.t.syncOff })
-    })
-  },
-
-  openSyncChat() {
-    router.push({ uri: "/pages/sync-chat" })
-  },
-
   updateIconSrc: function(themeName) {
     this.iconTheme = (themeName === 'light' || themeName === 'warm') ? 'light' : 'dark'
-  },
-
-  updatePreviews() {
-    var norm = Math.round(this.displaySize * 32 / 48)
-    if (norm < 20) norm = 20
-    if (norm > 40) norm = 40
-    norm = Math.round(norm / 4) * 4
-    this.previewDisplaySize = Math.min(norm, 40)
-    this.previewClassSize = this.previewDisplaySize
-  },
-
-  setSize(size) {
-    this.displaySize = size
-    store.setBaseFontSize(size)
-    this.updatePreviews()
-  },
-
-  decreaseFont() {
-    for (var i = sizeLevels.length - 1; i >= 0; i--) {
-      if (sizeLevels[i] < this.displaySize) {
-        this.setSize(sizeLevels[i])
-        return
-      }
-    }
-  },
-
-  increaseFont() {
-    for (var i = 0; i < sizeLevels.length; i++) {
-      if (sizeLevels[i] > this.displaySize) {
-        this.setSize(sizeLevels[i])
-        return
-      }
-    }
-  },
-
-  toggleFontSize() {
-    this.showFontSize = !this.showFontSize
   },
 
   selectTheme(themeKey) {
     var self = this
     store.isPremiumUnlocked(function(unlocked) {
+      self.showTheme = false
       if (unlocked) {
         self.applyTheme(themeKey)
       } else {
@@ -360,6 +325,7 @@ export default {
 
   loadNickname() {
     var self = this
+    var storage = require("@system.storage")
     storage.get({
       key: "chinese_input_nickname_result",
       success: function(data) {
@@ -383,22 +349,75 @@ export default {
     })
   },
 
+  loadHideWeekend() {
+    var self = this
+    store.getHideWeekend(function(hide) {
+      self.hideWeekend = hide
+    })
+  },
+
+  toggleHideWeekend() {
+    this.hideWeekend = !this.hideWeekend
+    store.setHideWeekend(this.hideWeekend)
+  },
+
   toggleTheme() {
-    this.showTheme = !this.showTheme
+    this.showTheme = true
+  },
+
+  openLangDrawer() {
+    this.showLang = true
+  },
+
+  closeLangDrawer() {
+    this.showLang = false
+  },
+
+  /* 选中即落盘 + 立即重渲染整页（词表、主题名、语言行自身都要跟着换）。
+     其他页面各自 onShow 时从 storage 读回，无需在这里广播。 */
+  selectLang(code) {
+    var self = this
+    self.showLang = false
+    I18N.writePref(code, function() {
+      applyLang(self)
+    })
+  },
+
+  closeThemeDrawer() {
+    this.showTheme = false
   },
 
   openNicknameEdit() {
-    storage.set({ key: "chinese_input_title", value: this.t.nickname, success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: this.t.nicknameHint, success: function() {} })
+    var storage = require("@system.storage")
+    storage.set({ key: "chinese_input_title", value: L10N.nickEdit, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.nickHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.nickname, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "12", success: function() {} })
-    storage.set({ key: "chinese_input_return_key", value: "chinese_input_nickname_result", success: function() {
-      router.push({ uri: "/pages/chinese-input" })
-    }})
+    storage.set({ key: "chinese_input_return_key", value: "chinese_input_nickname_result", success: function() {} })
+    // 2026-10-18：push 原来挂在最后一个 storage.set 的 success 回调里，
+    // 实测该回调不触发 → 点昵称行完全没反应（模拟器连点3次页面无变化）。
+    // storage.set 是即写即走的，同进程内 get 能读到刚写入的值，不必等回调再导航。
+    router.push({ uri: "/pages/chinese-input" })
+  },
+
+  openFeedback() {
+    router.push({ uri: "/pages/feedback" })
   },
 
   openTools() {
     router.push({ uri: "/pages/tools" })
+  },
+
+  openSchedulePanel() {
+    router.push({ uri: "/pages/schedule-panel" })
+  },
+
+  openWatchFaceList() {
+    router.push({ uri: "/pages/watch-face-list" })
+  },
+
+  openPhoneRemote() {
+    router.push({ uri: "/pages/settings/phone-remote" })
   },
 
   openActivation() {
@@ -429,42 +448,49 @@ export default {
     router.push({ uri: "/pages/backup-restore" })
   },
 
+  openResetData() {
+    router.push({ uri: "/pages/reset-data" })
+  },
+
   goToWelcome() {
     router.push({ uri: "/pages/welcome" })
   },
 
-  /* 退出应用：3 秒二次确认口径（storage 记时，跨事件可靠） */
-  quitApp() {
+  handleExitApp() {
     var self = this
-    var now = Date.now()
-    function arm() {
-      storage.set({ key: EXIT_KEY, value: String(now), success: function() {} })
-      self.exitConfirm = true
-      setTimeout(function() {
+    if (!this.exitConfirm) {
+      this.exitConfirm = true
+      this.clearExitConfirmTimer()
+      exitConfirmTimer = setTimeout(function() {
+        exitConfirmTimer = null
         self.exitConfirm = false
       }, 3000)
+      return
     }
-    storage.get({
-      key: EXIT_KEY,
-      success: function(v) {
-        var at = parseInt(v, 10) || 0
-        if (at && now - at < 3000) {
-          storage.delete({ key: EXIT_KEY, fail: function() {} })
-          try {
-            app.terminate()
-          } catch (e) {}
-          return
-        }
-        arm()
-      },
-      fail: function() {
-        arm()
-      }
-    })
+    this.clearExitConfirmTimer()
+    this.exitConfirm = false
+    var utils = require("../../data/utils.js")
+    var ok = utils.exitApp()
+    if (!ok) {
+      var prompt = require("@system.prompt")
+      prompt.showToast({ message: L10N.exitToast })
+    }
+  },
+
+  clearExitConfirmTimer() {
+    if (exitConfirmTimer) {
+      clearTimeout(exitConfirmTimer)
+      exitConfirmTimer = null
+    }
   },
 
   goBack() {
+    this.clearExitConfirmTimer()
     router.back()
+  },
+
+  onDestroy() {
+    this.clearExitConfirmTimer()
   }
 }
 </script>
@@ -472,7 +498,10 @@ export default {
 <style>
 @import '../../common/header.css';
 
-/* 与 Ev课程表 settings.ux 同一骨架与尺寸预算（192px 宽：页面 padding 12，卡片内 8）。 */
+/* 192px 宽 · 内容宽 = 192 − 12×2 = 168；卡片内可用 = 168 − 8×2 = 152px
+ * 实测汉字渲染宽 ≈ 1.33 × 字号：28px 的 4 字 = 149px（贴边单行），5 字 = 186px 必裁。
+ * → 本页所有行标签一律 ≤4 字；不设导航箭头（手册红线 6），可点性靠卡片底色。
+ * 旧版页面 padding 上下 8px、卡片 padding 18px、行 padding 12px，一屏只放得下 5 个条目。 */
 .page {
   position: absolute;
   left: 0;
@@ -495,9 +524,25 @@ export default {
 .page-body {
   flex-direction: column;
   width: 100%;
+  /* 2026-11-01 页头紧凑化：顶部内距 44 → 12 → 8。
+   * 原 44 是旧「方块返回键」时代的经验值（怕返回键贴顶不好看），换成居中胶囊后
+   * 它变成了一整片死白：胶囊本身 40 高、且离左右边缘 46px，顶部中央根本不在
+   * 胶囊屏弧边裁切范围内（192 屏弧半径约 40，胶囊左上角 (46,8) 到弧心 (40,40)
+   * 距离 = 32.6 < 40，仍在可视区）。故收到 8，只留一线呼吸，不上弧边。
+   * 方屏 40 → 20 → 0（方屏直角无裁切风险，顶距全取消）；
+   * 圆屏保持 56 —— 圆形可视区在顶部收窄，这个值有几何理由，
+   * 不是历史遗留，不要为了「统一」把它压小。 */
   padding: 8px 12px 12px 12px;
   box-sizing: border-box;
 }
+
+/* ---- header ----
+ * 2026-11-01 试点：改用 common/header.css 的 .hdr 胶囊方案后，本页原来的
+ * .back-header / .back-btn-wrapper / .back-btn-icon / .header-title /
+ * .header-placeholder 五条定义全部删除。
+ * 必须删干净，不能留「反正不用了」的残留：同特异性下页面本地规则会盖掉
+ * 公共文件的单类规则（quickapp 不支持 !important），留着就是定时炸弹。
+ * 大屏字号同理，统一由 header.css 里的 .hdr-pill-t 媒体查询接管。 */
 
 /* ---- 分组卡片 ---- */
 .group {
@@ -518,6 +563,8 @@ export default {
   flex-shrink: 0;
 }
 
+/* 行高 46px：38(行高) + 4×2(padding) 已满足 44px 热区下限；
+ * 行与行之间靠这 8px 纵向间距分隔，不写 border（border-bottom 会被渲染成四边框） */
 .row {
   flex-direction: row;
   justify-content: space-between;
@@ -534,7 +581,8 @@ export default {
   flex-shrink: 0;
 }
 
-/* 信息行竖排：标签 24px 灰在上 / 值 28px 粗体在下（与课程表一致） */
+/* 信息行竖排（手册 #13）：标签 24px 灰在上 / 值 28px 亮在下
+ * 横排不行：28px 的「我的昵称」就吃 149px，剩下的放不下任何昵称值 */
 .info-row {
   flex-direction: column;
   align-items: flex-start;
@@ -554,7 +602,6 @@ export default {
   lines: 2;
 }
 
-/* ---- 开关 ---- */
 .switch-track {
   width: 40px;
   height: 22px;
@@ -569,95 +616,6 @@ export default {
   border-radius: 9px;
   position: absolute;
   top: 2px;
-}
-
-/* ---- 主题色板（与课程表抽屉同一视觉 token，内联展开在分组卡下） ---- */
-.theme-panel {
-  flex-direction: column;
-  width: 100%;
-}
-
-.theme-row {
-  flex-direction: row;
-  width: 100%;
-}
-
-.theme-item {
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  padding: 8px 0;
-  border-radius: 10px;
-  border: 2px solid transparent;
-}
-
-.theme-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-}
-
-.theme-name {
-  font-size: 24px;
-  margin-top: 2px;
-  text-align: center;
-  line-height: 34px;
-}
-
-.size-indicator {
-  font-size: 24px;
-  line-height: 34px;
-  flex-shrink: 0;
-}
-
-.font-size-body {
-  flex-direction: column;
-  width: 100%;
-}
-
-.scale-row {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-
-.scale-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 40px;
-}
-
-.scale-value {
-  font-size: 28px;
-  font-weight: bold;
-  width: 72px;
-  text-align: center;
-  line-height: 38px;
-}
-
-.preview-box {
-  border-radius: 8px;
-  padding: 10px;
-  align-items: center;
-  justify-content: center;
-}
-
-.preview-text {
-  font-weight: bold;
-  text-align: center;
-}
-
-.scope-hint {
-  font-size: 24px;
-  line-height: 32px;
-  text-align: center;
-  margin-top: 6px;
 }
 
 /* ---- 页脚 ---- */
@@ -736,8 +694,110 @@ export default {
   line-height: 46px;
 }
 
+/* ---- 主题抽屉 ---- */
+.theme-drawer {
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.theme-drawer-panel {
+  border-radius: 20px 20px 0 0;
+  padding: 10px 12px 16px 12px;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.drawer-handle {
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.drawer-title {
+  font-size: 28px;
+  line-height: 38px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.lang-drawer {
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.lang-list {
+  width: 100%;
+  flex-direction: column;
+  padding: 4px 0 6px 0;
+}
+
+.lang-item {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 8px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.lang-name {
+  font-size: 26px;
+  line-height: 34px;
+}
+
+.lang-check {
+  font-size: 26px;
+  line-height: 34px;
+}
+
+.theme-row {
+  flex-direction: row;
+  width: 100%;
+}
+
+.theme-item {
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 10px;
+  border: 2px solid transparent;
+}
+
+.theme-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+.theme-name {
+  font-size: 24px;
+  margin-top: 2px;
+  text-align: center;
+  line-height: 34px;
+}
+
+.drawer-done {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
+  font-size: 28px;
+  margin-top: 8px;
+  line-height: 46px;
+}
+
+/* ---- 方屏 / 圆屏：只放大字号与留白，不引入第五档字号 ---- */
 @media screen and (shape: rect) {
   .page-body {
+    /* 方屏顶距 40 → 20 → 0（2026-11-01 二次收紧）。方屏无系统状态栏、四边直角，
+     * 胶囊不在任何弧边裁切范围内，顶部不需要预留，直接贴齐屏顶。 */
     padding: 0px 20px 16px 20px;
   }
 
@@ -755,6 +815,8 @@ export default {
     font-size: 30px;
     line-height: 40px;
   }
+
+  /* 标题字号由 common/header.css 的 .hdr-pill-t 媒体查询接管，此处不再重复定义 */
 }
 
 @media screen and (shape: circle) {
@@ -776,5 +838,7 @@ export default {
     font-size: 30px;
     line-height: 40px;
   }
+
+  /* 标题字号由 common/header.css 的 .hdr-pill-t 媒体查询接管，此处不再重复定义 */
 }
 </style>

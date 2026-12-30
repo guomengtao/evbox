@@ -796,3 +796,21 @@ module.exports = {
   },
 
 }
+/* ---- 设置页对齐 Ev课程表：补周末开关读写（2026-12-30） ---- */
+module.exports.getHideWeekend = function (callback) {
+  try {
+    require("@system.storage").get({
+      key: "hide_weekend",
+      success: function (v) {
+        var off = (v === false || v === "false" || v === 0 || v === "0")
+        callback(!off)
+      },
+      fail: function () { callback(true) }
+    })
+  } catch (e) { callback(true) }
+}
+module.exports.setHideWeekend = function (hide) {
+  try {
+    require("@system.storage").set({ key: "hide_weekend", value: hide ? "true" : "false", success: function () {} })
+  } catch (e) {}
+}
