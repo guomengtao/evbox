@@ -1,76 +1,117 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <!-- 弹层显示时用 block 把整页内容摘掉，而不是叠一层 absolute 覆盖：
+         absolute 版视觉正常但在模拟器上收不到点击（命中框不跟定位走），
+         整屏替换没有定位与命中不一致的问题，真机同样稳。 -->
+    <!-- 页头（2026-11-02 迁移）：与设置页同一套 .hdr 胶囊，「‹ 备份」整体可点返回。
+         本地 .header / .back-btn-* / .header-title / .header-placeholder 五条已删，
+         连同两处 width 媒体查询里的同名覆盖一并清掉，避免新旧两套类名互相打架。 -->
+    <!-- 2026-11-02 底部结构：页头/标题固定，列表独立滚动，底栏（按钮 + 版本号）固定。
+         高度用的是固定像素而不是 flex:1 —— 实测本机 Vela 里 scroll 只吃显式 px 高度，
+         给 flex:1 会退化成「内容高」：不裁剪、不滚、直接压到底栏上。
+         192×490：490 − 页头 44 − 标题 46 − 底栏 84 ≈ 316。 -->
+    <!-- 2026-11-02 修「弹窗被压缩」：.list-scroll / .sheet-screen / .upgrade-screen 都是 .page
+         的直接子元素且都写了 flex:1 —— 同级平分剩余高度，弹层只拿到「列表那一半」，
+         于是卡片落在列表区域的正中（也就是底栏上方），而不是屏幕正中。
+         这里在弹层打开时把四段常规内容整体摘出渲染树（if 为假时确实不参与 flex 分配），
+         弹层独子 flex:1 才是整页高，justify-content:center 才等于屏幕居中。
+         注意：不加外层 wrapper —— 多套一层 div 会让内部 scroll 再次丢掉高度约束。 -->
+    <!-- 2026-11-02 二次改版：底部固定栏废弃，动作按钮上移到页头下方。
+         原因是实测两条硬证据（不是审美偏好）：
+         ① 点 (96,448) 的「添加新备份」连续两次完全没有反应，而同一帧点顶部返回胶囊
+            立即生效 —— 胶囊屏底部那片是边界/手势死区，点击到不了页面；
+         ② 底部圆弧把按钮和版本号压在该区域里，字被弧线盖掉一部分。
+         放顶部一次解决两件事：满宽 160 的按钮在 y≈52 的弧内宽度内，且顶部已验证可点。 -->
+    <div class="hdr" if="{{ !showSheet && !showUpgrade }}">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ br.title }}</text>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">{{ t.bkTitle }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
-    <text class="result-text" if="{{ resultMessage }}" style="color: {{ resultSuccess ? theme.accent : theme.deleteText }}">{{ resultMessage }}</text>
-
-    <div class="progress-bar" if="{{ restoreProgress >= 0 }}" style="background-color: {{ theme.cardLight }}">
-      <text class="progress-text" style="color: {{ theme.accent }}">{{ t.bkProgress }}: {{ restoreProgress }}/{{ restoreTotal }}</text>
-      <div class="progress-track" style="background-color: {{ theme.border || theme.borderLight }}">
-        <div class="progress-fill" style="width: {{ restoreProgress / restoreTotal * 100 }}%; background-color: {{ theme.accent }}"></div>
+    <div class="act-row" if="{{ !showSheet && !showUpgrade }}">
+      <div class="btn-add" onclick="createBackup" style="background-color: {{ theme.accent }}">
+        <text class="btn-add-text" style="color: {{ theme.text }}">{{ br.addNew }}</text>
       </div>
     </div>
 
-    <text class="empty-msg" if="{{ backupList.length === 0 }}" style="color: {{ theme.textMuted }}">{{ t.bkEmpty }}</text>
+    <div class="list-head" if="{{ !showSheet && !showUpgrade }}">
+      <text class="section-title" style="color: {{ theme.textSecondary }}">{{ br.existing }}</text>
+      <text class="ver-text" style="color: {{ theme.textMuted }}">v{{ versionText }}</text>
+    </div>
+
+    <scroll class="list-scroll" if="{{ !showSheet && !showUpgrade }}" scroll-y="{{true}}">
+    <div class="empty-msg" if="{{ backupList.length === 0 }}">
+      <text class="empty-text" style="color: {{ theme.textMuted }}">{{ br.empty }}</text>
+    </div>
 
     <div class="backup-row" for="$item in backupList" style="background-color: {{ theme.card }}">
-      <scroll scroll-x="true" class="name-scroll">
-        <text class="backup-row-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
-      </scroll>
-      <div class="backup-row-footer">
-        <scroll scroll-x="true" class="meta-scroll">
-          <text class="backup-row-meta" style="color: {{ theme.textSecondary }}">{{ $item.itemCount }}{{ t.bkItemsSuf }}</text>
-        </scroll>
-        <div class="backup-row-actions">
-          <input class="row-restore-btn" type="button" value="{{ t.bkRestore }}" onclick="restoreBackup($idx)"
-                 style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-          <input class="row-delete-btn" type="button" value="{{ deleteConfirmIndex === $idx ? t.bkConfirm : t.bkDelete }}"
-                 onclick="handleDeleteBackup($idx)"
-                 style="background-color: {{ deleteConfirmIndex === $idx ? theme.deleteText : 'transparent' }}; color: {{ deleteConfirmIndex === $idx ? theme.text : theme.deleteText }}; border-color: {{ theme.deleteText }}" />
+      <div class="backup-body">
+        <text class="backup-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
+        <text class="backup-meta" style="color: {{ theme.textSecondary }}">{{ $item.meta }}</text>
+        <!-- 晚课作为课表的一部分单独标出：老备份没有 rotationCount 字段，
+             if 条件为假，不占位也不撑高卡片。 -->
+        <text class="backup-rot" if="{{ $item.rotationCount > 0 }}" style="color: {{ theme.textMuted }}">{{ $item.rotText }}</text>
+      </div>
+      <div class="backup-actions">
+        <div class="action-btn action-restore" onclick="confirmRestoreBackup($idx)" style="background-color: {{ theme.accent }}">
+          <text class="action-text" style="color: {{ theme.text }}">{{ br.restore }}</text>
+        </div>
+        <div class="action-btn action-delete" onclick="confirmDeleteBackup($idx)" style="background-color: transparent">
+          <text class="action-text" style="color: {{ theme.deleteText }}">{{ br.del }}</text>
+        </div>
+      </div>
+    </div>
+    </scroll>
+
+    <!-- 确认/进度/结果统一弹层（2026-11-02 重构）。
+         为什么不再用 absolute 覆盖层：那个版本的 `height: 100%` 在长页面里等于整页内容高，
+         `justify-content: center` 就把卡片居中到「内容中点」而不是「屏幕中点」——
+         备份一多，弹窗直接被推到可视区之外，用户在任意位置点「恢复」都看不到。
+         这里改用与解锁引导同构的「整屏替换 + flex:1 居中」：页面内容被 block 摘掉，
+         弹层独占 .page 高度，无论列表多长、用户滚到哪儿，卡片恒在屏幕正中。 -->
+    <div class="sheet-screen" if="{{ showSheet }}">
+      <div class="sheet-card" style="background-color: {{ theme.card }}">
+        <text class="sheet-title" style="color: {{ sheetOk ? theme.accent : theme.deleteText }}">{{ sheetTitle }}</text>
+        <text class="sheet-desc" if="{{ sheetDesc }}" style="color: {{ theme.textSecondary }}">{{ sheetDesc }}</text>
+        <div class="pg-track" if="{{ showProgress }}" style="background-color: {{ theme.cardLight }}">
+          <div class="pg-fill" style="width: {{ progressPct }}%; background-color: {{ sheetOk ? theme.accent : theme.deleteText }}"></div>
+        </div>
+        <text class="sheet-sub" if="{{ statusSub }}" style="color: {{ theme.textSecondary }}">{{ statusSub }}</text>
+        <div class="sheet-actions" if="{{ sheetCancelText || sheetBtnText }}">
+          <div class="sheet-btn sheet-btn-cancel" if="{{ sheetCancelText }}" onclick="dismissSheet" style="background-color: {{ theme.cardLight }}">
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sheetCancelText }}</text>
+          </div>
+          <div class="sheet-btn sheet-btn-primary" if="{{ sheetBtnText }}" onclick="sheetAction" style="background-color: {{ sheetOk ? theme.accent : theme.deleteText }}">
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sheetBtnText }}</text>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="create-section">
-      <input class="bottom-create-btn" type="button" value="{{ t.bkNew }}" onclick="doBackup"
-             style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-    </div>
-
-    <div class="info-section" style="background-color: {{ theme.card }}">
-      <text class="info-title" style="color: {{ theme.text }}">{{ t.bkIncludes }}</text>
-      <text class="info-text" style="color: {{ theme.textSecondary }}">{{ t.bkIncludeText }}</text>
-    </div>
-
-    <div class="overlay-modal" show="{{ showDialog }}" onclick="dismissDialog">
-      <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.bkUnlock }}</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.bkUnlockDesc }}</text>
-        <div class="benefit-list">
-          <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB1 }}</text>
-          </scroll>
-          <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB2 }}</text>
-          </scroll>
-          <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB3 }}</text>
-          </scroll>
-          <scroll scroll-x="true" class="benefit-scroll">
-            <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ t.bkB4 }}</text>
-          </scroll>
+    <!-- 升级引导（2026-11-02 改为本页自绘）：原先套 unlock-dialog 组件 + store 单例，
+         实测点击后 store.showUnlockDialog 返回 true（ref 非空）却看不到任何弹窗 ——
+         单例里存的未必是本页实例，可能是页面栈下方某一页注册的，show() 生效在看不到的层。
+         这里复用本页 overlay-modal 的自绘弹层，同步改 showUpgrade 即可，零异步、零共享状态。 -->
+    <div class="upgrade-screen" if="{{ showUpgrade }}" onclick="closeUpgrade">
+      <div class="upgrade-card" onclick="stopBubble" style="background-color: {{ theme.card }}">
+        <text class="upgrade-title" style="color: {{ theme.accent }}">{{ br.upgradeTitle }}</text>
+        <text class="upgrade-desc" style="color: {{ theme.textSecondary }}">{{ br.upgradeDesc }}</text>
+        <div class="upgrade-benefits">
+          <text class="upgrade-benefit" for="{{ upgradeBenefits }}" style="color: {{ theme.text }}">✓ {{ $item }}</text>
         </div>
-        <input class="modal-btn-primary" type="button" value="{{ t.bkUnlockBtn }}" onclick="goToPremium"
-               style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="{{ t.bkCancel }}" onclick="dismissDialog"
-               style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+        <!-- 按钮基础态为纵向堆叠：192 宽屏内两个 5 字按钮横排需 250px，物理放不下 -->
+        <div class="upgrade-actions">
+          <div class="upgrade-btn upgrade-btn-cancel" onclick="closeUpgrade" style="background-color: {{ theme.cardLight }}">
+            <text class="upgrade-btn-text" style="color: {{ theme.text }}">{{ br.keepFree }}</text>
+          </div>
+          <div class="upgrade-btn upgrade-btn-primary" onclick="goActivate" style="background-color: {{ theme.accent }}">
+            <text class="upgrade-btn-text" style="color: {{ theme.text }}">{{ br.unlock }}</text>
+          </div>
+        </div>
       </div>
     </div>
+
   </div>
 </template>
 
@@ -78,123 +119,139 @@
 import router from "@system.router"
 var storage = require("@system.storage")
 const store = require("../../data/store.js")
-var I18N = require("../../common/i18n.js")
+const version = require("../../data/version.js")
+const I18N = require("../../data/backup-i18n.js")
 
-/* 词表按落盘偏好刷新：Vela 按页面目录分包，模块级缓存跨页不共享，
-   故一律直读 storage 里那条 evbox_locale，不能只信 getPref()。 */
-var L10N = I18N.getT("zh-CN").bk
-function applyLang(page) {
-  I18N.readPref(function(pref) {
-    L10N = I18N.getT(I18N.langFromPref(pref, "")).bk
-    page.t = L10N
-  })
+/* 语言：偏好从 storage 直读（Vela 按页目录分包，跨页不共享模块实例），onShow 重取。
+   BR 为模块级当前词表，供异步回调直接取词；tpl 做占位符替换。 */
+var BR = I18N.getBR("zh-CN")
+
+function tpl(str, obj) {
+  var out = String(str)
+  for (var k in obj) {
+    out = out.split("{" + k + "}").join(String(obj[k]))
+  }
+  return out
 }
 
-// 日志开关：发布态关闭，避免手环上字符串拼接与 IPC 开销
-var DEBUG = false
-function dlog() {
-  if (DEBUG) console.log.apply(console, arguments)
-}
-
+/* —— 以下四项为各产品数据层参数（与 Ev课程表 备份页唯一差异处）—— */
 var BACKUP_LIST_KEY = "backup_list"
 var MAX_BACKUPS = 20
+var DATA_KEYS = ["appTheme", "baseFontSize", "userNickname", "homepage_settings", "homepage_template", "pinned_pages", "qrcode_text", "vibrationStyle", "vibration_presets", "background_running_config"]
 
-// 工具箱需要备份的数据（不含激活信息，激活状态不随备份迁移）
-var DATA_KEYS = [
-  "appTheme", "baseFontSize", "userNickname",
-  "homepage_settings", "homepage_template", "pinned_pages",
-  "qrcode_text", "vibrationStyle", "vibration_presets",
-  "background_running_config"
-]
+/* 备份项归一：新结构 {id,name,time,data}；兼容旧版 {name,keys} 备份 */
+function normalizeList(raw) {
+  var out = []
+  if (!raw || !raw.length) return out
+  for (var i = 0; i < raw.length; i++) {
+    var it = raw[i] || {}
+    var data = it.data || it.keys || {}
+    out.push({
+      id: it.id || 0,
+      name: it.name || "",
+      time: it.time || "",
+      count: Object.keys(data).length,
+      rotationCount: 0,
+      data: data
+    })
+  }
+  return out
+}
 
 export default {
-  // 系统返回（侧滑 / 返回键）统一自己接管：Vela 默认会把整页栈弹掉、直接回到
-  // Ev工具箱首页，与「返回上一层」的预期不符（2026-11-15 Tom 反馈）。
-  // 各页头部返回按钮本来就是 router.back()，这里与之保持一致。
-  onBackPress() {
-    try {
-      router.back()
-    } catch (e) {}
-    return true
-  },
-
   private: {
     iconTheme: "dark",
     theme: store.DEFAULT_THEME,
     backupList: [],
-    resultMessage: "",
-    resultSuccess: false,
-    deleteConfirmIndex: -1,
-    restoreProgress: -1,
-    restoreTotal: 0,
-    showDialog: false,
-    t: L10N
-  },
-
-  _logStatus() {
-    dlog("[BACKUP] ===== ACCOUNT STATUS DEBUG =====")
-
-    store.isPremiumUnlocked(function(unlocked) {
-      dlog("[BACKUP] isPremiumUnlocked: " + unlocked)
-      dlog("[BACKUP] status: " + (unlocked ? "高级会员" : "标准版"))
-    })
-
-    storage.get({
-      key: "premium_unlocked",
-      success: function(data) {
-        dlog("[BACKUP] premium_unlocked storage: " + (data || "empty"))
-      },
-      fail: function() {
-        dlog("[BACKUP] premium_unlocked storage: NOT FOUND")
-      }
-    })
-
-    storage.get({
-      key: "auth_data",
-      success: function(data) {
-        if (data) {
-          try {
-            var auth = JSON.parse(data)
-            dlog("[BACKUP] auth_data: isActivated=" + auth.isActivated + " | isPermanent=" + auth.isPermanent + " | expireAt=" + (auth.expireAt || "none"))
-          } catch (e) {
-            dlog("[BACKUP] auth_data: parse error: " + e.message)
-          }
-        } else {
-          dlog("[BACKUP] auth_data: empty")
-        }
-      },
-      fail: function() {
-        dlog("[BACKUP] auth_data: NOT FOUND")
-      }
-    })
-    dlog("[BACKUP] ===== STATUS DEBUG END =====")
+    versionText: "",
+    showSheet: false,
+    sheetTitle: "",
+    sheetDesc: "",
+    sheetOk: true,
+    sheetCancelText: "",
+    sheetBtnText: "",
+    dialogType: '',
+    deleteIndex: -1,
+    deleteName: '',
+    restoreIndex: -1,
+    restoreName: '',
+    statusSub: "",
+    progressPct: 0,
+    showProgress: false,
+    busy: false,
+    isPremium: false,
+    premiumChecked: false,
+    showUpgrade: false,
+    br: BR,
+    upgradeBenefits: BR.benefits
   },
 
   onInit() {
-    applyLang(this)
-    dlog("[BACKUP] onInit: page created")
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
+    this.versionText = version.versionName
     this.loadBackupList()
-    this._logStatus()
+    this.refreshPremium()
+  },
+
+  refreshPremium() {
+    var self = this
+    store.isPremiumUnlocked(function(u) {
+      self.isPremium = !!u
+      self.premiumChecked = true
+    })
   },
 
   onShow() {
-    applyLang(this)
-    dlog("[BACKUP] onShow: page shown")
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
-    this._logStatus()
+    this.loadBackupList()
+    this.refreshPremium()
   },
 
-  updateIconSrc: function(themeName) {
-    this.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"
+  updateIconSrc(themeName) {
+    this.iconTheme = (themeName === "light") ? "dark" : "dark"
   },
 
-  goToPremium() {
-    dlog("[BACKUP] goToPremium: navigating to premium page")
-    this.showDialog = false
-    router.push({ uri: "/pages/activation" })
+  onBackPress() {
+    if (this.showUpgrade) {
+      this.showUpgrade = false
+      return true
+    }
+    if (this.showSheet) {
+      if (!this.busy) this.dismissSheet()
+      return true
+    }
+    return false
+  },
+
+  goBack() {
+    router.back()
+  },
+
+  applyLang() {
+    var self = this
+    I18N.readPref(function (pref) {
+      var d = I18N.getBR(I18N.resolveLang(pref))
+      BR = d
+      self.br = d
+      self.upgradeBenefits = d.benefits
+      self.applyListText()
+    })
+  },
+
+  applyListText() {
+    var raw = this._rawList || []
+    var out = []
+    for (var i = 0; i < raw.length; i++) {
+      var it = JSON.parse(JSON.stringify(raw[i]))
+      it.meta = tpl(BR.meta, { c: it.count || 0, s: 0 })
+      it.rotText = tpl(BR.rot, { n: 0 })
+      out.push(it)
+    }
+    this.backupList = out
   },
 
   loadBackupList() {
@@ -204,72 +261,127 @@ export default {
       success: function(data) {
         try {
           var list = JSON.parse(data)
-          if (Array.isArray(list)) {
-            self.backupList = list
-          } else {
-            self.backupList = []
-          }
+          self._rawList = normalizeList(Array.isArray(list) ? list : [])
+          self.applyListText()
         } catch (e) {
+          self._rawList = []
           self.backupList = []
         }
       },
       fail: function() {
-        self.backupList = []
+        self._rawList = []
+        self.applyListText()
       }
     })
   },
 
   saveBackupList(list) {
     var self = this
+    var raw = []
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i]
+      raw.push({ id: it.id, name: it.name, time: it.time, data: it.data })
+    }
+    self._rawList = list
+    self.applyListText()
     storage.set({
       key: BACKUP_LIST_KEY,
-      value: JSON.stringify(list),
-      success: function() {
-        self.backupList = list
-      },
-      fail: function() {
-        self.backupList = list
-      }
+      value: JSON.stringify(raw),
+      success: function() {},
+      fail: function() {}
     })
   },
 
-  goBack() {
-    router.back()
-  },
-
-  dismissDialog() {
-    this.showDialog = false
-  },
-
-  stopBubble() {
-  },
-
-  doBackup() {
-    dlog("[BACKUP] doBackup: START, user clicked backup, checking premium...")
+  createBackup() {
     var self = this
-    store.isPremiumUnlocked(function(unlocked) {
-      dlog("[BACKUP] doBackup: CALLBACK, unlocked=" + unlocked + ", showDialog=" + self.showDialog)
-      if (unlocked) {
-        dlog("[BACKUP] doBackup: premium, performing backup")
-        self.performBackup()
-      } else {
-        dlog("[BACKUP] doBackup: NOT premium, setting showDialog=true")
-        self.showDialog = true
-        dlog("[BACKUP] doBackup: showDialog now=" + self.showDialog)
+    if (this.busy) return
+    if (this.premiumChecked && !this.isPremium) {
+      self.showUpgradeDialog()
+      return
+    }
+    if (!this.premiumChecked) {
+      self.showUpgradeDialog()
+      self.refreshPremium()
+      return
+    }
+    self.doCreateBackup()
+  },
+
+  showUpgradeDialog() {
+    this.showUpgrade = true
+  },
+
+  closeUpgrade() {
+    this.showUpgrade = false
+  },
+
+  goActivate() {
+    this.showUpgrade = false
+    router.push({ uri: "/pages/activation" })
+  },
+
+  doCreateBackup() {
+    var self = this
+    var total = DATA_KEYS.length
+    self.busy = true
+    self.openSheet({
+      title: BR.backing,
+      ok: true,
+      progress: true,
+      sub: tpl(BR.progress, { i: 0, t: total, p: 0 }),
+      cancelText: "",
+      btnText: ""
+    })
+    self.collectData(function(backupData) {
+      var now = new Date()
+      var timeStr = now.getFullYear() + "-" +
+        (now.getMonth() + 1 < 10 ? "0" : "") + (now.getMonth() + 1) + "-" +
+        (now.getDate() < 10 ? "0" : "") + now.getDate() + " " +
+        (now.getHours() < 10 ? "0" : "") + now.getHours() + ":" +
+        (now.getMinutes() < 10 ? "0" : "") + now.getMinutes()
+      var count = Object.keys(backupData).length
+      var backupEntry = {
+        id: now.getTime(),
+        name: tpl(BR.backupName, { t: timeStr }),
+        time: timeStr,
+        count: count,
+        rotationCount: 0,
+        data: backupData
       }
+      var list = self.backupList.slice()
+      list.unshift(backupEntry)
+      if (list.length > MAX_BACKUPS) {
+        list = list.slice(0, MAX_BACKUPS)
+      }
+      self.saveBackupList(list)
+      self.busy = false
+      self.openSheet({
+        title: BR.backupOk,
+        ok: true,
+        progress: true,
+        pct: 100,
+        sub: tpl(BR.backupOkSub, { t: timeStr, c: count, s: 0 }),
+        cancelText: "",
+        btnText: BR.done
+      })
     })
   },
 
-  performBackup() {
+  collectData(cb) {
+    this._readKeys(cb)
+  },
+
+  _readKeys(cb) {
     var self = this
     var backupData = {}
     var total = DATA_KEYS.length
-
     function loadKey(index) {
       if (index >= total) {
-        saveBackup(backupData)
+        cb(backupData)
         return
       }
+      self.progressPct = Math.round(index / total * 100)
+      self.statusSub = tpl(BR.progress, { i: index, t: total, p: self.progressPct })
       var key = DATA_KEYS[index]
       storage.get({
         key: key,
@@ -284,69 +396,17 @@ export default {
         }
       })
     }
-
-    function saveBackup(data) {
-      var now = new Date()
-      var timeStr = now.getFullYear() + "-" +
-        (now.getMonth() + 1 < 10 ? "0" : "") + (now.getMonth() + 1) + "-" +
-        (now.getDate() < 10 ? "0" : "") + now.getDate() + " " +
-        (now.getHours() < 10 ? "0" : "") + now.getHours() + ":" +
-        (now.getMinutes() < 10 ? "0" : "") + now.getMinutes()
-
-      // 统计本次备份包含的有效数据项数量
-      var itemCount = 0
-      for (var k = 0; k < DATA_KEYS.length; k++) {
-        var v = data[DATA_KEYS[k]]
-        if (v !== undefined && v !== null && v !== "") {
-          itemCount++
-        }
-      }
-
-      var backupEntry = {
-        id: now.getTime(),
-        name: L10N.bkTitle + " " + timeStr,
-        time: timeStr,
-        itemCount: itemCount,
-        data: data
-      }
-
-      var list = self.backupList.slice()
-      list.unshift(backupEntry)
-
-      if (list.length > MAX_BACKUPS) {
-        list = list.slice(0, MAX_BACKUPS)
-      }
-
-      self.saveBackupList(list)
-      self.resultMessage = L10N.bkOk + "(" + timeStr + ")"
-      self.resultSuccess = true
-    }
-
     loadKey(0)
   },
 
-  restoreBackup(index) {
-    dlog("[BACKUP] restoreBackup: START, index=" + index + ", checking premium...")
+  restoreBackup() {
     var self = this
-    store.isPremiumUnlocked(function(unlocked) {
-      dlog("[BACKUP] restoreBackup: CALLBACK, unlocked=" + unlocked + ", showDialog=" + self.showDialog)
-      if (unlocked) {
-        dlog("[BACKUP] restoreBackup: premium, performing restore")
-        self.performRestore(index)
-      } else {
-        dlog("[BACKUP] restoreBackup: NOT premium, setting showDialog=true")
-        self.showDialog = true
-        dlog("[BACKUP] restoreBackup: showDialog now=" + self.showDialog)
-      }
-    })
-  },
-
-  performRestore(index) {
-    var self = this
+    var index = self.restoreIndex
     var backup = self.backupList[index]
     if (!backup || !backup.data) {
-      self.resultMessage = L10N.bkInvalid
-      self.resultSuccess = false
+      self.restoreIndex = -1
+      self.dialogType = ''
+      self.failStatus(BR.invalid)
       return
     }
 
@@ -355,34 +415,75 @@ export default {
     var total = keys.length
 
     if (total === 0) {
-      self.resultMessage = L10N.bkEmptyData
-      self.resultSuccess = false
+      self.restoreIndex = -1
+      self.dialogType = ''
+      self.failStatus(BR.emptyData)
       return
     }
 
-    self.restoreProgress = 0
-    self.restoreTotal = total
+    self.restoreIndex = -1
+    self.dialogType = ''
+    self.busy = true
+    self.openSheet({
+      title: BR.restoring,
+      ok: true,
+      progress: true,
+      sub: tpl(BR.progress, { i: 0, t: total, p: 0 }),
+      cancelText: "",
+      btnText: ""
+    })
+
+    var failed = 0
+
+    function finishRestore() {
+      self.busy = false
+      if (failed > 0) {
+        self.openSheet({
+          title: tpl(BR.restorePartial, { f: failed }),
+          ok: false,
+          progress: true,
+          pct: 100,
+          sub: tpl(BR.restorePartialSub, { ok: total - failed, t: total }),
+          cancelText: "",
+          btnText: BR.done
+        })
+      } else {
+        self.openSheet({
+          title: BR.restoreOk,
+          ok: true,
+          progress: true,
+          pct: 100,
+          sub: tpl(BR.restoreOkSub, { t: total, time: backup.time || "" }),
+          cancelText: "",
+          btnText: BR.done
+        })
+      }
+      if (store.clearCache) store.clearCache()
+      store.getTheme(function() {}, true)
+    }
 
     function saveKey(i) {
       if (i >= total) {
-        self.restoreProgress = -1
-        self.resultMessage = L10N.bkDonePre + total + L10N.bkDoneSuf
-        self.resultSuccess = true
-        // 备份是直接写存储的，先清掉内存缓存再重新加载，否则会读到恢复前的旧数据
-        if (store.clearCache) store.clearCache()
-        store.getTheme(function() {}, true)
+        finishRestore()
         return
       }
       var key = keys[i]
+      if (backupData[key] === undefined || backupData[key] === null) {
+        saveKey(i + 1)
+        return
+      }
       storage.set({
         key: key,
         value: backupData[key],
         success: function() {
-          self.restoreProgress = i + 1
+          self.progressPct = Math.round((i + 1) / total * 100)
+          self.statusSub = tpl(BR.progress, { i: i + 1, t: total, p: self.progressPct })
           saveKey(i + 1)
         },
         fail: function() {
-          self.restoreProgress = i + 1
+          failed++
+          self.progressPct = Math.round((i + 1) / total * 100)
+          self.statusSub = tpl(BR.progress, { i: i + 1, t: total, p: self.progressPct })
           saveKey(i + 1)
         }
       })
@@ -391,536 +492,629 @@ export default {
     saveKey(0)
   },
 
-  handleDeleteBackup(index) {
+  failStatus(msg) {
+    this.busy = false
+    this.openSheet({
+      title: msg,
+      ok: false,
+      progress: false,
+      sub: "",
+      cancelText: "",
+      btnText: BR.done
+    })
+  },
+
+  openSheet(o) {
+    this.sheetTitle = o.title || ""
+    this.sheetDesc = o.desc || ""
+    this.sheetOk = o.ok !== false
+    this.sheetCancelText = o.cancelText || ""
+    this.sheetBtnText = o.btnText || ""
+    this.showProgress = !!o.progress
+    this.progressPct = (o.pct === undefined ? 0 : o.pct)
+    this.statusSub = o.sub || ""
+    this.showSheet = true
+  },
+
+  dismissSheet() {
+    if (this.busy) return
+    this.showSheet = false
+    this.dialogType = ''
+  },
+
+  confirmDeleteBackup(index) {
+    if (this.busy) return
+    var item = this.backupList[index]
+    this.deleteIndex = index
+    this.deleteName = item ? item.name : ''
+    this.dialogType = 'delete'
+    this.openSheet({
+      title: BR.confirmDel,
+      desc: tpl(BR.confirmDelDesc, { name: item ? item.name : "" }),
+      ok: false,
+      progress: false,
+      sub: "",
+      cancelText: BR.cancel,
+      btnText: BR.del
+    })
+  },
+
+  confirmRestoreBackup(index) {
+    if (this.busy) return
+    var item = this.backupList[index]
+    this.restoreIndex = index
+    this.restoreName = item ? item.name : ''
+    this.dialogType = 'restore'
+    this.openSheet({
+      title: BR.confirmRes,
+      desc: tpl(BR.confirmResDesc, { name: item ? item.name : "" }),
+      ok: true,
+      progress: false,
+      sub: "",
+      cancelText: BR.cancel,
+      btnText: BR.restore
+    })
+  },
+
+  deleteBackup() {
     var self = this
-    if (self.deleteConfirmIndex === index) {
-      var list = self.backupList.slice()
-      list.splice(index, 1)
-      self.saveBackupList(list)
-      self.deleteConfirmIndex = -1
-      self.resultMessage = L10N.bkDeleted
-      self.resultSuccess = true
-    } else {
-      self.deleteConfirmIndex = index
+    var index = self.deleteIndex
+    if (index < 0 || index >= self.backupList.length) {
+      self.dismissSheet()
+      return
     }
+    var list = self.backupList.slice()
+    list.splice(index, 1)
+    self.saveBackupList(list)
+    self.deleteIndex = -1
+    self.dialogType = ''
+    self.openSheet({
+      title: BR.deleted,
+      ok: true,
+      progress: false,
+      sub: "",
+      cancelText: "",
+      btnText: BR.done
+    })
+  },
+
+  sheetAction() {
+    if (this.busy) return
+    if (this.dialogType === 'delete') {
+      this.deleteBackup()
+      return
+    }
+    if (this.dialogType === 'restore') {
+      this.restoreBackup()
+      return
+    }
+    this.dismissSheet()
+  },
+
+  stopBubble() {
   }
 }
 </script>
 
 <style>
+/* 统一返回按钮（2026-11-02）：.hdr / .hdr-pill / .hdr-pill-ic / .hdr-pill-t 全部来自
+   公共 header.css，本页不再各写一套。注意本文件必须在页面本地规则「之前」引入：
+   同特异性下后加载者赢，公共文件先来，本地才压得住。 */
 @import '../../common/header.css';
 
+/* 2026-11-02：原来只有 height:100%。Vela 里这种写法给不出确定的尺寸约束，
+   里面的 scroll 拿不到「剩余高度」，于是不裁剪也不滚（列表直接压到底栏上）。
+   设置页一直是四边定位，scroll:flex:1 在那儿是好的 —— 照抄过来。 */
 .page {
-  flex: 1;
-  flex-direction: column;
-  padding: 44px 10px 16px 10px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
-  
-}
-
-.create-section {
-  flex-direction: row;
-  width: 100%;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-
-.bottom-create-btn {
-  width: 100%;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 30px;
-  font-weight: bold;
-  text-align: center;
-}
-
-.result-text {
-  font-size: 28px;
-  text-align: center;
-  margin-bottom: 12px;
-  font-weight: bold;
-  line-height: 38px;
-}
-
-.progress-bar {
   flex-direction: column;
-  border-radius: 12px;
-  padding: 16px 16px;
-  margin-bottom: 14px;
+  box-sizing: border-box;
 }
 
-.progress-text {
-  font-size: 28px;
+/* 原 .header / .back-btn-wrapper / .back-btn-icon / .header-title / .header-placeholder
+   五条已于 2026-11-02 删除（迁移到 .hdr 胶囊），连同下方两处 width 媒体查询里的同名
+   覆盖一并清空 —— 留着只会在下一次改样式时误以为还在生效。 */
+
+.section-title {
+  font-size: 24px;
+  margin: 0;
+}
+
+/* 统一弹层（2026-11-02 重构）：确认 / 进度 / 结果三态共用。
+   结构与解锁引导同构 —— 整屏替换（页面内容被 block 摘掉）+ flex:1 吃满 .page 高 +
+   justify-content: center，因此卡片恒在屏幕正中，与列表多长、当前滚到哪儿无关。
+   这是刻意的：absolute 覆盖层在长页面里 height:100% 等于「内容高」，
+   居中落到内容中点（屏幕外），真机实测点下方条目的「恢复」完全看不到弹窗。
+   进度条用两层 div 自绘，不用 progress 组件（Vela 不支持 progress.color）。 */
+.sheet-screen {
+  flex: 1;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.sheet-card {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 16px;
+}
+
+.sheet-title {
+  font-size: 26px;
   font-weight: bold;
-  margin-bottom: 10px;
   text-align: center;
+  lines: 2;
 }
 
-.progress-track {
+.sheet-desc {
+  font-size: 22px;
+  line-height: 28px;
+  margin-top: 6px;
+  text-align: center;
+  lines: 3;
+}
+
+.sheet-sub {
+  font-size: 22px;
+  line-height: 28px;
+  margin-top: 6px;
+  text-align: center;
+  lines: 2;
+}
+
+.sheet-actions {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.sheet-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.sheet-btn-primary {
+  margin-bottom: 0;
+}
+
+.sheet-btn-text {
+  font-size: 22px;
+  lines: 1;
+}
+
+.pg-track {
+  width: 100%;
   height: 8px;
   border-radius: 4px;
-  overflow: hidden;
+  margin-top: 8px;
 }
 
-.progress-fill {
-  height: 100%;
+/* 宽度走 progressPct%，与 index.ux / statistics.ux 的进度条同一套写法，
+   百分比宽度在该框架上已被大量验证，不用 flex 比例凑。 */
+.pg-fill {
+  height: 8px;
   border-radius: 4px;
 }
 
 .empty-msg {
-  font-size: 28px;
-  text-align: center;
-  padding: 32px 0;
+  align-items: center;
+  padding: 16px 8px;
+}
+
+.empty-text {
+  font-size: 24px;
 }
 
 .backup-row {
   flex-direction: column;
-  border-radius: 12px;
-  padding: 14px 14px;
-  margin-bottom: 10px;
+  margin: 4px 8px;
+  padding: 8px;
+  border-radius: 8px;
 }
 
-.backup-row-name {
-  font-size: 32px;
-  font-weight: bold;
-  line-height: 42px;
+.backup-body {
+  flex-direction: column;
 }
 
-.name-scroll {
-  width: 100%;
-  height: 42px;
-  margin-bottom: 8px;
-}
-
-.backup-row-footer {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.backup-row-meta {
+.backup-name {
   font-size: 28px;
-  line-height: 36px;
 }
 
-.meta-scroll {
-  flex: 1;
-  height: 36px;
-  margin-right: 8px;
+.backup-meta {
+  font-size: 24px;
+  margin-top: 2px;
 }
 
-.backup-row-actions {
+/* 晚课标记比正文再小一档：192 屏可用宽约 136px，22px × 6 字 = 132 不折行 */
+.backup-rot {
+  font-size: 22px;
+  margin-top: 2px;
+}
+
+.backup-actions {
   flex-direction: row;
-  width: 100%;
+  margin-top: 6px;
+}
+
+.action-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 16px;
+  justify-content: center;
   align-items: center;
+}
+
+.action-restore {
+  margin-right: 6px;
+}
+
+.action-text {
+  font-size: 24px;
+}
+
+/* 列表滚动容器：高度写死，因为本机 Vela 里 scroll 给 flex:1 会退化成「内容高」，
+   既不裁剪也不滚（见 2026-11-02 实测）。192×490 的账：
+   490 − 页头 44 − 动作区 44 − 标题行 40 = 362，再留 14px 给底部圆弧 → 348。 */
+.list-scroll {
+  height: 348px;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* 顶部动作区（2026-11-02 从底栏上移）：满宽按钮落在页头正下方，
+   既不在底部圆弧里被裁字，也不在底部点击死区里（真机/模拟器实测点不到）。 */
+.act-row {
+  width: 100%;
+  padding: 4px 12px 0 12px;
   flex-shrink: 0;
 }
 
-.row-restore-btn {
-  width: 60px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 24px;
+.btn-add {
+  width: 100%;
+  height: 40px;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-add-text {
+  font-size: 26px;
   font-weight: bold;
-  text-align: center;
-  margin-right: 8px;
+  lines: 1;
 }
 
-.row-delete-btn {
-  width: 60px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  border-width: 1px;
+/* 标题行：左「已有备份」、右版本号。版本号从底部挪到这里 —— 底部那片不可点且会被弧线压字，
+   而版本信息本身在排障时有价值，放在标题行右侧零成本保留。 */
+.list-head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 12px;
+  margin: 6px 0 4px 0;
+  flex-shrink: 0;
 }
 
-.info-section {
-  border-radius: 12px;
-  padding: 20px 18px;
-  margin-top: 14px;
-}
-
-.info-title {
-  font-size: 32px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  line-height: 42px;
-}
-
-.info-text {
-  font-size: 28px;
-  line-height: 38px;
+.ver-text {
+  font-size: 18px;
+  lines: 1;
 }
 
 .overlay-modal {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.35);
+  background-color: rgba(0, 0, 0, 0.5);
   flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  padding: 40px 16px;
 }
 
-.modal-card {
-  width: 80%;
-  border-radius: 16px;
-  padding: 28px 24px;
+.dialog-box {
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  padding: 16px 12px;
+  border-radius: 12px;
 }
 
-.modal-title {
-  font-size: 36px;
-  font-weight: bold;
-  margin-bottom: 12px;
-  text-align: center;
-  line-height: 46px;
-}
-
-.modal-desc {
+.dialog-title {
   font-size: 28px;
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 38px;
+  font-weight: bold;
 }
 
-.benefit-list {
+.dialog-desc {
+  font-size: 24px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.dialog-btn-text {
+  font-size: 24px;
+}
+
+/* 升级引导：整屏替换式卡片（不叠层），flex:1 吃满 .page 高度。
+   2026-11-02 结构降级：这套弹层原按方屏 336 设计，直接落到 192 宽手环上
+   出现「权益 4 条折成 7 行 + 按钮文字被裁 + 卡片占屏 96%」。
+   基础值改为 192 下的纵向堆叠形态，≥300px 在下方媒体查询里放大回横排。 */
+.upgrade-screen {
+  flex: 1;
   width: 100%;
   flex-direction: column;
-  padding-left: 12px;
-  margin-bottom: 24px;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
 }
 
-.benefit-item {
-  font-size: 32px;
-  line-height: 42px;
-}
-
-.benefit-scroll {
+.upgrade-card {
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  height: 42px;
-  margin-bottom: 10px;
+  padding: 12px 10px;
+  border-radius: 16px;
 }
 
-.modal-btn-primary {
-  width: 100%;
-  height: 48px;
-  border-radius: 24px;
-  font-size: 28px;
+.upgrade-title {
+  font-size: 26px;
   font-weight: bold;
-  text-align: center;
-  margin-bottom: 14px;
 }
 
-.modal-btn-secondary {
-  width: 100%;
-  height: 42px;
-  border-radius: 21px;
-  font-size: 28px;
+.upgrade-desc {
+  font-size: 20px;
+  line-height: 26px;
+  margin-top: 6px;
   text-align: center;
+  lines: 2;
+}
+
+.upgrade-benefits {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.upgrade-benefit {
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.upgrade-actions {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.upgrade-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.upgrade-btn-cancel {
+  margin-right: 0;
+}
+
+.upgrade-btn-primary {
+  margin-bottom: 0;
+}
+
+.upgrade-btn-text {
+  font-size: 22px;
+  lines: 1;
+}
+
+.dialog-buttons {
+  flex-direction: row;
+  margin-top: 16px;
+}
+
+.dialog-btn {
+  height: 44px;
+  border-radius: 18px;
+  justify-content: center;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.dialog-btn-cancel {
+  margin-right: 8px;
+}
+
+.dialog-btn-text {
+  font-size: 24px;
+}
+
+/* 页头尺寸全部交给 header.css 的 .hdr 媒体查询，本页不再复写一套 */
+@media (width >= 220px) {
+  .section-title {
+    font-size: 24px;
+    margin: 0;
+  }
+
+  .act-row {
+    padding: 8px 12px 0 12px;
+  }
+
+  .btn-add {
+    height: 48px;
+    border-radius: 24px;
+  }
+
+  .btn-add-text {
+    font-size: 28px;
+  }
+
+  .list-head {
+    padding: 0 12px;
+    margin: 8px 0 6px 0;
+  }
+
+  .ver-text {
+    font-size: 22px;
+  }
+
+  /* 480 高的方屏：480 − 页头 62 − 动作区 56 − 标题行 46 ≈ 316 */
+  .list-scroll {
+    height: 316px;
+  }
+
+  .sheet-screen {
+    padding: 16px;
+  }
+
+  .sheet-card {
+    padding: 20px 16px;
+  }
+
+  .sheet-title {
+    font-size: 30px;
+  }
+
+  .sheet-desc {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .sheet-sub {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .sheet-actions {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .sheet-btn {
+    width: auto;
+    height: 48px;
+    border-radius: 24px;
+    padding: 0 20px;
+    margin-bottom: 0;
+  }
+
+  .sheet-btn-cancel {
+    margin-right: 10px;
+  }
+
+  .sheet-btn-text {
+    font-size: 26px;
+  }
+
+  .backup-row {
+    margin: 4px 10px;
+    padding: 10px;
+  }
+
+  .backup-name {
+    font-size: 28px;
+  }
+
+  .backup-meta {
+    font-size: 24px;
+  }
+
+  .action-btn {
+    height: 44px;
+    border-radius: 18px;
+  }
+
+  .action-restore {
+    margin-right: 8px;
+  }
+}
+
+@media (width >= 400px) {
+  .section-title {
+    font-size: 24px;
+  }
+
+  .backup-name {
+    font-size: 30px;
+  }
 }
 
 @media (shape: circle) {
-  .page {
-    padding: 44px 36px 44px 36px;
+  .backup-row {
+    margin: 2px 16px;
+    padding: 6px 12px;
   }
-  
-  
-  
-  .bottom-create-btn {
-    width: 100%;
+
+  .action-btn {
     height: 44px;
-    font-size: 28px;
-  }
-  .backup-row {
-    flex-direction: column;
-    padding: 14px 12px;
-    margin-bottom: 10px;
-  }
-  .backup-row-name {
-    font-size: 30px;
-    line-height: 40px;
+    border-radius: 14px;
   }
 
-  .name-scroll {
-    height: 40px;
-    margin-bottom: 6px;
-  }
-
-  .backup-row-footer {
-    flex-direction: row;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .backup-row-meta {
-    font-size: 26px;
-    line-height: 34px;
-  }
-
-  .meta-scroll {
-    flex: 1;
-    height: 34px;
-    margin-right: 6px;
-  }
-  .backup-row-actions {
-    margin-left: 0;
-  }
-  .info-section {
-    padding: 18px 16px;
-    margin-top: 12px;
-  }
-  .info-title {
-    font-size: 30px;
-    line-height: 40px;
-  }
-  .info-text {
-    font-size: 26px;
-    line-height: 36px;
-  }
-  .overlay-modal {
-    padding: 44px 36px 44px 36px;
-  }
-  .modal-card {
-    width: 72%;
-    padding: 24px 20px;
+  .btn-add {
+    height: 44px;
+    border-radius: 20px;
   }
 }
 
-@media (shape: capsule), (shape: pill-shaped) {
-  .page {
-    padding: 30px 8px 30px 8px;
+/* 升级弹层宽屏恢复：≥300px（方屏 336）用横排 + 放大字号。
+   边界算过：卡宽 336−24=312，内宽 312−28=284；
+   按钮「继续标准版」5 字 ×24px=120 + 左右各 8 = 136，两个 272 + 间距 8 = 280 ≤ 284，正好不裁。 */
+@media (width >= 300px) {
+  .upgrade-card {
+    padding: 16px 14px;
   }
 
-  
-  
-  
-
-  .create-section {
-    margin-bottom: 10px;
+  .upgrade-title {
+    font-size: 30px;
   }
 
-  .bottom-create-btn {
-    height: 40px;
-    border-radius: 10px;
-    font-size: 24px;
-  }
-
-  .result-text {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .progress-bar {
-    padding: 12px 10px;
-    margin-bottom: 10px;
-  }
-
-  .progress-text {
-    font-size: 22px;
-    margin-bottom: 8px;
-  }
-
-  .empty-msg {
-    font-size: 24px;
-    padding: 20px 0;
-  }
-
-  .backup-row {
-    flex-direction: column;
-    border-radius: 12px;
-    padding: 10px 8px;
-    margin-bottom: 8px;
-  }
-
-  .backup-row-name {
-    font-size: 24px;
-    font-weight: bold;
-    line-height: 32px;
-  }
-
-  .name-scroll {
-    width: 100%;
-    height: 32px;
-    margin-bottom: 4px;
-  }
-
-  .backup-row-footer {
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 4px;
-  }
-
-  .backup-row-meta {
-    font-size: 20px;
-    line-height: 26px;
-  }
-
-  .meta-scroll {
-    width: 100%;
-    height: 26px;
-    margin-bottom: 4px;
-  }
-
-  .backup-row-actions {
-    flex-direction: row;
-    width: 100%;
-    align-items: center;
-    flex-shrink: 0;
-    margin-left: 0;
-  }
-
-  .row-restore-btn {
-    width: 56px;
-    height: 32px;
-    border-radius: 6px;
-    font-size: 22px;
-    font-weight: bold;
-    text-align: center;
-    margin-right: 6px;
-  }
-
-  .row-delete-btn {
-    width: 56px;
-    height: 32px;
-    border-radius: 6px;
-    font-size: 22px;
-    font-weight: bold;
-    text-align: center;
-    border-width: 1px;
-  }
-
-  .info-section {
-    padding: 14px 10px;
-    margin-top: 10px;
-  }
-
-  .info-title {
+  .upgrade-desc {
     font-size: 24px;
     line-height: 32px;
-    margin-bottom: 8px;
+    margin-top: 8px;
   }
 
-  .info-text {
-    font-size: 20px;
-    line-height: 26px;
-  }
-
-  .modal-card {
-    width: 92%;
-    border-radius: 12px;
-    padding: 14px 10px;
-  }
-
-  .modal-title {
-    font-size: 28px;
-    margin-bottom: 10px;
-    line-height: 36px;
-  }
-
-  .modal-desc {
-    font-size: 24px;
-    margin-bottom: 14px;
-    line-height: 32px;
-    lines: 2;
-    text-align: center;
-  }
-
-  .benefit-list {
-    margin-bottom: 14px;
-    padding-left: 8px;
-  }
-
-  .benefit-item {
-    font-size: 24px;
-    line-height: 32px;
-  }
-
-  .benefit-scroll {
-    width: 100%;
-    height: 32px;
-    margin-bottom: 6px;
-  }
-
-  .modal-btn-primary {
-    height: 42px;
-    border-radius: 21px;
-    font-size: 24px;
-    margin-bottom: 8px;
-  }
-
-  .modal-btn-secondary {
-    height: 36px;
-    border-radius: 18px;
-    font-size: 24px;
-  }
-
-}
-
-@media (shape: rect) {
-  .page {
-    padding: 6px 8px 10px 8px;
-  }
-  
-  
-  
-  .bottom-create-btn {
-    width: 100%;
-    height: 38px;
-    font-size: 24px;
-  }
-  .backup-row {
-    flex-direction: column;
-    padding: 14px 12px;
-    margin-bottom: 8px;
-  }
-  .backup-row-name {
+  .upgrade-benefit {
     font-size: 26px;
     line-height: 36px;
   }
 
-  .name-scroll {
-    height: 36px;
-    margin-bottom: 4px;
-  }
-
-  .backup-row-footer {
+  .upgrade-actions {
     flex-direction: row;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .backup-row-meta {
-    font-size: 24px;
-    line-height: 32px;
+    justify-content: center;
+    margin-top: 18px;
   }
 
-  .meta-scroll {
-    flex: 1;
-    height: 32px;
-    margin-right: 6px;
+  .upgrade-btn {
+    width: auto;
+    height: 46px;
+    border-radius: 23px;
+    padding: 0 8px;
+    margin-bottom: 0;
   }
-  .backup-row-actions {
-    margin-left: 0;
+
+  .upgrade-btn-cancel {
+    margin-right: 8px;
   }
-  .info-section {
-    padding: 14px 12px;
-  }
-  .info-title {
-    font-size: 26px;
-    line-height: 36px;
-  }
-  .info-text {
+
+  .upgrade-btn-text {
     font-size: 24px;
-    line-height: 34px;
   }
 }
 </style>
